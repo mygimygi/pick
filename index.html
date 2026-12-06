@@ -488,7 +488,7 @@ $('#prMany').onclick=async()=>{
   const list=W.filter(w=>SEL.has(w.id)).sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));if(!list.length)return;
   $('#prMany').disabled=true;
   const parts=[];for(const w of list){let o=FORMS[w.id];if(!o){try{const d=await db.doc('forms/'+w.id).get();o=d.exists?clone(d.data()):{}}catch{o={}}}parts.push(`<section class="pg">${formView(w,o)}</section>`)}
-  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${S.year}학년도 희망서 ${list.length}명</title><style>${PCSS}${FVCSS}.pg+.pg{page-break-before:always;break-before:page}</style></head><body>${parts.join('')}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
+  const html=`<!DOCTYPE html><html lang="ko"><head>${DOCHEAD(S.year+'학년도 희망서 '+list.length+'명')}<style>${PCSS}${FVCSS}${DCSS}.pg+.pg{page-break-before:always;break-before:page}</style></head><body>${parts.join('')}<script>addEventListener('load',function(){setTimeout(function(){print()},500)})<\/script></body></html>`;
   const name=(list.length===W.length?`${S.year}학년도 희망서 전체 ${list.length}명.html`:`${S.year}학년도 희망서 ${list.length}명.html`);
   outFile(name,html);ckSync(visIds);
   ckSync(visIds)};
@@ -941,6 +941,13 @@ $('#asLock').onchange=async e=>{
 };
 
 /* ---------- 희망서 전체 보기 (관리자) ---------- */
+const DCSS=':root{--blue:#0a58ca}@page{size:A4;margin:12mm 13mm}body{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1d1d1f;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
++'.fvh,.dh{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt;border-bottom:2pt solid #1d1d1f;padding-bottom:6pt;margin:0 0 10pt}.fvh small,.dh small{display:block;font-size:8.5pt;color:#6e6e73;font-weight:700;margin-bottom:2pt;letter-spacing:.02em}.fvh h1,.dh h1{margin:0;font-size:18pt;font-weight:800;letter-spacing:-.01em;line-height:1.2}.fvh p,.dh p{margin:0;font-size:8.5pt;color:#8e8e93;text-align:right;line-height:1.5}'
++'.fv{border-collapse:collapse;font-size:9.5pt;line-height:1.4}.fv th,.fv td{border:.75pt solid #d4d8de;padding:4pt 7pt;color:#1d1d1f}.fv th{background:#f5f6f8;color:#48484a;font-weight:700}.fv td b{color:#0a4fb8}'
++'.fv .sec th{background:#eef3fb;color:#173c7a;font-size:10pt;font-weight:800;border-left:3pt solid #3b73d9;padding:5pt 8pt}'
++'.fv .fv thead th{background:#fafbfc;font-size:8.5pt;color:#6e6e73;font-weight:700}.fv .fv tbody tr:nth-child(even) td{background:#fbfbfd}.fv .fv td,.fv .fv th{border-color:#e3e6ea}'
++'.dt{width:100%;border-collapse:collapse;font-size:9.5pt;line-height:1.4}.dt th,.dt td{border:0;border-bottom:.75pt solid #e3e6ea;padding:5pt 7pt;text-align:left;vertical-align:top;color:#1d1d1f}.dt thead th{background:#f1f3f6;color:#3a3a3c;font-size:8.5pt;font-weight:800;border-top:.75pt solid #c9ced6;border-bottom:1.5pt solid #8e99a8;white-space:nowrap}.dt tbody tr:nth-child(even) td{background:#fafbfc}.dt td:first-child{font-weight:700;white-space:nowrap}.dt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.dt .mute{color:#a1a1a6}.dt small{font-size:8pt}.dt tr{break-inside:avoid}.dfoot{margin-top:6pt;font-size:8pt;color:#8e8e93}';
+const DOCHEAD=t=>`<meta charset="utf-8"><title>${t}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">`;
 const FVCSS='.fv{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt;line-height:1.35}.fv th,.fv td{border:1px solid #888;padding:3pt 6pt;vertical-align:top;text-align:left;color:#000}.fv th{background:#eef2f7;font-weight:700;width:17%}.fv td.c{text-align:center}.fv .sec th{background:#dfe7f2}.fv .n{text-align:right}.fvh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8pt}.fvh h1{margin:0;font-size:15pt}.fvh p{margin:0;color:#555;font-size:9pt}';
 function ageOf(b){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(b||'');if(!m)return '';const t=new Date();let a=t.getFullYear()-m[1];if(t.getMonth()+1<+m[2]||(t.getMonth()+1==+m[2]&&t.getDate()<+m[3]))a--;return `만 ${a}세`}
 function formView(w,o){
@@ -949,7 +956,7 @@ function formView(w,o){
   const gwl=pick(o.g0!==undefined?[...Array(6)].map((_,i)=>o['g'+i]||''):w.gw,S.gradeN),jwl=pick(o.j0!==undefined?[...Array(6)].map((_,i)=>o['j'+i]||''):w.jw,S.jobN);
   const R=(...c)=>`<tr>${c.map(([k,val,span])=>`<th>${k}</th><td${span?` colspan="${span}"`:''}>${val}</td>`).join('')}</tr>`;
   const sec=t=>`<tr class="sec"><th colspan="4">${t}</th></tr>`;
-  return `<div class="fvh"><h1>${S.year}학년도 희망서 — ${esc(w.name)}</h1><p>${w.t?'제출 '+fmtT(w.t):''}</p></div>
+  return `<div class="fvh"><div><small>${S.year}학년도 ${S.school?esc(S.school)+' ':''}희망서</small><h1>${esc(w.name)}</h1></div><p>${w.t?'제출 '+fmtT(w.t):''}</p></div>
   <table class="fv"><tbody>
   ${sec('인적 사항')}
   ${R(['1. 성명',v('name')],['2. 생년월일',v('birth')])}
@@ -985,7 +992,7 @@ async function openForm(id){
     <div class="savebar"><button class="btn" data-close>닫기</button><button class="btn pri" id="fvDl">인쇄하기</button></div>`);
   $('#mo').style.maxWidth='980px';
   $('#fvPrev').onclick=()=>openForm(list[i-1].id);$('#fvNext').onclick=()=>openForm(list[i+1].id);
-  $('#fvDl').onclick=async()=>{const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(S.year+'학년도 희망서 - '+w.name)}</title><style>${PCSS}${FVCSS}</style></head><body>${formView(w,o)}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
+  $('#fvDl').onclick=async()=>{const html=`<!DOCTYPE html><html lang="ko"><head>${DOCHEAD(esc(S.year+'학년도 희망서 - '+w.name))}<style>${PCSS}${FVCSS}${DCSS}</style></head><body>${formView(w,o)}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
     const name=`${S.year}학년도 희망서 ${w.name}.html`.replace(/[^\p{L}\p{N} ._-]/gu,'');
     outFile(name,html);};
 }
@@ -1061,8 +1068,9 @@ function boardHTML(){
     <div class="pb"></div>${jt('업무 희망 현황','업무에는 점수를 쓰지 않아요','업무',S.jobs,'jw',S.jobN,'지망')}${jt('부장 희망 현황','희망서의 부장 희망 순위','부장',headOpts(),'bw',3,'순위')}${miss}</div>`}
 $('#boardPr').onclick=()=>{if(!isAdmin)return;const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${S.year}학년도 희망 현황</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${BCSS}</style></head><body>${boardHTML()}<script>addEventListener('load',function(){setTimeout(function(){print()},500)})<\/script></body></html>`;
   outFile(`${S.year}학년도 희망 현황.html`,html)};
-$('#catDl').onclick=async()=>{const t=CATS.find(c=>c[0]===catTab)[1];const tbl=$('#catTable').outerHTML.replace(/<button[^>]*>/g,'').replace(/<\/button>/g,'').replace(/ [↑↓]/g,'');
-  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${S.year}학년도 희망서 - ${t}</title><style>${PCSS}</style></head><body><h1>${S.year}학년도 희망서 항목별 — ${t}</h1><p class="meta">${esc($('#catNote').textContent.replace(' · 제목을 누르면 정렬돼요',''))}</p>${tbl}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
+$('#catDl').onclick=async()=>{const t=CATS.find(c=>c[0]===catTab)[1];const tbl=$('#catTable').outerHTML.replace('id="catTable"','class="dt"').replace(/<button[^>]*>/g,'').replace(/<\/button>/g,'').replace(/ [↑↓]/g,'');
+  const now=new Date(),d=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}. 출력`,wide=CATS.length&&catData(catTab).h.length>=6;
+  const html=`<!DOCTYPE html><html lang="ko"><head>${DOCHEAD(S.year+'학년도 희망서 - '+t)}<style>${DCSS}${wide?'@page{size:A4 landscape;margin:10mm 12mm}':''}</style></head><body><div class="dh"><div><small>${S.year}학년도 ${S.school?esc(S.school)+' ':''}희망서 항목별 보기</small><h1>${esc(t)}</h1></div><p>${esc($('#catNote').textContent.replace(' · 제목을 누르면 정렬돼요',''))}<br>${d}</p></div>${tbl}<script>addEventListener('load',function(){setTimeout(function(){print()},500)})<\/script></body></html>`;
   const name=`${S.year}학년도 희망서 ${t}.html`.replace(/[^\p{L}\p{N} ._-]/gu,'');
   outFile(name,html);};
 
