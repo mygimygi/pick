@@ -239,7 +239,7 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 <section class="login" id="login" hidden><div class="lcard"><h2>희망서 접속</h2><p class="mute">학교에서 안내받은 구글 계정으로 로그인해 주세요.</p><button type="button" class="btn pri gbtn" id="gLogin"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>구글 계정으로 로그인</button><p class="hint" id="loginErr"></p><p class="hint" style="margin-top:18px"><a href="?setup=1" style="color:var(--ink2)">처음 설정하는 관리자이신가요? 설정 마법사 열기</a></p></div></section>
 <main class="wrap" id="appMain">
 <section class="view" id="v-board">
-  <div class="sechead"><h2>학년 희망 순위</h2><p class="mute" id="rule"></p></div>
+  <div class="sechead"><h2>학년 희망 순위</h2><p class="mute" id="rule"></p><div class="bar"><button class="btn" type="button" id="boardPr">🖨 현황판 인쇄하기</button></div></div>
   <div class="legend" id="legend"></div>
   <div class="lanes"><div class="cols" id="gradeCols"></div></div>
 
@@ -1027,6 +1027,26 @@ function catScroll(){const h=$('#catBar').closest('.blk').querySelector('.sechea
   const y=h.getBoundingClientRect().top+scrollY-navH()-8;if(Math.abs(y-scrollY)>4)scrollTo({top:Math.max(0,y),behavior:'smooth'})}
 $('#catHead').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s,D=catData(catTab),cur=catSort.c>=0?catSort:(D.ds||{c:-1,d:1});catSort=cur.c===i?{c:i,d:-cur.d}:{c:i,d:1};renderCat()});
 $('#catBody').addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(b)openForm(b.dataset.fv)});
+/* ---------- 현황판 인쇄 ---------- */
+const BCSS='@page{size:A4 landscape;margin:10mm}body{font-size:9.5pt}h1{font-size:15pt}h2{font-size:11.5pt;margin:12pt 0 4pt}.bgt{table-layout:fixed}.bgt th,.bgt td{padding:3pt 4pt;vertical-align:middle}.bgt thead th{text-align:center;background:#eef3fb}.bgt thead th small{display:block;font-weight:400;color:#555;font-size:8pt}.bgt td{height:15pt}.bgt td.no{width:22pt;text-align:center;color:#666;background:#fafafa}.bgt td b{font-weight:700}.bgt td small{color:#444;font-size:8pt;margin-left:3pt}.bgt td.out{color:#999}.bgt td.out b{font-weight:400}.bgt td.out small{color:#aaa}.bgt td.cut{border-top:2px dashed #d33}.bgt td.k1 small{color:#0a58ca}.bgt td.k2 small{color:#0f7a62}.bgt td.k3 small{color:#b45309}.jt{table-layout:fixed}.jt th{white-space:nowrap}.jt td{font-size:9pt}.jt td.n{text-align:right;white-space:nowrap}.ms span{display:inline-block;margin:0 10pt 3pt 0}.leg{color:#555;font-size:8.5pt;margin:2pt 0 0}.pb{page-break-before:always}';
+function boardHTML(){
+  const now=new Date(),d=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}. ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const rm=(S.roster||[]).length?rosterMatch():null;
+  const G=S.grades.map(g=>({g,r:rankBy('gw',S.gradeN,g.n)})),rows=Math.max(1,...G.map(x=>x.r.length));
+  const cell=(x,cap,i)=>{const cut=cap&&i===cap?' cut':'';return x?`<td class="k${Math.min(x.c,5)}${cap&&i>=cap?' out':''}${cut}"><b>${esc(x.w.name)}</b><small>${x.c}지망·${x.sc}점</small></td>`:`<td class="${cut}"></td>`};
+  const gt=`<table class="bgt"><thead><tr><th style="width:22pt"></th>${G.map(({g,r})=>`<th>${esc(g.n)}<small>희망 ${r.length}명${g.cap?' / 정원 '+g.cap+'명':''} · 배정 ${g.s}점</small></th>`).join('')}</tr></thead><tbody>${
+    Array.from({length:rows},(_,i)=>`<tr><td class="no">${i+1}</td>${G.map(({g,r})=>cell(r[i],g.cap,i)).join('')}</tr>`).join('')}</tbody></table>
+    <p class="leg">순서: 지망이 높은 순, 같은 지망이면 경력 점수가 높은 순 · 빨간 점선 아래 흐린 이름은 정원 밖 · ${esc($('#rule').textContent)}</p>`;
+  const grp=(key,N,name,word)=>{const r=rankBy(key,N,name),b=Array.from({length:N},()=>[]);r.forEach(x=>{if(x.c>=1&&x.c<=N)b[x.c-1].push(x.w.name)});return{b,n:r.length}};
+  const jt=(title,items,key,N,word)=>items.length?`<h2>${title}</h2><table class="jt"><thead><tr><th style="width:90pt">${title.includes('부장')?'부장':'업무'}</th>${Array.from({length:N},(_,i)=>`<th>${i+1}${word}</th>`).join('')}<th class="n" style="width:34pt">계</th></tr></thead><tbody>${
+    items.map(it=>{const {b,n}=grp(key,N,it,word);return `<tr><th>${esc(it)}</th>${b.map(l=>`<td>${l.map(esc).join(', ')||'—'}</td>`).join('')}<td class="n">${n}명</td></tr>`}).join('')}</tbody></table>`:'';
+  const miss=rm&&rm.missing.length?`<h2>미제출 ${rm.missing.length}명</h2><p class="ms">${rm.missing.map(n=>`<span>${esc(n)}</span>`).join('')}</p>`:'';
+  return `<h1>${S.year}학년도 ${S.school?esc(S.school)+' ':''}학년·업무 희망 현황</h1>
+    <p class="meta">${d} 기준 · 제출 ${W.length}명${rm?` · 미제출 ${rm.missing.length}명`:''} · 접수 ${S.open?'진행 중':'마감'}${S.deadline?' · 마감일 '+esc(fmtD(S.deadline)):''}</p>
+    <h2>학년 희망 순위</h2>${gt}
+    <div class="pb"></div>${jt('업무 희망 현황',S.jobs,'jw',S.jobN,'지망')}${jt('부장 희망 현황',headOpts(),'bw',3,'순위')}${miss}`}
+$('#boardPr').onclick=()=>{if(!isAdmin)return;const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${S.year}학년도 희망 현황</title><style>${PCSS}${BCSS}</style></head><body>${boardHTML()}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
+  outFile(`${S.year}학년도 희망 현황.html`,html)};
 $('#catDl').onclick=async()=>{const t=CATS.find(c=>c[0]===catTab)[1];const tbl=$('#catTable').outerHTML.replace(/<button[^>]*>/g,'').replace(/<\/button>/g,'').replace(/ [↑↓]/g,'');
   const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${S.year}학년도 희망서 - ${t}</title><style>${PCSS}</style></head><body><h1>${S.year}학년도 희망서 항목별 — ${t}</h1><p class="meta">${esc($('#catNote').textContent.replace(' · 제목을 누르면 정렬돼요',''))}</p>${tbl}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
   const name=`${S.year}학년도 희망서 ${t}.html`.replace(/[^\p{L}\p{N} ._-]/gu,'');
