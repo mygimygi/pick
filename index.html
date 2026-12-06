@@ -1380,25 +1380,27 @@ function dutyXlsx(D){D=normDuty(D);const F=dutyFill(),title=dutyTitle(D),date=D.
   for(let i=1;i<blocks.length;i++){acc+=blocks[i-1].rows.length+1.6;const m=Math.max(acc,total-acc);if(m<best){best=m;cut=i}}
   const sides=[blocks.slice(0,cut),blocks.slice(cut)].filter(x=>x.length);if(!sides.length)sides.push([]);
   const lines=(t,w)=>String(t||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil([...l].reduce((x,ch)=>x+(ch.charCodeAt(0)>255?2:1),0)/w)),0);
-  const HEAD=['학반','업무','담당','업무 내용','비고'],WC=[13,17,11,50,10],NC=HEAD.length,LC=colL(NC-1);
+  const HEAD=['부서','학반','업무','담당','업무 내용','비고'],WC=[7,13,17,11,47,10],NC=HEAD.length,LC=colL(NC-1);
   const rich=(parts)=>`<is>${parts.map(([t,sz,b,c])=>`<r><rPr>${b?'<b/>':''}<sz val="${sz}"/><color rgb="FF${c}"/><rFont val="맑은 고딕"/><family val="3"/><charset val="129"/></rPr><t xml:space="preserve">${xesc(t)}</t></r>`).join('')}</is>`;
   const sheetXml=(sd,si)=>{const cells={},merges=[],ht={};const put=(r,c,v,st,rt)=>{(cells[r]=cells[r]||{})[c]={v,s:st,rt}};let r=1;
-    if(si===0){put(1,0,title,X(font(22,1,INK),0,0,al('left',0,0)));merges.push(`A1:${colL(2)}1`);put(1,3,school,X(font(10,0,GRY),0,0,`<alignment horizontal="right" vertical="bottom"/>`));merges.push(`D1:${LC}1`);ht[1]=40;
+    if(si===0){put(1,0,title,X(font(22,1,INK),0,0,al('left',0,0)));merges.push(`A1:${colL(3)}1`);put(1,4,school,X(font(10,0,GRY),0,0,`<alignment horizontal="right" vertical="bottom"/>`));merges.push(`E1:${LC}1`);ht[1]=40;
       put(2,0,date,X(font(10,0,GRY2),0,border(null,null,null,['medium',INK]),al('left',0,0)));for(let c=1;c<NC;c++)put(2,c,'',X(font(10,0,GRY2),0,border(null,null,null,['medium',INK]),al('left')));merges.push(`A2:${LC}2`);ht[2]=22;
       put(3,0,'',0);ht[3]=10;r=4}
-    const hb=border(null,null,null,LINE);HEAD.forEach((h,i)=>put(r,i,h,X(font(9,1,GRY2),0,hb,al(i===3?'left':'center',i===3?1:0))));ht[r]=24;const hr=r;r++;
+    const hb=border(null,null,null,LINE);HEAD.forEach((h,i)=>put(r,i,h,X(font(9,1,GRY2),0,hb,al(i===4?'left':'center',i===4?1:0))));ht[r]=24;const hr=r;r++;
     sd.forEach((b,bi)=>{if(bi){put(r,0,'',0);ht[r]=12;r++}
-      /* 부서 머리줄: 색 막대 + 부서 이름 + 인원 */
-      const sh=X(font(12,1,INK),fill('F5F5F7'),border(['thick',b.col],null,['thin','D2D2D7'],LINE),al('left',1,0));
-      put(r,0,'',sh,rich([[b.name,12,1,INK],[`   ${b.rows.length}`,10,0,GRY2]]));for(let c=1;c<NC;c++)put(r,c,'',X(font(10,0,INK),fill('F5F5F7'),border(null,null,['thin','D2D2D7'],LINE),al('left')));merges.push(`A${r}:${LC}${r}`);ht[r]=26;r++;
-      b.rows.forEach((x,k)=>{const fi=fill(TINT[x.hl]||''),last=k===b.rows.length-1,bot=last?LINE:HAIR,hl=!!x.hl;
-        const bL=border(['thick',b.col],null,null,bot),bN=border(null,null,null,bot);
-        put(r,0,x.ban,X(font(10,hl,GRY),fi,bL,al('center')));
-        put(r,1,x.job,X(font(10,hl,INK),fi,bN,al('center')));
-        put(r,2,x.who,X(font(10.5,1,INK),fi,bN,al('center')));
-        put(r,3,x.desc,X(font(9.5,0,INK2),fi,bN,al('left',1)));
-        put(r,4,x.note,X(font(9,0,GRY),fi,bN,al('center')));
-        ht[r]=Math.max(24,Math.max(lines(x.ban,12),lines(x.job,16),lines(x.who,10),lines(x.desc,56),lines(x.note,9))*14+10);r++})});
+      const r0=r,n=b.rows.length;
+      b.rows.forEach((x,k)=>{const fi=fill(TINT[x.hl]||''),last=k===n-1,bot=last?['medium','C7C7CC']:HAIR,top=k===0?['medium','C7C7CC']:null,hl=!!x.hl;
+        const bN=border(null,null,top,bot);
+        put(r,1,x.ban,X(font(10,hl,GRY),fi,border(['thin','E5E5EA'],null,top,bot),al('center')));
+        put(r,2,x.job,X(font(10,hl,INK),fi,bN,al('center')));
+        put(r,3,x.who,X(font(10.5,1,INK),fi,bN,al('center')));
+        put(r,4,x.desc,X(font(9.5,0,INK2),fi,bN,al('left',1)));
+        put(r,5,x.note,X(font(9,0,GRY),fi,bN,al('center')));
+        ht[r]=Math.max(24,Math.max(lines(x.ban,12),lines(x.job,16),lines(x.who,10),lines(x.desc,52),lines(x.note,9))*14+10);r++});
+      /* 부서 칸: 세로로 한 글자씩 + (인원), 왼쪽에 부서 색 막대 */
+      const ch=[...b.name.replace(/\s+/g,'')],dx=X(font(10.5,1,INK),fill('F5F5F7'),border(['thick',b.col],['thin','E5E5EA'],['medium','C7C7CC'],['medium','C7C7CC']),al('center'));
+      for(let k=r0;k<r;k++)put(k,0,'',dx,k===r0?rich([[ch.join('\n')+'\n',10.5,1,INK],[`(${n})`,9,0,GRY2]]):null);if(n>1)merges.push(`A${r0}:A${r-1}`);
+      const need=(ch.length+1)*14.5+12;let have=0;for(let k=r0;k<r;k++)have+=ht[k];if(have<need){const add=(need-have)/n;for(let k=r0;k<r;k++)ht[k]+=add}});
     const last=Math.max(...Object.keys(cells).map(Number));
     const rowsX=Object.keys(cells).map(Number).sort((a,b)=>a-b).map(rr=>{const cs=cells[rr];return `<row r="${rr}"${ht[rr]?` ht="${Math.round(ht[rr]*10)/10}" customHeight="1"`:''}>${Object.keys(cs).map(Number).sort((a,b)=>a-b).map(c=>{const x=cs[c],ref=colL(c)+rr;
       if(x.rt)return `<c r="${ref}" s="${x.s}" t="inlineStr">${x.rt}</c>`;return x.v===''||x.v==null?`<c r="${ref}" s="${x.s}"/>`:`<c r="${ref}" s="${x.s}" t="inlineStr"><is><t xml:space="preserve">${xesc(x.v)}</t></is></c>`}).join('')}</row>`}).join('');
@@ -1410,7 +1412,7 @@ function dutyXlsx(D){D=normDuty(D);const F=dutyFill(),title=dutyTitle(D),date=D.
   const files=[
     {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+SH.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
     {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
-    {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n,i)=>`<sheet name="${xesc(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${SH.map((sh,i)=>`<definedName name="_xlnm.Print_Area" localSheetId="${i}">'${xesc(names[i]).replace(/'/g,"''")}'!$A$1:$E$${sh.last}</definedName>`).join('')}</definedNames></workbook>`},
+    {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n,i)=>`<sheet name="${xesc(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${SH.map((sh,i)=>`<definedName name="_xlnm.Print_Area" localSheetId="${i}">'${xesc(names[i]).replace(/'/g,"''")}'!$A$1:$F$${sh.last}</definedName>`).join('')}</definedNames></workbook>`},
     {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+SH.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${SH.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
     {name:'xl/styles.xml',data:styles},...SH.map((sh,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sh.xml}))];
   return zipBlob(files,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
