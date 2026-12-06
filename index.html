@@ -886,14 +886,14 @@ function printBody(kind,part,title){
   const mem=id=>W.filter(w=>id===''?!(e.j[w.id]||[]).length:(e.j[w.id]||[]).includes(id))
     .sort((a,b)=>{const ka=pick(a.jw,S.jobN).indexOf(id),kb=pick(b.jw,S.jobN).indexOf(id);return (ka<0?99:ka)-(kb<0?99:kb)||a.name.localeCompare(b.name,'ko')});
   const now=new Date(),d=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}. 출력`;
-  const chip=(w,v,pin)=>`<span class="jpn">${esc(w.name)}${v?kq(w,v):''}${pin?'<i>*</i>':''}</span>`;
+  const chip=(w,v,pin)=>`<span class="jpn">${esc(w.name)}${pin?'<i>*</i>':''}</span>`;
   const t1=[...S.jobs,''].map(id=>{const ms=mem(id);if(id===''&&!ms.length)return '';
     return `<tr${id===''?' class="un"':''}><th>${esc(id||'미배정')}</th><td class="num">${ms.length}명</td><td>${ms.map(w=>chip(w,id,np.pin[w.id])).join('')||'<span class="mute">—</span>'}</td></tr>`}).join('');
   const t2=W.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(w=>{const v=e.j[w.id]||[];
-    return `<tr><td>${esc(w.name)}</td><td>${v.length?v.map(x=>`<b>${esc(x)}</b>${kq(w,x)}`).join('<span class="sep">·</span>'):'<span class="mute">미배정</span>'}</td><td>${H[w.id]?`<b>${esc(H[w.id])}</b>`:'<span class="mute">—</span>'}</td><td>${np.pin[w.id]||hp[w.id]?'직접 조정':''}</td><td>${esc(np.memo[w.id]||'')}</td></tr>`}).join('');
+    return `<tr><td>${esc(w.name)}</td><td>${v.length?v.map(x=>`<b>${esc(x)}</b>`).join('<span class="sep">·</span>'):'<span class="mute">미배정</span>'}</td><td>${H[w.id]?`<b>${esc(H[w.id])}</b>`:'<span class="mute">—</span>'}</td><td>${np.pin[w.id]||hp[w.id]?'직접 조정':''}</td><td>${esc(np.memo[w.id]||'')}</td></tr>`}).join('');
   const t3=headOpts().map(h=>{const ms=W.filter(w=>H[w.id]===h);return `<tr><th>${esc(h)}</th><td${ms.length>1?' class="over"':''}>${ms.map(w=>{const q=bwOf(w).indexOf(h)+1;return `<span class="jpn">${esc(w.name)}<small class="q${q?'':' x'}">${q?q+'순위':'희망 외'}</small>${hp[w.id]?'<i>*</i>':''}</span>`}).join('')||'<span class="mute">—</span>'}</td></tr>`}).join('');
-  return `<div class="jp"><div class="fvh"><div><small>${S.year}학년도 ${S.school?esc(S.school)+' ':''}업무 배정</small><h1>${esc(title)}</h1></div><p>희망서 ${W.length}명 · 1지망 반영 ${st.j.f}명 · 희망 외 ${st.j.x}명 · 미배정 ${st.j.u}명<br>${d}</p></div>
-    <h2 class="sh">업무별 배정</h2><table class="dt"><thead><tr><th style="width:20%">업무</th><th class="num" style="width:10%">인원</th><th>선생님 (지망)</th></tr></thead><tbody>${t1}</tbody></table>
+  return `<div class="jp"><div class="fvh"><div><small>${S.year}학년도 ${S.school?esc(S.school)+' ':''}업무 배정</small><h1>${esc(title)}</h1></div><p>희망서 ${W.length}명 · 미배정 ${st.j.u}명<br>${d}</p></div>
+    <h2 class="sh">업무별 배정</h2><table class="dt"><thead><tr><th style="width:20%">업무</th><th class="num" style="width:10%">인원</th><th>선생님</th></tr></thead><tbody>${t1}</tbody></table>
     ${headOpts().length?`<h2 class="sh">부장 배정</h2><table class="dt"><thead><tr><th style="width:20%">부장</th><th>선생님 (희망 순위)</th></tr></thead><tbody>${t3}</tbody></table>`:''}
     <h2 class="sh">선생님별 배정</h2><table class="dt"><thead><tr><th style="width:16%">이름</th><th>업무</th><th style="width:16%">부장</th><th style="width:12%">조정</th><th style="width:22%">메모</th></tr></thead><tbody>${t2}</tbody></table>
     <p class="dfoot">* 표시는 현황판 순위와 달리 직접 조정한 배정이에요.</p></div>`}
