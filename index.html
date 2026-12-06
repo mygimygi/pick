@@ -160,7 +160,7 @@ legend+*{clear:both}
 .pv{background:#fff;color:#000;border-radius:14px;padding:22px;margin-top:14px;font:14px/1.5 -apple-system,"Pretendard Variable","Malgun Gothic",sans-serif;box-shadow:0 0 0 .5px var(--sep)}
 .pv h1{font-size:22px;margin:0 0 4px}.pv h2{font-size:16px;margin:18px 0 6px}.pv .meta{color:#555;font-size:13px;margin:0 0 6px}
 .pv table{width:100%;border-collapse:collapse;font-size:13px}.pv th,.pv td{border:1px solid #bbb;padding:6px 8px;text-align:left;vertical-align:top;color:#000}.pv thead th{background:#f0f0f0}.pv tbody tr:last-child>*{border-bottom:1px solid #bbb}.pv .fv{table-layout:fixed;font-size:14px}.pv .fv th,.pv .fv td{border:1px solid #aaa;padding:8px 10px}.pv .fv th{background:#eef2f7;width:17%}.pv .fv .sec th{background:#dfe7f2;font-size:15px}.pv .fvh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}.pv .fvh h1{margin:0}.pv .fvh p{margin:0;color:#555;font-size:13px}
-.cats{display:flex;flex-wrap:wrap}.arow{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--sep)}.arow:last-child{border-bottom:0}.arow b{font-size:18px}.arow .mute{flex:1;font-size:14px}.aempty{padding:14px 6px;color:var(--ink2)}.ny ul{margin:8px 0 0 18px;padding:0;line-height:1.7}.ny .warnbox{background:var(--otint);color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}.archtabs{margin:12px 0 4px}.catbar{position:sticky;top:var(--navh,64px);z-index:6;padding:10px 0;margin-bottom:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}.cats button{padding:0 14px}
+.cats{display:flex;flex-wrap:wrap}.arow{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--sep)}.arow:last-child{border-bottom:0}.arow b{font-size:18px}.arow.cur{background:var(--tint);border-radius:12px;padding:12px 12px;margin:6px 0}.arow .tag{font-size:13px;font-weight:800;color:var(--blue)}.arow .mute{flex:1;font-size:14px}.aempty{padding:14px 6px;color:var(--ink2)}.ny ul{margin:8px 0 0 18px;padding:0;line-height:1.7}.ny .warnbox{background:var(--otint);color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}.archtabs{margin:12px 0 4px}.catbar{position:sticky;top:var(--navh,64px);z-index:6;padding:10px 0;margin-bottom:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}.cats button{padding:0 14px}
 .srt{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;font-weight:600}#catTable td{white-space:normal;vertical-align:middle}#catTable .lnk,#tBody .lnk,#subs .lnk{min-height:0}#subs td{vertical-align:middle}.ck{width:44px}.ck input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--blue);cursor:pointer;vertical-align:middle}
 .subbox{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:14px}.subg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.subr{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:15px}.subr input{min-height:40px;padding:6px 12px}
 .nwrap{position:relative}.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;background:var(--card);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18),0 0 0 .5px var(--sep);padding:6px;display:flex;flex-direction:column;max-height:300px;overflow:auto}.sug[hidden]{display:none}.sug button{border:0;background:none;text-align:left;font:inherit;font-size:17px;font-weight:600;padding:11px 12px;border-radius:10px;cursor:pointer;color:var(--ink)}.sug button:hover,.sug button[aria-selected=true]{background:var(--tint);color:var(--blue)}
@@ -402,7 +402,7 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
   <div id="rosterBox"></div>
   <div class="card scroll" style="padding:4px 8px"><table class="stack"><thead><tr><th>이름</th><th class="num">경력 점수</th><th>학년 1지망</th><th>제출 시각</th><th></th></tr></thead><tbody id="subs"></tbody></table></div></div>
 
-  <div class="blk"><div class="sechead"><h2>학년도 보관함</h2><p class="mute" style="width:100%">학년도마다 희망서·배정판 자료를 그대로 보관해요. 언제든 열어 보고 인쇄할 수 있어요.</p><div class="bar"><button class="btn pri" type="button" id="newYear">새 학년도 시작하기…</button></div></div>
+  <div class="blk"><div class="sechead"><h2>학년도 보관함</h2><p class="mute" style="width:100%">학년도마다 희망서·배정판 자료를 그대로 저장해요. [보기]로 살펴보거나, [돌아가기]로 그 학년도를 다시 불러와 이어서 작업할 수 있어요.</p><div class="bar"><button class="btn pri" type="button" id="newYear">새 학년도 시작하기…</button></div></div>
   <div class="card" id="archList"></div></div>
 </section>
 </main>
@@ -1265,13 +1265,15 @@ addEventListener('keydown',e=>{if($('#ov').hidden||!$('#mo .bigimg'))return;if(e
 /* ---------- 학년도 보관함 ---------- */
 let ARCH=[];
 function renderArch(){const el=$('#archList');if(!el)return;
-  el.innerHTML=ARCH.length?ARCH.map(a=>`<div class="arow"><b>${esc(a.year)}학년도</b><span class="mute">${esc(a.school||'')} · 희망서 ${Number(a.count)||0}명 · ${a.t?fmtT(a.t)+' 보관':''}</span><button type="button" class="btn" data-arch="${esc(a.year)}">열기</button></div>`).join(''):'<p class="aempty">아직 보관한 학년도가 없어요. 배정을 모두 마친 뒤 [새 학년도 시작하기]를 누르면 이번 학년도 자료가 여기에 보관돼요.</p>';
-  const b=$('#asArch');if(b)b.textContent=`📁 지난 학년도${ARCH.length?' ('+ARCH.length+')':''}`}
+  const cur=`<div class="arow cur"><b>${esc(S.year)}학년도</b><span class="mute">지금 작업 중인 학년도</span><span class="tag">작업 중</span></div>`;
+  const rows=ARCH.filter(a=>Number(a.year)!==S.year).map(a=>`<div class="arow"><b>${esc(a.year)}학년도</b><span class="mute">${esc(a.school||'')} · 희망서 ${Number(a.count)||0}명 · ${a.t?fmtT(a.t)+' 저장':''}</span><button type="button" class="btn" data-arch="${esc(a.year)}">보기</button><button type="button" class="btn pri" data-go="${esc(a.year)}">이 학년도로 돌아가기</button></div>`).join('');
+  el.innerHTML=cur+(rows||'<p class="aempty">아직 저장해 둔 다른 학년도가 없어요. 배정을 마친 뒤 [새 학년도 시작하기]를 누르면 이번 학년도가 여기에 저장돼요.</p>');
+  const n=ARCH.filter(a=>Number(a.year)!==S.year).length,b=$('#asArch');if(b)b.textContent=`📁 다른 학년도${n?' ('+n+')':''}`}
 renderArch();
-$('#archList').addEventListener('click',e=>{const b=e.target.closest('[data-arch]');if(b)openArch(+b.dataset.arch)});
-$('#asArch').onclick=()=>{if(!ARCH.length){toast('아직 보관한 학년도가 없어요. 관리자 설정 › 학년도 보관함에서 시작할 수 있어요');return}
-  modal(`<h3>지난 학년도 보관함</h3><p class="mute">학년도를 고르면 그해 배정과 희망서를 볼 수 있어요.</p><div class="card" style="margin-top:10px;padding:4px 10px" id="archPick">${ARCH.map(a=>`<div class="arow"><b>${esc(a.year)}학년도</b><span class="mute">${esc(a.school||'')} · 희망서 ${Number(a.count)||0}명</span><button type="button" class="btn" data-arch="${esc(a.year)}">열기</button></div>`).join('')}</div><div class="savebar"><button class="btn" data-close>닫기</button></div>`);
-  $('#archPick').onclick=e=>{const b=e.target.closest('[data-arch]');if(b)openArch(+b.dataset.arch)}};
+$('#archList').addEventListener('click',e=>{const b=e.target.closest('[data-arch]'),g=e.target.closest('[data-go]');if(b)openArch(+b.dataset.arch);else if(g)askSwitch(+g.dataset.go)});
+$('#asArch').onclick=()=>{const L=ARCH.filter(a=>Number(a.year)!==S.year);if(!L.length){toast('아직 저장해 둔 다른 학년도가 없어요. 관리자 설정 › 학년도 보관함에서 새 학년도를 시작할 수 있어요');return}
+  modal(`<h3>다른 학년도</h3><p class="mute">[보기]는 그해 자료를 살펴보기만 하고, [돌아가기]는 그 학년도를 다시 불러와 이어서 작업해요. 지금은 <b style="color:var(--ink)">${esc(S.year)}학년도</b> 작업 중이에요.</p><div class="card" style="margin-top:10px;padding:4px 10px" id="archPick">${L.map(a=>`<div class="arow"><b>${esc(a.year)}학년도</b><span class="mute">${esc(a.school||'')} · 희망서 ${Number(a.count)||0}명</span><button type="button" class="btn" data-arch="${esc(a.year)}">보기</button><button type="button" class="btn pri" data-go="${esc(a.year)}">돌아가기</button></div>`).join('')}</div><div class="savebar"><button class="btn" data-close>닫기</button></div>`);
+  $('#archPick').onclick=e=>{const b=e.target.closest('[data-arch]'),g=e.target.closest('[data-go]');if(b)openArch(+b.dataset.arch);else if(g)askSwitch(+g.dataset.go)}};
 /* 보관 자료로 잠시 바꿔서 화면·인쇄용 글을 만든 뒤 되돌려 놓기 */
 function withArch(R,fn){const sv={W,S,FORMS,FB,LINKS,AS,PL,EG,EJ,EH};
   try{S=norm(R.settings);W=Object.entries(R.wishes||{}).map(([id,d])=>parseW(id,d));FORMS=clone(R.forms||{});FB={};Object.entries(FORMS).forEach(([id,o])=>FB[id]=[o.b0,o.b1,o.b2].map(x=>typeof x==='string'?x:''));LINKS=clone(R.links||{});AS=parseAS(R.main||null);PL=normPL(R.plans);computeEff();return fn()}
@@ -1282,11 +1284,12 @@ async function openArch(y){let R;try{const d=await db.doc('assign/y'+y).get();if
   let tab='grade';
   const body=()=>withArch(R,()=>tab==='grade'?gridBody(gp().part,gp().name):tab==='job'?printBody('job',jp().part,jp().name):boardHTML());
   const n=Object.keys(R.wishes||{}).length;
-  modal(`<div class="sechead" style="margin:0 0 6px"><h3 style="margin:0">${esc(y)}학년도 보관 자료</h3><p class="mute" style="margin:0">${esc(R.school||'')} · 희망서 ${n}명 · ${R.t?fmtT(R.t)+' 보관':''}</p></div>
+  modal(`<div class="sechead" style="margin:0 0 6px"><h3 style="margin:0">${esc(y)}학년도 자료 (보기 전용)</h3><p class="mute" style="margin:0">${esc(R.school||'')} · 희망서 ${n}명 · ${R.t?fmtT(R.t)+' 보관':''}</p></div>
     <p class="mute" style="font-size:14px">학년 배정: <b style="color:var(--ink)">${esc(gp().name)}</b> · 업무 배정: <b style="color:var(--ink)">${esc(jp().name)}</b></p>
     <div class="seg archtabs" id="arTab"><button type="button" data-t="grade" aria-pressed="true">학년 배정</button><button type="button" data-t="job" aria-pressed="false">업무 배정</button><button type="button" data-t="board" aria-pressed="false">희망 현황</button></div>
     <div class="pv" id="arPv"></div>
-    <div class="savebar" style="flex-wrap:wrap"><button class="btn" data-close>닫기</button><button class="btn" id="arForms">희망서 전체 인쇄 (${n}명)</button><button class="btn pri" id="arPr">이 화면 인쇄하기</button></div>`);
+    <div class="savebar" style="flex-wrap:wrap"><button class="btn" data-close>닫기</button><button class="btn" id="arForms">희망서 전체 인쇄 (${n}명)</button><button class="btn pri" id="arPr">이 화면 인쇄하기</button></div>${y!==S.year?`<p class="hint" style="text-align:right">이어서 고치려면 [${esc(y)}학년도로 돌아가기]를 쓰세요. <button type="button" class="lnk" id="arGo">${esc(y)}학년도로 돌아가기 ›</button></p>`:''}`);
+  {const g=$('#arGo');if(g)g.onclick=()=>askSwitch(y)}
   $('#mo').style.maxWidth='1040px';
   const draw=()=>{$$('#arTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));$('#arPv').innerHTML=body()};draw();
   $('#arTab').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;draw()}};
@@ -1305,41 +1308,70 @@ function carryForm(o,id,y){o=o||{};const n={};
   let ki=0;[0,1,2,3].forEach(i=>{let nm=String(o['kn'+i]||'').trim(),gg=String(o['kg'+i]||'');if(!nm&&o['k'+i]){const m=/^(.*?)\s*\(([1-6]학년)\)\s*$/.exec(String(o['k'+i]));if(m){nm=m[1];gg=m[2]}}
     const gn=parseInt(gg,10);if(nm&&gn>=1&&gn<=5){n['kn'+ki]=nm;n['kg'+ki]=(gn+1)+'학년';n['k'+ki]=`${nm}(${gn+1}학년)`;ki++}});
   return n}
+/* 지금 학년도 자료를 통째로 보관함에 저장 (저장 뒤 다시 읽어서 확인) */
+async function saveCurrentYear(msg){const y=S.year;msg&&(msg.textContent=`${y}학년도 자료를 저장하는 중…`);
+  const [ws,fo,rs]=await Promise.all([db.collection('wishes').get(),db.collection('forms').get(),db.collection('results').get()]);
+  const wishes={},forms={},results={};ws.docs.forEach(d=>wishes[d.id]=clone(d.data()));fo.docs.forEach(d=>forms[d.id]=clone(d.data()));rs.docs.forEach(d=>results[d.id]=clone(d.data()));
+  computeEff();const snap={year:y,school:S.school||'',t:Date.now(),count:ws.docs.length,settings:clone(S),wishes,forms,results,main:clone(AS),plans:clone(PL),links:clone(LINKS)};
+  await db.doc('assign/y'+y).set(snap);
+  const chk=await db.doc('assign/y'+y).get();if(!chk.exists||Object.keys(chk.data().wishes||{}).length!==ws.docs.length||Object.keys(chk.data().forms||{}).length!==fo.docs.length)throw new Error('저장 확인 실패');
+  const list=ARCH.filter(a=>Number(a.year)!==y).concat([{year:y,school:snap.school,t:snap.t,count:snap.count}]).sort((a,b)=>b.year-a.year);
+  await db.doc('assign/archives').set({list});ARCH=list;
+  return{ws,fo,rs}}
+async function runOps(ops){for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}}
 $('#newYear').onclick=()=>{if(!isAdmin)return;const y=S.year,ny=y+1,n=W.length,np=Object.keys(PL).length,done=ARCH.some(a=>Number(a.year)===y);
-  modal(`<div class="ny"><h3>${y}학년도를 보관하고 ${ny}학년도를 시작할까요?</h3>
-    <ul><li><b>${y}학년도 보관함</b>에 희망서 ${n}명, 배정판(현재 배정·배정안 ${np}개·최종안), 설정을 그대로 저장해요.</li>
-    <li>그다음 희망서, 배정판, 배정 결과 공개를 <b>비우고</b> 기준 학년도를 <b>${ny}</b>로 바꿔요.</li>
+  if(ARCH.some(a=>Number(a.year)===ny)){modal(`<h3>${ny}학년도가 이미 있어요</h3><p class="mute" style="font-size:16px">저장해 둔 ${ny}학년도 자료가 있어서 새로 시작하면 그 자료를 덮어쓰게 돼요. ${ny}학년도 작업을 이어서 하려면 아래 [${ny}학년도로 돌아가기]를 누르세요.</p><div class="savebar"><button class="btn" data-close>닫기</button><button class="btn pri" id="nyBack">${ny}학년도로 돌아가기</button></div>`);$('#nyBack').onclick=()=>askSwitch(ny);return}
+  modal(`<div class="ny"><h3>${y}학년도를 저장하고 ${ny}학년도를 시작할까요?</h3>
+    <ul><li><b>학년도 보관함</b>에 ${y}학년도 희망서 ${n}명, 배정판(현재 배정·배정안 ${np}개·최종안), 결과 공개, 설정을 그대로 저장해요. 나중에 언제든 <b>${y}학년도로 돌아가서 이어서 작업</b>할 수 있어요.</li>
+    <li>그다음 희망서, 배정판, 결과 공개를 <b>비우고</b> 기준 학년도를 <b>${ny}</b>로 바꿔요.</li>
     <li>교직원 명단, 업무·부장 목록, 학급 수, 학년 점수 같은 <b>설정은 그대로</b> 이어 가요. 마감일만 비워요.</li></ul>
     <label class="sw" style="margin-top:12px"><input type="checkbox" id="nyCarry" checked>선생님들의 작년 인적 사항·연락처·최근 경력·부장 경력·자녀를 새 희망서에 미리 채워 두기</label>
     <p class="hint" style="margin:4px 6px 0">${y}학년도에 배정된 학년·업무·부장은 최근 경력의 ${y}년 칸에, 자녀 학년은 한 학년 올려서 채워요. 호봉·총경력과 희망 사항은 비워 두니 선생님이 새로 적어요.</p>
-    ${done?`<div class="warnbox">⚠ ${y}학년도 보관 자료가 이미 있어요. 계속하면 새 자료로 바꿔 저장해요.</div>`:''}
-    <div class="warnbox">비운 희망서와 배정판은 화면에서 되돌릴 수 없어요. 보관함에서 열어 보고 인쇄하는 것만 돼요. 확인을 위해 아래 칸에 <b>${ny}</b>를 적어 주세요.</div>
+    ${done?`<div class="warnbox">${y}학년도 저장 자료가 이미 있어요. 지금 상태로 새로 저장해요.</div>`:''}
+    <div class="warnbox">확인을 위해 아래 칸에 <b>${ny}</b>를 적어 주세요.</div>
     <label class="f" style="max-width:200px"><span>새 학년도</span><input id="nyIn" inputmode="numeric" maxlength="4" placeholder="${ny}"></label>
-    <div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="nyGo" disabled>보관하고 ${ny}학년도 시작</button></div><p class="hint" id="nyMsg" style="text-align:right"></p></div>`);
+    <div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="nyGo" disabled>저장하고 ${ny}학년도 시작</button></div><p class="hint" id="nyMsg" style="text-align:right"></p></div>`);
   $('#nyIn').oninput=e=>{$('#nyGo').disabled=e.target.value.trim()!==String(ny)};
   $('#nyGo').onclick=async()=>{const btn=$('#nyGo'),msg=$('#nyMsg'),carry=$('#nyCarry').checked;btn.disabled=true;$('#nyIn').disabled=true;
-    try{msg.textContent='희망서를 모으는 중…';
-      const [ws,fo,rs]=await Promise.all([db.collection('wishes').get(),db.collection('forms').get(),db.collection('results').get()]);
-      const wishes={},forms={};ws.docs.forEach(d=>wishes[d.id]=clone(d.data()));fo.docs.forEach(d=>forms[d.id]=clone(d.data()));
-      computeEff();const snap={year:y,school:S.school||'',t:Date.now(),count:ws.docs.length,settings:clone(S),wishes,forms,main:clone(AS),plans:clone(PL),links:clone(LINKS)};
-      msg.textContent=`${y}학년도 자료를 보관하는 중…`;
-      await db.doc('assign/y'+y).set(snap);
-      const chk=await db.doc('assign/y'+y).get();if(!chk.exists||Object.keys(chk.data().wishes||{}).length!==ws.docs.length)throw new Error('보관 확인 실패');
-      const list=ARCH.filter(a=>Number(a.year)!==y).concat([{year:y,school:snap.school,t:snap.t,count:snap.count}]).sort((a,b)=>b.year-a.year);
-      await db.doc('assign/archives').set({list});
+    try{const {ws,fo,rs}=await saveCurrentYear(msg);
       msg.textContent='희망서와 배정판을 비우는 중…';
       const ops=[];ws.docs.forEach(d=>ops.push(b=>b.delete(d.ref)));rs.docs.forEach(d=>ops.push(b=>b.delete(d.ref)));
       fo.docs.forEach(d=>{if(carry){const c=carryForm(d.data(),d.id,y);ops.push(b=>b.set(d.ref,c))}else ops.push(b=>b.delete(d.ref))});
-      for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}
+      await runOps(ops);
       hist=[];AS=parseAS(null);AS.t=Date.now();await db.doc('assign/main').set(clone(AS));await db.doc('assign/plans').set({plans:{}});
       await db.doc('config/settings').set(Object.assign(clone(S),{year:ny,deadline:''}));
-      $('#ov').hidden=true;toast(`${y}학년도를 보관하고 ${ny}학년도를 시작했어요`);
+      $('#ov').hidden=true;toast(`${y}학년도를 저장하고 ${ny}학년도를 시작했어요`);
     }catch(e){msg.textContent='중간에 멈췄어요: '+(e.message||e.code||'')+' — 보관함에 자료가 저장됐는지 확인한 뒤 다시 해 주세요.';btn.disabled=false;$('#nyIn').disabled=false}}};
+
+/* ---------- 다른 학년도로 돌아가기: 지금 학년도 저장 → 고른 학년도 불러오기 ---------- */
+function askSwitch(y){if(!isAdmin||y===S.year)return;const a=ARCH.find(x=>Number(x.year)===y);if(!a){toast('그 학년도 자료를 찾지 못했어요');return}
+  const newest=Math.max(S.year,...ARCH.map(x=>Number(x.year)||0)),old=y<newest;
+  modal(`<div class="ny"><h3>${y}학년도로 돌아갈까요?</h3>
+    <ul><li>지금 작업 중인 <b>${S.year}학년도</b>(희망서 ${W.length}명, 배정판, 설정)를 먼저 보관함에 <b>그대로 저장</b>해요. 언제든 다시 돌아올 수 있어요.</li>
+    <li>그다음 <b>${y}학년도</b> 희망서 ${Number(a.count)||0}명, 배정판, 결과 공개, 설정을 불러와요. 저장했을 때 모습 그대로 <b>이어서 작업</b>할 수 있어요.</li>
+    ${old?`<li>${y}학년도는 가장 최근 학년도가 아니라서, 선생님들이 실수로 고치지 않게 <b>희망서 접수를 닫아 둬요</b>. 필요하면 관리자 설정에서 다시 열 수 있어요.</li>`:''}</ul>
+    <div class="warnbox">불러오는 동안 선생님 화면에도 ${y}학년도 희망서가 보여요. 선생님들이 희망서를 내는 중이라면 마감한 뒤에 바꾸는 게 좋아요.</div>
+    <div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="swGo">${S.year}학년도 저장하고 ${y}학년도로 가기</button></div><p class="hint" id="swMsg" style="text-align:right"></p></div>`);
+  $('#swGo').onclick=async()=>{const btn=$('#swGo'),msg=$('#swMsg');btn.disabled=true;
+    try{const d0=await db.doc('assign/y'+y).get();if(!d0.exists)throw new Error(y+'학년도 자료가 없어요');const R=clone(d0.data());
+      const {ws,fo,rs}=await saveCurrentYear(msg);
+      msg.textContent=`${y}학년도 자료를 불러오는 중…`;
+      const ops=[];ws.docs.forEach(d=>ops.push(b=>b.delete(d.ref)));fo.docs.forEach(d=>ops.push(b=>b.delete(d.ref)));rs.docs.forEach(d=>ops.push(b=>b.delete(d.ref)));
+      Object.entries(R.wishes||{}).forEach(([id,v])=>ops.push(b=>b.set(db.doc('wishes/'+id),v)));
+      Object.entries(R.forms||{}).forEach(([id,v])=>ops.push(b=>b.set(db.doc('forms/'+id),v)));
+      Object.entries(R.results||{}).forEach(([id,v])=>ops.push(b=>b.set(db.doc('results/'+id),v)));
+      await runOps(ops);
+      hist=[];const m=parseAS(R.main||null);m.t=Date.now();AS=m;await db.doc('assign/main').set(clone(m));
+      await db.doc('assign/plans').set({plans:R.plans&&typeof R.plans==='object'?R.plans:{}});
+      await db.doc('assign/links').set({map:R.links&&typeof R.links==='object'?R.links:{}});
+      const st=Object.assign(clone(norm(R.settings)),{year:y});if(old)st.open=false;await db.doc('config/settings').set(st);
+      $('#ov').hidden=true;toast(`${y}학년도로 돌아왔어요`+(old?' · 희망서 접수는 닫아 두었어요':''));
+    }catch(e){msg.textContent='중간에 멈췄어요: '+(e.message||e.code||'')+' — 보관함을 확인한 뒤 다시 해 주세요.';btn.disabled=false}}}
 /* ---------- 화면 전환·연결 ---------- */
 function route(){let v=location.hash.slice(1);if(!isAdmin||!['board','assign','form','admin'].includes(v))v=isAdmin?'board':'form';
   $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 addEventListener('hashchange',route);
-function all(){renderBoard();myState();renderSubs();renderAssign();renderCat()}
+function all(){renderBoard();myState();renderSubs();renderAssign();renderCat();renderArch()}
 buildForm();renderAdmin();all();route();
 (function(){
   const cfg=resolveCfg(),wantSetup=new URLSearchParams(location.search).has('setup');
