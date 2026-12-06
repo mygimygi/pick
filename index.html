@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>학년·업무 희망 집계</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: iPhone 설정 앱처럼 차분하고 또렷하게 — 큰 글자, 높은 대비
+   IDEA: iOS 그룹 목록과 홈 화면 위젯
+   PICTURE: 학년별 위젯 카드에 지망·점수 순으로 줄 선 목록
+   COLOUR/TYPE: 시스템 그레이 바탕, 흰 카드, iOS 블루 하나 / SF Pro·Pretendard 17pt
+   LAYOUT: 큰 제목 → 유리 질감 세그먼트 탭 → 카드 그리드·그룹 양식 */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--fill:light-dark(#e8e8ed,#2c2c2e);--fill2:light-dark(#f0f0f5,#2c2c2e);--seg:light-dark(#fff,#636366);--ink:light-dark(#000,#fff);--ink2:light-dark(#5b5b60,#aeaeb2);--sep:light-dark(#d6d6db,#38383a);--blue:light-dark(#007aff,#0a84ff);--tint:light-dark(#e6f0ff,#0b2747);--red:light-dark(#e5352b,#ff453a);--orange:light-dark(#b45309,#ff9f0a);--otint:light-dark(#fff4e5,#33240c);--green:light-dark(#248a3d,#30d158);--gtint:light-dark(#e6f6ea,#0f2e18);--mute:var(--ink2);--line:var(--sep);--paper:var(--card);--soft:var(--fill)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}h2{font-size:22px;font-weight:700;letter-spacing:-.02em}h3{font-size:20px;font-weight:700}p{margin:0}
+.wrap{max-width:1440px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+input,select,textarea{font-size:17px;min-height:46px;padding:10px 14px;border:0;border-radius:12px;background:var(--fill);width:100%;outline:0;transition:box-shadow .15s,background .15s}
+input::placeholder,textarea::placeholder{color:#8e8e93}
+input:focus,select:focus,textarea:focus{background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 40%,transparent)}
+select{appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+.btn{min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--fill);font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .1s,opacity .15s}
+.btn:active{transform:scale(.97)}.btn.pri,.btn.y{background:var(--blue);color:#fff}.btn:disabled{opacity:.4;cursor:not-allowed}
+.scroll{overflow-x:auto}.mute{color:var(--ink2)}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 머리말 */
+.top{padding:40px 0 14px}
+.toprow{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.yr{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:4px}
+.top h1{font-size:clamp(30px,4.6vw,40px);font-weight:800;letter-spacing:-.03em}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.st{background:var(--card);border-radius:18px;padding:12px 18px;min-width:112px}
+.st span{display:block;font-size:13px;font-weight:600;color:var(--ink2)}.st b{font-size:26px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.st.hot b{color:var(--blue)}
+.note{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--otint);color:var(--orange);font-size:15px;font-weight:500}.note:empty{display:none}
+.navbar{position:sticky;top:0;z-index:10;padding:10px 0;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+.tabs{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--fill);max-width:100%;overflow-x:auto}
+.tabs a{flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16px}
+.tabs a[hidden]{display:none}
+.tabs a[aria-current=page]{background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.dot{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--otint);color:var(--orange)}.dot.ok{background:var(--gtint);color:var(--green)}
+
+/* 현황판 */
+main{padding:32px 0 72px}
+.sechead{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;margin:10px 4px 14px}.sechead p{font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;font-weight:600;color:var(--ink2);margin:0 4px}.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.legend i{width:14px;height:14px;border-radius:5px;background:var(--pt);box-shadow:inset 0 0 0 2px var(--pk)}
+.lanes{margin-top:14px}
+#gradeCols{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:10px}
+#jobCols,#headCols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-items:start}
+@media(max-width:900px){#gradeCols{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){#gradeCols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lane{background:var(--card);border-radius:18px;padding:14px 10px 10px;container-type:inline-size;display:flex;flex-direction:column}
+.lane header{padding:0 6px 10px;margin-bottom:10px;border-bottom:3px solid var(--blue)}
+.lh{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.lane h3{font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap{font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap}.cap.over{color:var(--red)}
+.lb{font-size:13px;font-weight:600;color:var(--blue);margin-top:2px}
+.lane ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.p{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;align-items:center;padding:9px 9px;border-radius:12px;background:var(--pt);font-size:15px}
+.p .rk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--pk);color:#fff}
+.p .nm{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .sc{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pk)}
+.k1{--pt:var(--tint);--pk:var(--blue)}.k2{--pt:light-dark(#e1f5f3,#0c2c2a);--pk:light-dark(#0b8a80,#40c8c0)}.k3{--pt:light-dark(#eeebfd,#221c42);--pk:light-dark(#5856d6,#8c8aff)}.k4{--pt:var(--otint);--pk:var(--orange)}.k5{--pt:var(--fill);--pk:light-dark(#6c6c70,#8e8e93)}
+.p.out{opacity:.42}
+@container (max-width:140px){.p{grid-template-columns:20px minmax(0,1fr);row-gap:0;padding:8px}.p .rk{width:20px;height:20px;grid-row:span 2}.p .sc{font-size:13px}.lh{flex-direction:column;gap:0}.lane h3{font-size:18px}}
+.cut{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--red);margin:2px 0}.cut::before,.cut::after{content:"";flex:1;border-top:1.5px dashed currentColor}
+.lane .empty{color:var(--ink2);font-size:14px;text-align:center;padding:14px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.col{background:var(--card);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.col header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:18px 18px 2px}
+.col h3{font-size:24px;font-weight:800;letter-spacing:-.025em}
+.pt{font-size:13px;font-weight:700;color:var(--blue);background:var(--tint);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.cnt{padding:0 18px 10px;font-size:14px;color:var(--ink2)}
+.col ol{list-style:none;margin:0;padding:0 0 6px}
+.col li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:11px 18px;position:relative}
+.col li+li::before{content:"";position:absolute;top:0;left:56px;right:0;border-top:.5px solid var(--sep)}
+.rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--fill)}
+.c1 .rk{background:var(--blue);color:#fff}
+.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--fill);color:var(--ink2);white-space:nowrap}
+.c1 .tag{background:var(--tint);color:var(--blue)}
+.sc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.col li.empty{display:block;color:var(--ink2);font-size:15px;text-align:center;padding:22px 18px}
+.card{background:var(--card);border-radius:22px;padding:20px}
+.blk{margin-top:44px}
+table{width:100%;border-collapse:collapse}th,td{padding:12px 14px;border-bottom:.5px solid var(--sep);text-align:left;vertical-align:top}
+tbody tr:last-child>*{border-bottom:0}
+thead th{font-size:13px;color:var(--ink2);font-weight:600;white-space:nowrap}
+.who{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:14px;padding:3px 10px;border-radius:99px;background:var(--fill);white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar input{max-width:300px}
+
+/* 희망서 */
+.fwrap{max-width:820px;margin:0 auto}
+.fintro{margin:6px 4px 18px}.fintro h2{font-size:28px;font-weight:800}.fintro p{font-size:15px;margin-top:4px}
+fieldset{border:0;background:var(--card);border-radius:22px;padding:20px;margin:0 0 16px;min-width:0}
+legend{float:left;width:100%;padding:0;margin:0 0 18px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+legend+*{clear:both}
+.g.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.kid{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:8px}
+.ym{display:flex;align-items:center;gap:8px}.ym input{flex:1;min-width:0;text-align:right}.ym b{font-weight:600;color:var(--ink)}
+.no{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:9px;background:var(--blue);color:#fff;font-size:14px;font-weight:700;margin-right:10px;vertical-align:2px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.g+.g,.g+.sub,.sub+.g{margin-top:16px}
+.f{display:flex;flex-direction:column;gap:7px;font-size:15px;font-weight:600}.f[hidden]{display:none}
+.f>span{color:var(--ink2)}.f em{color:var(--red);font-style:normal}
+.f output{min-height:46px;display:flex;align-items:center;padding:0 14px;border-radius:12px;background:var(--fill2);font-weight:700}
+.sub{font-weight:700;font-size:16px}
+.rad{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--fill);border-radius:12px;max-width:100%;align-self:flex-start}
+.rad label{position:relative;flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:9px;cursor:pointer;font-weight:600;font-size:16px;color:var(--ink)}
+.rad input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.rad label:has(input:checked){background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
+.rad label:has(input:focus-visible){outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent)}
+.ht th,.ht td{padding:10px 8px;vertical-align:middle}.ht tfoot td{font-weight:700;border-top:.5px solid var(--sep);border-bottom:0}
+.ht select,.ht input{min-width:130px}
+.hint{font-size:14px;color:var(--ink2);margin-top:12px}
+.sticky{position:sticky;bottom:12px;z-index:5;margin-top:22px;background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-radius:24px;padding:10px 10px 10px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.12),0 0 0 .5px var(--sep)}
+.sticky b{color:var(--blue);font-size:24px;font-weight:800;margin:0 6px}.sticky .sm{font-size:14px;color:var(--ink2)}
+
+/* 관리자 */
+.ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.card>.mute{font-size:15px;margin:4px 0 6px}
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--fill);border-radius:12px;align-self:flex-start}
+.seg button{min-width:46px;min-height:38px;border:0;border-radius:9px;background:none;font-weight:600;font-size:16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.row{display:flex;flex-direction:column;gap:7px;margin-top:18px}.row>span{font-size:15px;font-weight:600;color:var(--ink2)}
+.sw{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-weight:600;padding:0 14px;background:var(--fill2);border-radius:12px;cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;min-height:0;padding:0;border-radius:99px;background:light-dark(#e2e2e7,#39393d);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22);transition:transform .2s}
+.sw input:checked{background:#34c759}.sw input:checked::after{transform:translateX(20px)}
+.gt th,.gt td{padding:8px 4px;vertical-align:middle;border-bottom:.5px solid var(--sep)}.gt th{font-weight:600}.gt input{max-width:120px}
+.savebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:20px}
+.dirty{color:var(--orange);font-size:15px;font-weight:600}
+.lnk{border:0;background:none;color:var(--blue);cursor:pointer;font-weight:600;font-size:16px;min-height:40px;padding:0 8px}
+
+/* 시트·알림 */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:20}.ov[hidden]{display:none}
+.mo{background:var(--bg);border-radius:22px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:24px}
+.mo h3{font-size:24px;font-weight:800;margin-bottom:6px}.mo h4{margin:22px 6px 8px;font-size:13px;color:var(--ink2);font-weight:600}
+.mo dl{background:var(--card);border-radius:14px;padding:0 16px;display:grid;grid-template-columns:8.5em minmax(0,1fr);column-gap:12px;margin:0}
+.mo dt,.mo dd{margin:0;padding:12px 0;border-bottom:.5px solid var(--sep)}.mo dt:nth-last-child(2),.mo dd:last-child{border-bottom:0}
+.mo dt{color:var(--ink2);font-size:15px}.mo dd{overflow-wrap:anywhere;font-weight:500}
+.mo .scroll{background:var(--card);border-radius:14px}.mo>p{margin-top:6px}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink);padding:12px 22px;border-radius:99px;font-weight:600;z-index:30;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.16),0 0 0 .5px var(--sep)}.toast[hidden]{display:none}
+/* 배정판 */
+.plans{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border-radius:18px;padding:10px 12px 10px 16px;margin:0 0 14px}
+.plh{font-weight:700;font-size:16px}.plist{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:200px}
+.plg{display:inline-flex;align-items:stretch;border-radius:99px;background:var(--fill);overflow:hidden}.plg.on{background:var(--blue);color:#fff}
+.plc{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 14px;border:0;background:none;color:inherit;font-weight:650;font-size:15px;cursor:pointer}
+.plm{border:0;background:none;color:inherit;font-weight:800;font-size:16px;padding:0 12px 0 6px;cursor:pointer;opacity:.6;min-width:34px}.plm:hover{opacity:1}
+.plc small{font-size:12px;font-weight:500;color:var(--ink2)}.fin{font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--green);color:#fff}
+.pv{background:#fff;color:#000;border-radius:14px;padding:22px;margin-top:14px;font:14px/1.5 -apple-system,"Pretendard Variable","Malgun Gothic",sans-serif;box-shadow:0 0 0 .5px var(--sep)}
+.pv h1{font-size:22px;margin:0 0 4px}.pv h2{font-size:16px;margin:18px 0 6px}.pv .meta{color:#555;font-size:13px;margin:0 0 6px}
+.pv table{width:100%;border-collapse:collapse;font-size:13px}.pv th,.pv td{border:1px solid #bbb;padding:6px 8px;text-align:left;vertical-align:top;color:#000}.pv thead th{background:#f0f0f0}.pv tbody tr:last-child>*{border-bottom:1px solid #bbb}.pv .fv{table-layout:fixed;font-size:14px}.pv .fv th,.pv .fv td{border:1px solid #aaa;padding:8px 10px}.pv .fv th{background:#eef2f7;width:17%}.pv .fv .sec th{background:#dfe7f2;font-size:15px}.pv .fvh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}.pv .fvh h1{margin:0}.pv .fvh p{margin:0;color:#555;font-size:13px}
+.cats{display:flex;flex-wrap:wrap}.cats button{padding:0 14px}
+.srt{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;font-weight:600}#catTable td{white-space:normal;vertical-align:middle}#catTable .lnk,#tBody .lnk,#subs .lnk{min-height:0}#subs td{vertical-align:middle}.ck{width:44px}.ck input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--blue);cursor:pointer;vertical-align:middle}
+.subbox{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:14px}.subg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.subr{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:15px}.subr input{min-height:40px;padding:6px 12px}
+.nwrap{position:relative}.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;background:var(--card);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18),0 0 0 .5px var(--sep);padding:6px;display:flex;flex-direction:column;max-height:300px;overflow:auto}.sug[hidden]{display:none}.sug button{border:0;background:none;text-align:left;font:inherit;font-size:17px;font-weight:600;padding:11px 12px;border-radius:10px;cursor:pointer;color:var(--ink)}.sug button:hover,.sug button[aria-selected=true]{background:var(--tint);color:var(--blue)}
+.nst{font-size:13px;font-weight:600;min-height:0}.nst.ok{color:var(--green)}.nst.warn{color:var(--orange)}
+.rb{background:var(--card);border-radius:18px;padding:16px 18px;margin:0 0 14px}.rbs{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;font-weight:600;color:var(--ink2)}.rbs b{color:var(--ink);font-size:18px}.rbs .bad b,.rbs .bad{color:var(--red)}.rbl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}.chips{display:flex;flex-wrap:wrap;gap:6px}.lk{display:grid;grid-template-columns:7em 1em minmax(0,240px) auto;align-items:center;gap:8px;margin-top:8px;justify-content:start}.lk .lnk{min-height:0}
+.topr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}.acct{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}.acct[hidden]{display:none}.acct .lnk{min-height:32px;font-size:14px}
+.login{min-height:60vh;display:grid;place-items:center;padding:40px 16px}.login[hidden]{display:none}.lcard{background:var(--card);border-radius:22px;padding:32px 28px;max-width:420px;width:100%;text-align:center}.lcard h2{font-size:26px;margin-bottom:6px}.gbtn{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 0 0 1px var(--sep)}
+.su{padding-top:20px;padding-bottom:60px;max-width:860px}.sulead h2{font-size:26px;font-weight:800}.sulead p{margin-top:8px}
+.sutip{background:var(--card);border-left:4px solid var(--blue);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}.sutip.warn{border-left-color:var(--orange)}.sutip a,.subody a{color:var(--blue);font-weight:700}
+.sustep{background:var(--card);border-radius:20px;padding:18px 20px;margin-top:14px}.sustep header{display:flex;align-items:center;gap:12px;margin-bottom:8px}.sustep h3{flex:1;font-size:19px}
+.sun{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}.sustep.done .sun{background:var(--green)}
+.suck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);cursor:pointer;white-space:nowrap}.suck input{width:20px;height:20px;min-height:0;accent-color:var(--green)}
+.subody{font-size:16px;line-height:1.65}.subody ol{padding-left:1.4em;margin:6px 0}.subody li{margin:4px 0}.subody code{background:var(--fill);padding:1px 6px;border-radius:6px;font-size:.9em}
+.fg{margin:14px 0 4px;background:var(--fill2);border-radius:14px;padding:10px}.fgnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.fgnav:empty{display:none}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--sep);cursor:pointer}.dots i.on{background:var(--blue)}
+.fg figcaption{font-size:15px;margin:0 2px 8px}.fg figcaption b{color:var(--blue);margin-right:6px}
+.fgimg{position:relative;display:block;width:100%;border:0;padding:0;background:#111;border-radius:10px;overflow:hidden;cursor:zoom-in}.fgimg img{display:block;width:100%;height:auto}.fgimg span{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:3px 10px;border-radius:99px}
+.btn.sm2{min-height:36px;padding:0 14px;font-size:14px}
+.paste{margin-top:14px;border:2px dashed var(--orange);border-radius:14px;padding:12px;background:var(--otint)}.paste.ok{border:2px solid var(--green);background:var(--gtint)}.paste.bad{border-color:var(--red)}
+.paste .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.paste textarea{min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--card)}
+.sumsg{font-weight:600;font-size:15px;margin:8px 0 0}.domrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.domrow code{background:var(--fill);padding:6px 10px;border-radius:8px;font-size:15px}
+.rulesv{margin-top:10px}.rulesv summary{cursor:pointer;color:var(--ink2);font-size:14px}.rulesv pre{background:#1d1d1f;color:#f5f5f7;border-radius:10px;padding:12px;font-size:12px;overflow-x:auto;max-height:260px}
+.suchk{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}.suchk li{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--fill2)}.suchk li.ok{background:var(--gtint)}.suchk li.bad{background:var(--otint)}
+.sudone{margin-top:14px;border:2px solid var(--green);border-radius:16px;padding:14px 16px;background:var(--gtint)}.sudone h4{font-size:18px;margin:0 0 6px}
+.bignav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.bigcap{flex:1 1 300px;font-size:15px}.bigbtn{display:flex;gap:8px}.bigimg:not([data-bfg]){cursor:default}.btn[disabled]{opacity:.4;cursor:default}.bigimg{display:block;max-width:100%;max-height:calc(100vh - 190px);width:auto;height:auto;margin:12px auto 0;border-radius:10px;cursor:pointer}.bigdots{display:flex;justify-content:center;gap:8px;margin-top:12px}.bigdots i{width:10px;height:10px;border-radius:50%;background:var(--sep,#ccc);cursor:pointer}.bigdots i.on{background:var(--blue,#007aff)}.fvnav{display:flex;align-items:center;justify-content:space-between;gap:10px}.pv .ct{text-align:center;font-size:22px;margin:0 0 14px}.pv .grid{table-layout:fixed}.pv .grid th,.pv .grid td{text-align:center;vertical-align:middle;height:36px;border:1px solid #666;font-size:14px}.pv .grid th{background:#fbe5d6;font-weight:700}.pv .grid td.nil{background:#e6e6e6}.pv .ex{margin:10px 0 0;font-size:14px}.pv .ex b{margin-right:10px}.pv .ctm{text-align:right;margin-top:10px}.pv .n{text-align:right;white-space:nowrap}.pv small{color:#555}.pv .x{color:#c00;font-weight:700}.plc em{font-style:normal;font-size:12px;color:var(--orange)}
+.plc[aria-pressed=true] small,.plc[aria-pressed=true] em{color:#dbe9ff}
+.ctab{background:var(--card);border-radius:14px}.ctab th,.ctab td{padding:10px 12px}.ctab td.chg{background:var(--tint);font-weight:650}.ctab small{color:var(--ink2);font-size:12px}
+.tool{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin:0 4px 12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw.sm{background:var(--card);padding:0 12px;gap:10px;font-size:15px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;font-weight:600;color:var(--ink2);margin:0 4px 10px}.sum b{color:var(--ink);font-size:17px}.sum .bad b{color:var(--red)}
+#asCols.gl{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:10px}
+#asCols.jl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-items:start}
+@media(max-width:900px){#asCols.gl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){#asCols.gl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lane.un{background:var(--fill2)}.addh{font-size:14px;min-height:32px;padding:0;margin-top:2px}.lane.un header{border-bottom-color:#8e8e93}
+.lane.over{outline:3px dashed var(--blue);outline-offset:-3px}
+.lane ol.drop{min-height:56px}
+.kx{--pt:light-dark(#ffe9e7,#3a1512);--pk:var(--red)}.ku{--pt:var(--card);--pk:#8e8e93}
+.p[data-u]{cursor:pointer;user-select:none;-webkit-user-select:none}.p.dragging{opacity:.3}
+.ghost{position:fixed;left:0;top:0;z-index:40;pointer-events:none;list-style:none;box-shadow:0 14px 32px rgba(0,0,0,.28);transform-origin:0 0}
+body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
+.autoln{margin:8px 6px 0;font-size:15px;color:var(--ink2)}.autoln b{color:var(--ink)}
+.pn{display:inline-block;width:11px;height:11px;margin-left:4px;vertical-align:-1px}.p .pn{color:var(--pk)}
+.sj{display:inline-block;margin-right:5px;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--pk);color:#fff;vertical-align:1px}
+.kw{display:inline-block;margin-left:5px;font-size:11px;font-weight:800;padding:1px 6px;border-radius:99px;background:var(--orange);color:#fff;vertical-align:1px}
+.p .mm{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange);margin-left:4px;vertical-align:2px}
+.res{background:var(--card);border-radius:22px;padding:18px 20px;margin-bottom:16px;box-shadow:inset 0 0 0 2px var(--blue)}
+.res h3{font-size:15px;color:var(--blue);font-weight:700}.res p{font-size:22px;font-weight:800;margin-top:4px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;margin-top:8px}
+.pick button{min-height:54px;border-radius:12px;border:0;background:var(--card);font-weight:650;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.pick button small{font-size:12px;font-weight:600;color:var(--blue)}
+.pick button[aria-pressed=true]{background:var(--blue);color:#fff}.pick button[aria-pressed=true] small{color:#dbe9ff}
+.mo .sw{background:var(--card)}.mo label.f{margin-top:12px}
+@media(max-width:600px){.ov{place-items:end center;padding:0}.mo{border-radius:22px 22px 0 0;max-height:92vh}.top{padding-top:28px}.st{min-width:0;flex:1 1 40%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:.5px solid var(--sep)}.stack td,.stack th{display:flow-root;border:0!important;padding:3px 4px!important;padding-inline-start:6.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink2);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="toprow">
+    <div><p class="yr" id="yrLbl">2027학년도</p><h1>학년·업무 희망 집계판</h1></div>
+    <div class="topr"><div class="stats" id="stats"></div><div class="acct" id="acct" hidden><span id="acctMail"></span><button type="button" class="lnk" id="logout">로그아웃</button></div></div>
+  </div>
+  <p class="note" id="note"></p>
+</div></header>
+<div class="navbar"><div class="wrap"><nav class="tabs" aria-label="화면">
+    <a href="#board" id="tabBoard" hidden>현황판</a><a href="#assign" id="tabAssign" hidden>배정판</a><a href="#form">내 희망서 <span class="dot" id="myDot">미제출</span></a><a href="#admin" id="tabAdmin" hidden>관리자 설정</a>
+  </nav></div></div>
+
+<section id="setup" hidden></section>
+<section class="login" id="login" hidden><div class="lcard"><h2>희망서 접속</h2><p class="mute">학교에서 안내받은 구글 계정으로 로그인해 주세요.</p><button type="button" class="btn pri gbtn" id="gLogin"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>구글 계정으로 로그인</button><p class="hint" id="loginErr"></p><p class="hint" style="margin-top:18px"><a href="?setup=1" style="color:var(--ink2)">처음 설정하는 관리자이신가요? 설정 마법사 열기</a></p></div></section>
+<main class="wrap" id="appMain">
+<section class="view" id="v-board">
+  <div class="sechead"><h2>학년 희망 순위</h2><p class="mute" id="rule"></p></div>
+  <div class="legend" id="legend"></div>
+  <div class="lanes"><div class="cols" id="gradeCols"></div></div>
+
+  <div class="blk"><div class="sechead"><h2>업무 희망 현황</h2><p class="mute">동그라미 숫자는 지망 · 업무에는 점수를 쓰지 않아요</p></div>
+  <div class="lanes"><div class="cols" id="jobCols"></div></div></div>
+  <div class="blk"><div class="sechead"><h2>부장 희망 현황</h2><p class="mute">동그라미 숫자는 희망 순위</p></div>
+  <div class="lanes"><div class="cols" id="headCols"></div></div></div>
+
+  <div class="blk"><div class="sechead"><h2>제출한 선생님</h2><p class="mute" style="width:100%">이름을 누르면 희망서 전체가 열려요</p><div class="bar"><input id="q" type="search" placeholder="이름·학년·업무로 찾기" aria-label="검색"><button class="btn pri" type="button" id="prMany" disabled>선택한 희망서 인쇄</button></div></div>
+  <div class="card scroll" style="padding:4px 8px"><table class="stack"><thead><tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="보이는 선생님 모두 선택"></th><th>이름</th><th class="num">경력 점수</th><th>학년 희망</th><th>업무 희망</th><th>제출</th></tr></thead><tbody id="tBody"></tbody></table></div></div>
+
+  <div class="blk"><div class="sechead"><h2>희망서 항목별 보기</h2><div class="bar"><button class="btn" type="button" id="catDl">이 표 인쇄하기</button></div></div>
+  <div class="seg cats" id="catTab"></div><p class="mute" id="catNote" style="margin:10px 4px;font-size:15px"></p>
+  <div class="card scroll" style="padding:4px 8px"><table id="catTable"><thead id="catHead"></thead><tbody id="catBody"></tbody></table></div></div>
+</section>
+
+<section class="view" id="v-assign" hidden>
+  <div class="sechead"><h2>배정판</h2><p class="mute">현황판 순위가 그대로 자동 배정돼요. 카드를 끌거나 눌러서 바꾼 것만 따로 기억하고, 현황판에는 반영되지 않아요.</p></div>
+  <div class="tool">
+    <div class="seg" id="asTab"><button type="button" data-t="grade" aria-pressed="true">학년 배정</button><button type="button" data-t="job" aria-pressed="false">업무 배정</button></div>
+    <div class="acts"><button class="btn" type="button" id="asAuto">조정 모두 지우기</button><button class="btn" type="button" id="asUndo">되돌리기</button><label class="sw sm"><input type="checkbox" id="asLock">배정 확정</label><label class="sw sm"><input type="checkbox" id="asPub">결과 공개</label></div>
+  </div>
+  <div class="plans"><span class="plh" id="plHead">학년 배정안</span><div class="plist" id="plList"></div><div class="acts"><button class="btn" type="button" id="plSave">+ 현재 배정을 새 안으로 저장</button><button class="btn" type="button" id="plCmp">안 비교하기</button><button class="btn" type="button" id="plPrint">출력</button></div></div>
+  <div class="sum" id="asSum"></div>
+  <div class="legend" id="asLegend"></div>
+  <div class="lanes"><div class="cols gl" id="asCols" data-sec="main"></div></div>
+  <div id="hdWrap" hidden><div class="sechead" style="margin-top:32px"><h2>부장 배정</h2><p class="mute">부장마다 1명 · 희망서의 1순위 부장으로 자동 배정 · 겹치면 빨간색</p></div><div class="sum" id="hdSum"></div><div class="lanes"><div class="cols jl" id="hdCols" data-sec="head"></div></div></div>
+</section>
+
+<section class="view" id="v-form" hidden>
+<div class="fwrap">
+  <div class="res" id="myRes" hidden><h3 id="myResT">배정 결과</h3><p id="myResV"></p></div>
+  <div class="fintro"><div><h2 id="fTitle">2027학년도 희망서</h2><p class="mute" id="fState">제출 전이에요. 마감 전까지는 몇 번이든 고쳐 낼 수 있어요.</p></div></div>
+  <form id="F" autocomplete="off" novalidate>
+  <fieldset><legend><span class="no">1–6</span>인적 사항</legend>
+    <div class="g">
+      <div class="f"><span>1. 성명 <em>*</em></span><div class="nwrap"><input name="name" id="nameIn" maxlength="30" autocomplete="off" placeholder="이름을 쓰면 아래에 추천돼요" role="combobox" aria-autocomplete="list" aria-controls="nameSug"><div class="sug" id="nameSug" role="listbox" hidden></div></div><small id="nameSt" class="nst"></small></div>
+      <label class="f"><span>2. 생년월일</span><input name="birth" type="date"></label>
+      <label class="f"><span>3. 연령</span><output id="age">—</output></label>
+    </div>
+    <div class="g">
+      <div class="f"><span>4. 성별</span><div class="rad"><label><input type="radio" name="sex" value="남">남</label><label><input type="radio" name="sex" value="여">여</label></div></div>
+      <label class="f"><span>5. 현 호봉</span><input name="hob" type="number" min="1" max="40" inputmode="numeric" placeholder="호봉"></label>
+      <label class="f"><span>차기 승급일</span><select name="nxm"></select></label>
+      <label class="f"><span>차기 호봉</span><input name="nxh" type="number" min="1" max="40" inputmode="numeric"></label>
+    </div>
+    <div class="g"><div class="f"><span>6. 소지 자격</span><div class="rad"><label><input type="radio" name="cert" value="초등 1급 정교사">초등 1급 정교사</label><label><input type="radio" name="cert" value="초등 2급 정교사">초등 2급 정교사</label></div></div></div>
+  </fieldset>
+
+  <fieldset><legend><span class="no">7–12</span>경력·연락처·신상</legend>
+    <div class="g">
+      <div class="f"><span>7. 총경력</span><div class="ym"><input name="ty" type="number" min="0" max="45" inputmode="numeric" aria-label="총경력 년"><b>년</b><input name="tm" type="number" min="0" max="11" inputmode="numeric" aria-label="총경력 월"><b>월</b></div></div>
+      <label class="f"><span>본교 발령 연월</span><input name="sd" type="month"></label>
+      <div class="f"><span>본교 재직 <small id="syRef" style="font-weight:500"></small></span><output id="syOut">—</output><input type="hidden" name="sy"></div>
+    </div>
+    <div class="g"><label class="f"><span>8. 현주소</span><input name="addr"></label></div>
+    <div class="g">
+      <label class="f"><span>9. 연락처 · 집</span><input name="tel" type="tel"></label>
+      <label class="f"><span>HP (본인)</span><input name="hp" type="tel"></label>
+      <label class="f"><span>HP (배우자)</span><input name="hp2" type="tel"></label>
+    </div>
+    <div class="g">
+      <label class="f"><span>10. 전입지 · 시군</span><input name="fromCity" placeholder="예: 김해시"></label>
+      <label class="f"><span>전입지 · 학교</span><input name="fromSch" placeholder="예: ○○초등"></label>
+    </div>
+    <div class="g">
+      <label class="f"><span>11. 부부교원 · 성명</span><input name="spN"></label>
+      <label class="f"><span>부부교원 · 소속</span><input name="spS"></label>
+    </div>
+    <div class="g">
+      <label class="f"><span>12. 휴직(출산) 예정 · 종류</span><input name="lvK" placeholder="예: 육아휴직"></label>
+      <label class="f"><span>휴직 기간</span><input name="lvP" placeholder="예: 2027.3.1.~2028.2.28."></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend><span class="no">13</span>부장교사 경력 (년)</legend>
+    <div class="g" id="headExp"></div>
+    <p class="hint">부장교사 경력 합계 <b id="headSum">0년</b></p>
+  </fieldset>
+
+  <fieldset><legend><span class="no">14</span>최근 경력 — 학년 배정 점수</legend>
+    <div class="scroll"><table class="ht"><thead><tr><th>연도</th><th>담당 학년·전담</th><th class="num">점수</th><th>부장</th><th>업무</th></tr></thead><tbody id="hist"></tbody><tfoot><tr><td colspan="2">계</td><td class="num" id="histSum">0점</td><td colspan="2"></td></tr></tfoot></table></div>
+    <p class="hint" id="histHint"></p>
+  </fieldset>
+
+  <fieldset><legend><span class="no">15</span><span class="yrN">2027</span>학년도 희망 사항</legend>
+    <p class="sub">희망 학년·전담 <span class="mute" style="font-weight:500">(1지망은 꼭 골라 주세요)</span></p>
+    <div class="g" id="gw" style="margin-top:8px"></div>
+    <p class="sub" style="margin-top:18px">희망 업무</p>
+    <div class="g" id="jw" style="margin-top:8px"></div>
+  </fieldset>
+
+  <fieldset><legend><span class="no">16</span><span class="yrN">2027</span>년 부장 희망 <span class="mute" style="font-weight:500;font-size:14px">(희망자만)</span></legend>
+    <div class="g" id="bw"></div>
+  </fieldset>
+
+  <fieldset><legend><span class="no">17</span><span class="yrN">2027</span>년 연구활동 계획</legend>
+    <div class="rad"><label><input type="radio" name="rs" value="연구대회">연구대회</label><label><input type="radio" name="rs" value="연구회">연구회</label><label><input type="radio" name="rs" value="개인연구">개인연구</label><label><input type="radio" name="rs" value="없음">없음</label></div>
+    <div class="g"><label class="f"><span>내용</span><input name="rsT" placeholder="예: 과학탐구 연구회 활동"></label></div>
+  </fieldset>
+
+  <fieldset><legend><span class="no">18</span>통합학급 담임 희망</legend>
+    <div class="g">
+      <div class="f"><span>희망</span><div class="rad"><label><input type="radio" name="ig" value="O">O</label><label><input type="radio" name="ig" value="X">X</label></div></div>
+      <div class="f"><span>특수교사 자격</span><div class="rad"><label><input type="radio" name="sq" value="O">O</label><label><input type="radio" name="sq" value="X">X</label></div></div>
+      <label class="f"><span>특수교육 관련 연수 (시간)</span><input name="sqh" type="number" min="0" inputmode="numeric"></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend><span class="no">19</span><span class="yrN">2027</span>년 본교 자녀</legend>
+    <div class="g g2">
+      <div class="f"><span>자녀 1</span><div class="kid"><input name="kn0" placeholder="이름 (예: 김하늘)" aria-label="자녀 1 이름"><select name="kg0" aria-label="자녀 1 학년"><option value="">학년</option><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></div><input type="hidden" name="k0"></div>
+      <div class="f"><span>자녀 2</span><div class="kid"><input name="kn1" placeholder="이름" aria-label="자녀 2 이름"><select name="kg1" aria-label="자녀 2 학년"><option value="">학년</option><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></div><input type="hidden" name="k1"></div>
+      <div class="f"><span>자녀 3</span><div class="kid"><input name="kn2" placeholder="이름" aria-label="자녀 3 이름"><select name="kg2" aria-label="자녀 3 학년"><option value="">학년</option><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></div><input type="hidden" name="k2"></div>
+      <div class="f"><span>자녀 4</span><div class="kid"><input name="kn3" placeholder="이름" aria-label="자녀 4 이름"><select name="kg3" aria-label="자녀 4 학년"><option value="">학년</option><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></div><input type="hidden" name="k3"></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend><span class="no">※</span>기타 사항</legend>
+    <label class="f"><span>건강, 휴직 예정, 명예퇴직 등</span><textarea name="etc"></textarea></label>
+  </fieldset>
+
+  <div class="sticky"><div><span class="sm">내 경력 점수</span> <b id="sScore">0점</b> <span class="sm" id="sWish"></span></div><button class="btn y" id="submitBtn" type="submit">희망서 제출</button></div>
+  </form>
+</div>
+</section>
+
+<section class="view" id="v-admin" hidden>
+  <div class="sechead"><h2>관리자 설정</h2><p class="mute">현황판과 이 화면은 관리자에게만 보여요. 선생님들은 자기 희망서만 볼 수 있어요.</p></div>
+  <div class="ag">
+    <div class="card">
+      <h3>희망 받는 방식</h3><p class="mute">지망 수와 반영 연도를 정해요.</p>
+      <div class="row"><span>우리 학교 접속 주소 (선생님들께 보낼 주소)</span><div class="domrow"><code id="aLink" style="word-break:break-all;font-size:13px"></code><button type="button" class="btn sm2" id="aLinkCopy">📋 복사</button></div></div>
+      <div class="row"><span>학교 이름</span><input id="aSchool" maxlength="40" placeholder="예: ○○초등학교"></div>
+      <div class="row"><span>기준 학년도</span><input id="aYear" type="number" min="2000" max="2100" style="max-width:140px"></div>
+      <div class="row"><span>학년 희망 — 몇 지망까지</span><div class="seg" id="segG"></div></div>
+      <div class="row"><span>업무 희망 — 몇 지망까지</span><div class="seg" id="segJ"></div></div>
+      <div class="row"><span>학년 점수에 반영할 최근 경력 (년)</span><div class="seg" id="segH"></div></div>
+      <div class="row"><span>접수</span><label class="sw"><input type="checkbox" id="aOpen">희망서 접수 받기</label></div>
+      <div class="row"><span>마감일</span><input id="aDead" type="date" style="max-width:200px"></div>
+    </div>
+    <div class="card">
+      <h3>학년별 배정 점수</h3><p class="mute">선생님이 최근 경력에서 해마다 고른 학년의 점수를 더해 순위를 매겨요.</p>
+      <table class="gt"><thead><tr><th>학년</th><th>배정 점수</th><th>학급 수</th></tr></thead><tbody id="aGrades"></tbody></table>
+      <p class="hint">학급 수는 그 학년에 필요한 담임 수(정원)로도 쓰여요. 현황판에 '희망 / 정원'과 정원선이 나타나고, 반별 교사 출력표의 반 줄 수가 돼요. 전담은 필요한 전담 교사 수를 넣으세요. 비워 두면 제한이 없어요.</p>
+    </div>
+    <div class="card">
+      <h3>업무·부장 목록</h3><p class="mute">한 줄에 하나씩 적어요.</p>
+      <div class="row"><span>희망 업무 목록</span><textarea id="aJobs" rows="8"></textarea></div>
+      <div class="row"><span>부장 종류 (13·16번 항목)</span><textarea id="aHeads" rows="6"></textarea></div>
+    </div>
+    <div class="card">
+      <h3>교직원 명단 <span class="mute" id="rosN" style="font-size:15px;font-weight:600"></span></h3><p class="mute">희망서를 낼 선생님 이름을 한 줄에 한 명씩 넣어요. 엑셀이나 나이스에서 이름 열을 복사해 붙여 넣으면 돼요. 동명이인은 김민수(3-2)처럼 구분해 주세요.</p>
+      <div class="row"><textarea id="aRoster" rows="12" placeholder="김해영&#10;박서준&#10;이민지"></textarea></div>
+    </div>
+  </div>
+  <div class="savebar"><span class="dirty" id="aDirty"></span><button class="btn" type="button" id="aReset">되돌리기</button><button class="btn pri" type="button" id="aSave">설정 저장</button></div>
+
+  <div class="blk"><div class="sechead"><h2>제출 관리</h2><div class="bar"><button class="btn" type="button" id="csv">CSV 내려받기</button></div></div>
+  <div id="rosterBox"></div>
+  <div class="card scroll" style="padding:4px 8px"><table class="stack"><thead><tr><th>이름</th><th class="num">경력 점수</th><th>학년 1지망</th><th>제출 시각</th><th></th></tr></thead><tbody id="subs"></tbody></table></div></div>
+</section>
+</main>
+
+<div class="ov" id="ov" hidden><div class="mo" role="dialog" aria-modal="true" id="mo"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const DEF={year:2027,gradeN:3,jobN:3,histN:5,open:true,deadline:'',
+  grades:[{n:'1학년',s:3},{n:'2학년',s:2},{n:'3학년',s:2},{n:'4학년',s:3},{n:'5학년',s:4},{n:'6학년',s:5},{n:'전담',s:1}],
+  jobs:['교무기획','연구기획','생활인성','정보·스마트기기','나이스','과학','방과후','체육','학년 업무','기타'],
+  heads:['교무','연구','인성','과학','정보','방과후','체육','학년','기타']};
+let S=clone(DEF),saved=false,W=[],db=null,user=null,uid=null,isAdmin=false,dirty=false,mine=null,built=false,A=clone(DEF),aDirty=false,busy=false;
+const F=$('#F');
+
+function norm(c){
+  const o=Object.assign(clone(DEF),c&&typeof c==='object'?c:{});
+  const n=(v,lo,hi,d)=>{v=Math.round(Number(v));return v>=lo&&v<=hi?v:d};
+  o.year=n(o.year,2000,2100,DEF.year);o.gradeN=n(o.gradeN,1,6,3);o.jobN=n(o.jobN,1,6,3);o.histN=n(o.histN,1,5,5);
+  const gIn=Array.isArray(o.grades)?o.grades:[];
+  o.grades=DEF.grades.map(d=>{const f=gIn.find(g=>g&&g.n===d.n);const cp=f?Math.round(Number(f.cap)):0;return{n:d.n,s:f?Number(f.s)||0:d.s,cap:cp>0&&cp<100?cp:0}});
+  const L=a=>Array.isArray(a)?[...new Set(a.map(x=>String(x).trim().slice(0,30)).filter(Boolean))]:[];
+  o.jobs=L(o.jobs);o.heads=L(o.heads);o.roster=L(o.roster);delete o.subs;o.open=o.open!==false;o.deadline=String(o.deadline||'');o.school=String(o.school||'').trim().slice(0,40);return o}
+const gs=n=>{const g=S.grades.find(x=>x.n===n);return g?g.s:0};
+const wishList=()=>S.grades.map(g=>g.n);
+const years=()=>Array.from({length:S.histN},(_,i)=>S.year-1-i);
+const scoreOf=w=>years().reduce((a,y)=>a+gs(w.hy&&w.hy[y]),0);
+const pick=(a,n)=>Array.from({length:n},(_,i)=>Array.isArray(a)&&typeof a[i]==='string'?a[i]:'');
+const fmtD=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?`${+m[2]}월 ${+m[3]}일`:'미정'};
+const fmtT=t=>{if(!t)return '';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const opts=(list,ph)=>`<option value="">${esc(ph)}</option>`+list.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2800)}
+function note(m){$('#note').textContent=m}
+function parseW(id,d){d=d||{};return{id,name:String(d.name||'이름 없음').slice(0,30),hy:d.hy&&typeof d.hy==='object'?d.hy:{},gw:Array.isArray(d.gw)?d.gw.map(String):[],bw:Array.isArray(d.bw)?d.bw.map(String):[],jw:Array.isArray(d.jw)?d.jw.map(String):[],t:Number(d.t)||0}}
+
+/* 파일 내보내기: 인쇄용 HTML은 새 창에서 열어 인쇄, 나머지는 내려받기 */
+function outFile(name,data){const isH=/\.html$/i.test(name);const b=new Blob([data],{type:isH?'text/html;charset=utf-8':'text/csv;charset=utf-8'}),u=URL.createObjectURL(b);
+  if(isH){const w=window.open(u,'_blank');if(w){setTimeout(()=>URL.revokeObjectURL(u),60000);return}}
+  const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+/* ---------- 현황판 ---------- */
+function rankBy(key,N,name){
+  const job=key!=='gw',r=[];W.forEach(w=>{const i=pick(key==='bw'?bwOf(w):w[key],N).indexOf(name);if(i>=0)r.push({w,c:i+1,sc:job?0:scoreOf(w)})});
+  r.sort((a,b)=>a.c-b.c||b.sc-a.sc||a.w.name.localeCompare(b.w.name,'ko'));
+  r.forEach((x,i)=>{const p=r[i-1];x.rk=p&&p.c===x.c&&p.sc===x.sc?p.rk:i+1});return r}
+function lane(title,r,cap,badge,job){
+  const cnt=cap?`${r.length} / ${cap}명`:`${r.length}명`;
+  return `<article class="lane"><header><div class="lh"><h3 title="${esc(title)}">${esc(title)}</h3><span class="cap${cap&&r.length>cap?' over':''}">${cnt}</span></div>${badge?`<p class="lb">${badge}</p>`:''}</header><ol>${r.length?r.map((x,i)=>`${cap&&i===cap?'<li class="cut">정원</li>':''}<li class="p k${Math.min(x.c,5)}${cap&&i>=cap?' out':''}" title="${x.c}지망${job?'':' · '+x.sc+'점'}"><span class="rk">${job?x.c:x.rk}</span><span class="nm">${esc(x.w.name)}</span>${job?'':`<span class="sc">${x.sc}점</span>`}</li>`).join(''):'<li class="empty">희망자 없음</li>'}</ol></article>`}
+function renderBoard(){
+  $('#yrLbl').textContent=S.year+'학년도'+(S.school?' '+S.school:'');$('#fTitle').textContent=S.year+'학년도 희망서';$$('.yrN').forEach(e=>e.textContent=S.year);
+  if(!isAdmin){$('#stats').innerHTML=S.deadline||!S.open?`<div class="st"><span>접수</span><b>${S.open?fmtD(S.deadline)+' 마감':'마감'}</b></div>`:'';$('#gradeCols').innerHTML=$('#jobCols').innerHTML=$('#headCols').innerHTML=$('#tBody').innerHTML='';return}
+  const first={};W.forEach(w=>{const g=pick(w.gw,S.gradeN)[0];if(g)first[g]=(first[g]||0)+1});
+  const hot=Object.entries(first).sort((a,b)=>b[1]-a[1])[0];
+  const rmS=(S.roster||[]).length?rosterMatch():null;
+  $('#stats').innerHTML=[['제출',W.length+'명',1],...(rmS?[['미제출',rmS.missing.length+'명']]:[]),['접수',S.open?'진행 중':'마감'],['마감일',fmtD(S.deadline)],['1지망 최다',hot?hot[0]:'—']]
+    .map(([k,v,h])=>`<div class="st${h?' hot':''}"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+  $('#rule').textContent=`같은 지망끼리는 최근 ${S.histN}년(${years().at(-1)}~${S.year-1}) 학년 점수 합계가 높은 순`+(saved?'':' · 지금 점수는 예시예요');
+  const N=Math.max(S.gradeN,S.jobN);
+  $('#legend').innerHTML=Array.from({length:Math.min(N,5)},(_,i)=>`<span class="k${i+1}"><i></i>${i+1}${i===4&&N>5?'지망 이후':'지망'}</span>`).join('')+'<span>· 흐린 이름은 정원 밖</span>';
+  const gc=$('#gradeCols');gc.style.setProperty('--n',S.grades.length);
+  gc.innerHTML=S.grades.map(g=>lane(g.n,rankBy('gw',S.gradeN,g.n),g.cap,`배정 ${g.s}점`)).join('');
+  const jc=$('#jobCols');jc.style.setProperty('--n',S.jobs.length||1);
+  jc.innerHTML=S.jobs.map(j=>lane(j,rankBy('jw',S.jobN,j),0,'',true)).join('')||'<p class="mute">업무 목록이 비어 있어요</p>';
+  $('#headCols').innerHTML=headOpts().map(h=>lane(h,rankBy('bw',3,h),1,'',true)).join('');
+  renderList();
+}
+function renderList(){
+  const q=$('#q').value.trim();
+  const rows=W.map(w=>({w,sc:scoreOf(w),g:pick(w.gw,S.gradeN).filter(Boolean),j:pick(w.jw,S.jobN).filter(Boolean)}))
+    .filter(x=>!q||[x.w.name,...x.g,...x.j].some(s=>s.includes(q))).sort((a,b)=>b.sc-a.sc||a.w.name.localeCompare(b.w.name,'ko'));
+  $('#tBody').innerHTML=rows.map(x=>`<tr><td class="ck"><input type="checkbox" data-ck="${esc(x.w.id)}"${SEL.has(x.w.id)?' checked':''} aria-label="${esc(x.w.name)} 선택"></td><td><button type="button" class="lnk" style="padding:0;font-weight:700" data-fv="${esc(x.w.id)}">${esc(x.w.name)}</button></td><td class="num">${x.sc}점</td><td>${esc(x.g.join(' › '))||'—'}</td><td>${esc(x.j.join(' › '))||'—'}</td><td class="mute">${fmtT(x.w.t)}</td></tr>`).join('')
+    ||`<tr><td colspan="6" class="mute">${q?'찾는 선생님이 없어요':'아직 제출한 선생님이 없어요'}</td></tr>`;
+  ckSync(rows.map(x=>x.w.id));
+}
+$('#q').addEventListener('input',renderList);
+const SEL=new Set();let visIds=[];
+function ckSync(ids){visIds=ids;[...SEL].forEach(id=>{if(!W.some(w=>w.id===id))SEL.delete(id)});const a=$('#ckAll'),n=ids.filter(id=>SEL.has(id)).length;a.checked=!!ids.length&&n===ids.length;a.indeterminate=n>0&&n<ids.length;
+  $('#prMany').disabled=!SEL.size;$('#prMany').textContent=SEL.size?`선택한 희망서 인쇄 (${SEL.size}명)`:'선택한 희망서 인쇄'}
+$('#tBody').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;if(c.checked)SEL.add(c.dataset.ck);else SEL.delete(c.dataset.ck);ckSync(visIds)});
+$('#ckAll').addEventListener('change',e=>{visIds.forEach(id=>e.target.checked?SEL.add(id):SEL.delete(id));renderList()});
+$('#prMany').onclick=async()=>{
+  const list=W.filter(w=>SEL.has(w.id)).sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));if(!list.length)return;
+  $('#prMany').disabled=true;
+  const parts=[];for(const w of list){let o=FORMS[w.id];if(!o){try{const d=await db.doc('forms/'+w.id).get();o=d.exists?clone(d.data()):{}}catch{o={}}}parts.push(`<section class="pg">${formView(w,o)}</section>`)}
+  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${S.year}학년도 희망서 ${list.length}명</title><style>${PCSS}${FVCSS}.pg+.pg{page-break-before:always;break-before:page}</style></head><body>${parts.join('')}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
+  const name=(list.length===W.length?`${S.year}학년도 희망서 전체 ${list.length}명.html`:`${S.year}학년도 희망서 ${list.length}명.html`);
+  outFile(name,html);ckSync(visIds);
+  ckSync(visIds)};
+
+/* ---------- 희망서 ---------- */
+function collect(){const o={};for(const el of F.elements){if(!el.name)continue;if(el.type==='radio'){if(el.checked)o[el.name]=el.value;else if(!(el.name in o))o[el.name]=''}else o[el.name]=el.value}return o}
+function fill(o){if(!o)return;o=Object.assign({},o);[0,1,2,3].forEach(i=>{if(o['kn'+i]===undefined&&o['k'+i]){const m=/^(.*?)\s*\(([1-6]학년)\)\s*$/.exec(o['k'+i]);o['kn'+i]=m?m[1]:o['k'+i];o['kg'+i]=m?m[2]:''}});for(const el of F.elements){if(!el.name||!(el.name in o))continue;const v=o[el.name]==null?'':String(o[el.name]);if(el.type==='radio')el.checked=v===el.value;else el.value=v}}
+function buildForm(){
+  const keep=built?collect():mine;
+  F.elements.nxm.innerHTML=opts(Array.from({length:12},(_,i)=>(i+1)+'월'),'월 선택');
+  $('#headExp').innerHTML=S.heads.map(h=>`<label class="f"><span>${esc(h)}</span><input type="number" min="0" max="40" inputmode="numeric" name="bx:${esc(h)}" placeholder="0"></label>`).join('');
+  const gl=S.grades.map(g=>g.n);
+  $('#hist').innerHTML=years().map(y=>`<tr><th scope="row">${y}년</th><td><select name="h_${y}">${opts(gl,'해당 없음')}</select></td><td class="num" data-y="${y}">0점</td><td><input name="hb_${y}" placeholder="예: 연구부장"></td><td><input name="hj_${y}" placeholder="예: 나이스"></td></tr>`).join('');
+  $('#histHint').textContent=`학년을 고르면 관리자가 정한 배정 점수가 자동으로 더해져요. 최근 ${S.histN}년까지 반영해요.`;
+  $('#gw').innerHTML=Array.from({length:S.gradeN},(_,i)=>`<label class="f"><span>${i+1}지망${i?'':' <em>*</em>'}</span><select name="g${i}" data-grp="g">${opts(wishList(),'선택')}</select></label>`).join('');
+  $('#jw').innerHTML=Array.from({length:S.jobN},(_,i)=>`<label class="f"><span>${i+1}지망</span><select name="j${i}" data-grp="j">${opts(S.jobs,'선택')}</select></label>`).join('');
+  $('#bw').innerHTML=[0,1,2].map(i=>`<label class="f"><span>희망 ${i+1}</span><select name="b${i}" data-grp="b">${opts(S.heads.map(h=>h+'부장'),'선택 안 함')}</select></label>`).join('');
+  fill(keep);built=true;recalc();
+}
+function recalc(){
+  const o=collect();let sum=0;
+  $$('#hist [data-y]').forEach(td=>{const s=gs(o['h_'+td.dataset.y]);sum+=s;td.textContent=s+'점'});
+  $('#histSum').textContent=sum+'점';$('#sScore').textContent=sum+'점';
+  let hs=0;S.heads.forEach(h=>hs+=Number(o['bx:'+h])||0);$('#headSum').textContent=hs+'년';
+  const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(o.birth||'');let age='—';
+  if(m){const t=new Date();let a=t.getFullYear()-m[1];if(t.getMonth()+1<+m[2]||(t.getMonth()+1==+m[2]&&t.getDate()<+m[3]))a--;age=`만 ${a}세`}
+  {const R=S.roster||[],nm=(o.name||'').trim(),st=$('#nameSt');if(!R.length||!nm){st.textContent='';st.className='nst'}else if(R.some(r=>nz(r)===nz(nm))){st.textContent='✓ 교직원 명단에서 확인했어요';st.className='nst ok'}else if(R.some(r=>nz(r).includes(nz(nm)))){st.textContent='';st.className='nst'}else{st.textContent='명단에 없는 이름이에요. 맞게 쓰셨나요?';st.className='nst warn'}}
+  $('#age').textContent=age;
+  [0,1,2,3].forEach(i=>{const n=(o['kn'+i]||'').trim(),g=o['kg'+i]||'';F.elements['k'+i].value=n?n+(g?`(${g})`:''):''});
+  {const mm=/^(\d{4})-(\d\d)$/.exec(o.sd||''),Y=S.year,last=new Date(Y,2,0).getDate();let t='—';
+   if(mm){const n=(Y*12+2)-(+mm[1]*12+ +mm[2])+1;if(n>0)t=(Math.floor(n/12)?Math.floor(n/12)+'년 ':'')+(n%12?n%12+'개월':'')}
+   $('#syOut').textContent=t;$('#syRef').textContent=`(${Y}. 2. ${last}. 기준, 자동 계산)`;F.elements.sy.value=t==='—'?'':t.trim()}
+  $('#sWish').textContent=o.g0?`· 학년 1지망 ${o.g0}`:'';
+  for(const grp of ['g','j','b']){const sel=$$(`[data-grp="${grp}"]`),used=sel.map(s=>s.value);
+    sel.forEach((s,i)=>[...s.options].forEach(op=>op.disabled=!!op.value&&used.some((u,k)=>k!==i&&u===op.value)))}
+}
+F.addEventListener('input',()=>{dirty=true;recalc()});F.addEventListener('change',recalc);
+function myState(){
+  const w=W.find(x=>x.id===uid);$('#myDot').textContent=w?'제출함':'미제출';$('#myDot').classList.toggle('ok',!!w);
+  $('#fState').textContent=!S.open&&!isAdmin?'접수가 마감되었어요. 지금은 볼 수만 있어요.':w?`${fmtT(w.t)}에 제출했어요. 마감 전까지는 고쳐서 다시 낼 수 있어요.`:'제출 전이에요. 마감 전까지는 몇 번이든 고쳐 낼 수 있어요.';
+  $('#submitBtn').textContent=w?'고친 내용 다시 제출':'희망서 제출';$('#submitBtn').disabled=busy||(!S.open&&!isAdmin);
+}
+F.addEventListener('submit',async e=>{
+  e.preventDefault();const o=collect();
+  if(!o.name.trim()){toast('성명을 입력해 주세요');F.elements.name.focus();return}
+  if(!o.g0){toast('학년 희망 1지망은 꼭 골라 주세요');F.elements.g0.focus();return}
+  if(!db||!uid){toast('지금은 저장할 수 없어요. 로그인 상태를 확인해 주세요');return}
+  const hy={};for(const k in o)if(k.startsWith('h_')&&o[k])hy[k.slice(2)]=o[k];
+  const sum={name:o.name.trim().slice(0,30),bw:[o.b0||'',o.b1||'',o.b2||''],hy,gw:pick([...Array(6)].map((_,i)=>o['g'+i]||''),6),jw:pick([...Array(6)].map((_,i)=>o['j'+i]||''),6),t:Date.now()};
+  busy=true;myState();
+  try{await db.doc('forms/'+uid).set(Object.assign({},o,{t:sum.t}));await db.doc('wishes/'+uid).set(sum);mine=o;dirty=false;toast('희망서를 제출했어요')}
+  catch(err){toast(err&&(err.code==='permission-denied'||err.code==='invalid_argument')?'저장할 수 없어요. 접수가 마감되었거나 권한이 없어요':'저장하지 못했어요. 잠시 뒤 다시 눌러 주세요')}
+  busy=false;myState();
+});
+
+/* ---------- 관리자 ---------- */
+function seg(id,val,max,key){$(id).innerHTML=Array.from({length:max},(_,i)=>`<button type="button" aria-pressed="${i+1===val}" data-k="${key}" data-v="${i+1}">${i+1}</button>`).join('')}
+function renderAdmin(){
+  seg('#segG',A.gradeN,6,'gradeN');seg('#segJ',A.jobN,6,'jobN');seg('#segH',A.histN,5,'histN');
+  $('#aYear').value=A.year;$('#aSchool').value=A.school||'';$('#aOpen').checked=A.open;$('#aDead').value=A.deadline;
+  $('#aGrades').innerHTML=A.grades.map((g,i)=>`<tr><th scope="row">${esc(g.n)}</th><td><input type="number" step="0.5" data-gi="${i}" data-f="s" value="${esc(g.s)}" aria-label="${esc(g.n)} 점수"></td><td><div class="ym"><input type="number" min="0" max="99" inputmode="numeric" data-gi="${i}" data-f="cap" value="${g.cap||''}" placeholder="—" aria-label="${esc(g.n)} 학급 수"><b>${g.n==='전담'?'명':'반'}</b></div></td></tr>`).join('');
+  $('#aJobs').value=A.jobs.join('\n');$('#aHeads').value=A.heads.join('\n');$('#aRoster').value=(A.roster||[]).join('\n');$('#rosN').textContent=(A.roster||[]).filter(x=>x.trim()).length?`${(A.roster||[]).filter(x=>x.trim()).length}명`:'';markA(aDirty);
+}
+function markA(v){aDirty=v;$('#aDirty').textContent=v?'저장하지 않은 변경이 있어요':''}
+$('#v-admin').addEventListener('click',e=>{const b=e.target.closest('[data-k]');
+  if(b){A[b.dataset.k]=+b.dataset.v;markA(true);renderAdmin()}});
+$('#aLinkCopy').onclick=async()=>{const t=$('#aLink').textContent;try{await navigator.clipboard.writeText(t);toast('학교 주소를 복사했어요')}catch{toast('복사가 막혀 있어요. 주소를 드래그해서 복사하세요')}};
+$('#aSchool').oninput=e=>{A.school=e.target.value;markA(true)};
+$('#aGrades').addEventListener('input',e=>{const t=e.target;if(t.dataset.gi==null)return;A.grades[+t.dataset.gi][t.dataset.f]=Number(t.value)||0;markA(true)});$('#aYear').oninput=e=>{A.year=Number(e.target.value)||A.year;markA(true)};
+$('#aOpen').onchange=e=>{A.open=e.target.checked;markA(true)};
+$('#aDead').oninput=e=>{A.deadline=e.target.value;markA(true)};
+$('#aJobs').oninput=e=>{A.jobs=e.target.value.split('\n');markA(true)};
+$('#aHeads').oninput=e=>{A.heads=e.target.value.split('\n');markA(true)};
+$('#aRoster').oninput=e=>{A.roster=e.target.value.split(/\r?\n|\t/);const n=A.roster.filter(x=>x.trim()).length;$('#rosN').textContent=n?n+'명':'';markA(true)};
+$('#aReset').onclick=()=>{A=clone(S);markA(false);renderAdmin()};
+$('#aSave').onclick=async()=>{
+  const c=norm(A);
+  if(!db){toast('저장소에 연결되어 있지 않아요');return}
+  $('#aSave').disabled=true;
+  try{await db.doc('config/settings').set(c);markA(false);toast('설정을 저장했어요')}catch(e){toast('저장하지 못했어요 — 관리자 계정인지 확인해 주세요')}
+  $('#aSave').disabled=false;
+};
+/* ---------- 명단 대조 ---------- */
+let LINKS={};
+const nz=x=>String(x||'').replace(/\s+/g,'');
+function rosterMatch(){const R=S.roster||[],byN={};R.forEach(r=>byN[nz(r)]=r);const m={};
+  W.forEach(w=>{const l=LINKS[w.id];if(l&&R.includes(l))m[w.id]=l;else if(byN[nz(w.name)])m[w.id]=byN[nz(w.name)]});
+  const done=new Set(Object.values(m));return{m,missing:R.filter(r=>!done.has(r)),outside:W.filter(w=>!m[w.id])}}
+async function saveLinks(){try{await db.doc('assign/links').set({map:LINKS})}catch{toast('연결을 저장하지 못했어요')}}
+function renderSubs(){
+  if(!isAdmin)return;const R=S.roster||[],rm=rosterMatch();
+  $('#rosterBox').innerHTML=!R.length?'<p class="hint" style="margin:0 4px 12px">관리자 설정에 교직원 명단을 넣으면 미제출자를 바로 볼 수 있어요.</p>':`<div class="rb">
+    <div class="rbs"><span>명단 <b>${R.length}</b>명</span><span style="color:var(--green)">제출 <b>${R.length-rm.missing.length}</b>명</span><span class="${rm.missing.length?'bad':''}">미제출 <b>${rm.missing.length}</b>명</span>${rm.outside.length?`<span class="bad">명단과 안 맞는 제출 <b>${rm.outside.length}</b>건</span>`:''}</div>
+    ${rm.missing.length?`<div class="rbl"><div class="chips">${rm.missing.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div><button class="btn" type="button" id="cpMiss">미제출자 이름 복사</button></div>`:'<p style="margin:8px 0 0;color:var(--green);font-weight:700">모든 선생님이 제출했어요</p>'}
+    ${rm.outside.length?`<h4 style="margin:16px 0 6px">명단과 안 맞는 제출 — 명단의 누구인지 골라 연결해 주세요</h4>${rm.outside.map(w=>`<div class="lk"><b>${esc(w.name)}</b><span class="mute">→</span><select data-lk="${esc(w.id)}"><option value="">명단에서 고르기</option>${rm.missing.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select><button type="button" class="lnk" data-addr="${esc(w.id)}">명단에 추가</button></div>`).join('')}`:''}</div>`;
+  $('#subs').innerHTML=W.slice().sort((a,b)=>b.t-a.t).map(w=>`<tr><td><b>${esc(w.name)}</b>${R.length?(rm.m[w.id]?`${nz(rm.m[w.id])!==nz(w.name)?` <span class="mute" style="font-size:13px">→ ${esc(rm.m[w.id])}</span>`:''} <span style="color:var(--green);font-weight:800">✓</span>`:' <span class="kw" style="background:var(--red)">명단 밖</span>'):''}</td><td class="num">${scoreOf(w)}점</td><td>${esc(pick(w.gw,S.gradeN)[0])||'—'}</td><td class="mute">${fmtT(w.t)}</td><td style="white-space:nowrap"><button class="lnk" data-see="${esc(w.id)}">상세</button><button class="lnk" style="color:var(--red)" data-rm="${esc(w.id)}">삭제</button></td></tr>`).join('')
+    ||'<tr><td colspan="5" class="mute">아직 제출이 없어요</td></tr>';
+}
+$('#rosterBox').addEventListener('click',async e=>{const ad=e.target.closest('[data-addr]');if(ad){const w=W.find(x=>x.id===ad.dataset.addr);if(!w)return;const c=norm(Object.assign(clone(S),{roster:[...(S.roster||[]),w.name]}));try{await db.doc('config/settings').set(c);toast(`'${w.name}'을 명단에 추가했어요`)}catch{toast('명단에 추가하지 못했어요')}return}
+  if(e.target.id!=='cpMiss')return;const t=rosterMatch().missing.join(', ');try{await navigator.clipboard.writeText(t);toast('미제출자 이름을 복사했어요')}catch{modal(`<h3>미제출자</h3><p style="user-select:all;margin-top:8px">${esc(t)}</p><div class="savebar"><button class="btn" data-close>닫기</button></div>`)}});
+$('#rosterBox').addEventListener('change',async e=>{const s2=e.target.closest('[data-lk]');if(!s2||!s2.value)return;LINKS[s2.dataset.lk]=s2.value;await saveLinks();all();toast('연결했어요')});
+const LB={name:'성명',birth:'생년월일',sex:'성별',hob:'현 호봉',nxm:'차기 승급일',nxh:'차기 호봉',cert:'소지 자격',ty:'총경력(년)',tm:'총경력(월)',sy:'본교 재직',sd:'본교 발령',addr:'현주소',tel:'집',hp:'HP(본인)',hp2:'HP(배우자)',fromCity:'전입지 시군',fromSch:'전입지 학교',spN:'부부교원',spS:'부부교원 소속',lvK:'휴직 종류',lvP:'휴직 기간',b0:'부장 희망1',b1:'부장 희망2',b2:'부장 희망3',rs:'연구활동',rsT:'연구 내용',ig:'통합학급 희망',sq:'특수교사 자격',sqh:'특수 연수(시간)',k0:'본교 자녀1',k1:'본교 자녀2',k2:'본교 자녀3',k3:'본교 자녀4',etc:'기타 사항'};
+const GROUPS=[['인적 사항',['name','birth','sex','hob','nxm','nxh','cert']],['경력·연락처',['ty','tm','sy','sd','addr','tel','hp','hp2','fromCity','fromSch','spN','spS','lvK','lvP']],['희망·기타',['b0','b1','b2','rs','rsT','ig','sq','sqh','k0','k1','k2','k3','etc']]];
+function dl(o,keys){const r=keys.filter(k=>o[k]!=null&&String(o[k]).trim()).map(k=>`<dt>${esc(LB[k]||k)}</dt><dd>${esc(o[k])}</dd>`).join('');return r?`<dl>${r}</dl>`:'<p class="mute">비어 있음</p>'}
+function modal(html){$('#mo').style.maxWidth='';$('#mo').innerHTML=html;$('#ov').hidden=false;$('#mo [data-close]')?.focus()}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]')){const r=$('#plRen');if(r)r.dispatchEvent(new Event('change'));$('#ov').hidden=true}});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true});
+$('#subs').addEventListener('click',async e=>{
+  const s=e.target.closest('[data-see]'),r=e.target.closest('[data-rm]');
+  if(s){openForm(s.dataset.see);return}
+  if(r){const w=W.find(x=>x.id===r.dataset.rm);
+    modal(`<h3>${esc(w.name)} 선생님 제출을 지울까요?</h3><p class="mute">희망서와 집계에서 모두 빠지고 되돌릴 수 없어요.</p><div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="rmOk" style="background:var(--red);border-color:var(--red)">삭제</button></div>`);
+    $('#rmOk').onclick=async()=>{try{await db.doc('wishes/'+w.id).delete();await db.doc('forms/'+w.id).delete();try{await db.doc('results/'+w.id).delete()}catch{}if(LINKS[w.id]){delete LINKS[w.id];saveLinks()}toast('삭제했어요')}catch{toast('삭제하지 못했어요')}$('#ov').hidden=true}}
+});
+$('#csv').onclick=async()=>{
+  let forms={};try{(await db.collection('forms').get()).docs.forEach(d=>forms[d.id]=d.data())}catch{}
+  const yrs=years(),G=S.gradeN,J=S.jobN;
+  const head=['성명','경력점수',...yrs.map(y=>y+'년 학년'),...Array.from({length:G},(_,i)=>`학년${i+1}지망`),...Array.from({length:J},(_,i)=>`업무${i+1}지망`),...Object.keys(LB).filter(k=>k!=='name').map(k=>LB[k]),...S.heads.map(h=>h+'부장 경력'),'제출시각'];
+  const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=W.map(w=>{const o=forms[w.id]||{};return [w.name,scoreOf(w),...yrs.map(y=>w.hy[y]||''),...pick(w.gw,G),...pick(w.jw,J),...Object.keys(LB).filter(k=>k!=='name').map(k=>o[k]||''),...S.heads.map(h=>o['bx:'+h]||''),fmtT(w.t)]});
+  const csv='﻿'+[head,...rows].map(r=>r.map(q).join(',')).join('\n');
+  const name=`${S.year}학년도_희망서_집계.csv`;
+  outFile(name,csv);
+};
+
+/* ---------- 배정판 ---------- */
+let AS={grade:{map:{},pin:{},memo:{},sub:{}},job:{map:{},pin:{},memo:{}},head:{map:{},pin:{},memo:{}},locked:false,pub:false,from:{grade:'',job:''},final:{grade:'',job:''}},asTab='grade',hist=[],saving=false,again=false;
+const PIN='<svg class="pn" viewBox="0 0 12 12" aria-label="고정"><path d="M4 1h4l-.6 3.4L9.5 6.5H6.6V11L6 11.5 5.4 11V6.5H2.5l2.1-2.1z" fill="currentColor"/></svg>';
+function parseAS(d){const o=d&&typeof d==='object'?clone(d):{};const part=x=>{x=x&&typeof x==='object'?x:{};const ob=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};return{map:ob(x.map),pin:ob(x.pin),memo:ob(x.memo),sub:ob(x.sub)}};const fr=o.frozen&&typeof o.frozen==='object'?{grade:o.frozen.grade&&typeof o.frozen.grade==='object'?o.frozen.grade:{},job:o.frozen.job&&typeof o.frozen.job==='object'?o.frozen.job:{}}:null;return{grade:part(o.grade),job:part(o.job),head:part(o.head),locked:!!o.locked,pub:!!o.pub,frozen:fr,t:Number(o.t)||0,from:{grade:o.from&&typeof o.from==='object'&&typeof o.from.grade==='string'?o.from.grade:'',job:o.from&&typeof o.from==='object'&&typeof o.from.job==='string'?o.from.job:''},final:{grade:o.final&&typeof o.final.grade==='string'?o.final.grade:'',job:o.final&&typeof o.final.job==='string'?o.final.job:''}}}
+let EG={},EJ={};
+function effOf(L){
+  const P=L&&L.grade&&L.job?L:{grade:{map:{},pin:{}},job:{map:{},pin:{}}},mg=P.grade.map||{},pg=P.grade.pin||{},mj=P.job.map||{},pj=P.job.pin||{};
+  const m={},cnt={};
+  W.forEach(w=>{if(pg[w.id]){const g=mg[w.id];const v=typeof g==='string'&&S.grades.some(x=>x.n===g)?g:'';m[w.id]=v;if(v)cnt[v]=(cnt[v]||0)+1}});
+  const free=W.filter(w=>m[w.id]===undefined);
+  for(let k=0;k<S.gradeN;k++)for(const g of S.grades){const cap=g.cap||Infinity;
+    free.filter(w=>m[w.id]===undefined&&pick(w.gw,S.gradeN)[k]===g.n).sort((a,b)=>scoreOf(b)-scoreOf(a)||a.name.localeCompare(b.name,'ko'))
+      .forEach(w=>{if((cnt[g.n]||0)<cap){m[w.id]=g.n;cnt[g.n]=(cnt[g.n]||0)+1}})}
+  free.forEach(w=>{if(m[w.id]===undefined)m[w.id]=''});
+  const j={};W.forEach(w=>{const a=mj[w.id];j[w.id]=pj[w.id]?(Array.isArray(a)?a.filter(x=>typeof x==='string'&&S.jobs.includes(x)):[]):[pick(w.jw,S.jobN)[0]].filter(x=>x&&S.jobs.includes(x))});
+  return{g:m,j}}
+function computeEff(){if(AS.locked&&AS.frozen){EG=AS.frozen.grade||{};EJ=AS.frozen.job||{};EH=AS.frozen.head||{};return}const e=effOf(AS);EG=e.g;EJ=e.j;EH=headEff(AS.head)}
+const gradeOf=id=>{const g=EG[id];return typeof g==='string'&&S.grades.some(x=>x.n===g)?g:''};
+const jobsOf=id=>{const a=EJ[id];return Array.isArray(a)?a.filter(j=>typeof j==='string'&&S.jobs.includes(j)):[]};
+const kOf=(w,tab,val)=>val===''?'u':(pick(tab==='grade'?w.gw:w.jw,tab==='grade'?S.gradeN:S.jobN).indexOf(val)+1)||'x';
+async function saveAS(){if(!db)return;if(saving){again=true;return}saving=true;do{again=false;try{await db.doc('assign/main').set(clone(AS))}catch{toast('배정을 저장하지 못했어요')}}while(again);saving=false}
+function commit(fn){if(AS.locked){toast('배정이 확정되어 있어요. 고치려면 확정을 먼저 꺼 주세요');return}hist.push(clone(AS));if(hist.length>50)hist.shift();fn();AS.t=Date.now();saveAS();renderAssign()}
+function lanesOf(){const L=asTab==='grade'?S.grades.map(g=>({id:g.n,title:g.n,cap:g.cap,badge:`배정 ${g.s}점`})):S.jobs.map(j=>({id:j,title:j,cap:0,badge:''}));return[...L,{id:'',title:'미배정',cap:0,badge:''}]}
+function membersOf(id){return W.filter(w=>asTab==='grade'?gradeOf(w.id)===id:id===''?!jobsOf(w.id).length:jobsOf(w.id).includes(id))}
+function renderAssign(){
+  if(!isAdmin)return;computeEff();
+  $$('#asTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===asTab));
+  $('#asLock').checked=AS.locked;$('#asPub').checked=AS.pub;$('#asPub').disabled=!AS.locked;$('#asAuto').disabled=$('#asUndo').disabled=AS.locked;$('#asAuto').textContent=asTab==='grade'?'학년 조정 모두 지우기':'업무 조정 모두 지우기';
+  const part=AS[asTab],c=$('#asCols');c.className='cols '+(asTab==='grade'?'gl':'jl');const L=lanesOf();c.style.setProperty('--n',L.length);
+  let a=0,f=0,x=0,u=0;
+  W.forEach(w=>{const v=asTab==='grade'?[gradeOf(w.id)].filter(Boolean):jobsOf(w.id);if(!v.length){u++;return}a++;const ks=v.map(val=>kOf(w,asTab,val));if(ks.includes(1))f++;if(ks.includes('x'))x++});
+  const kidN=asTab==='grade'?W.filter(w=>{const g=gradeOf(w.id);return g&&kidsOf(w.id).some(k=>k.g===g)}).length:0;
+  $('#asSum').innerHTML=`${kidN?`<span class="bad">자녀 학년과 겹침 <b>${kidN}</b>명</span>`:''}<span>배정 <b>${a}</b>명</span><span>1지망 반영 <b>${f}</b>명</span><span class="${x?'bad':''}">희망 외 <b>${x}</b>명</span><span class="${u?'bad':''}">미배정 <b>${u}</b>명</span>${AS.final[asTab]&&PL[AS.final[asTab]]?`<span>최종안 <b>${esc(PL[AS.final[asTab]].name)}</b></span>`:''}${AS.locked?'<span style="color:var(--green)">확정됨'+(AS.pub?' · 결과 공개 중':'')+'</span>':''}`;
+  const N=asTab==='grade'?S.gradeN:S.jobN;
+  $('#asLegend').innerHTML=Array.from({length:Math.min(N,5)},(_,i)=>`<span class="k${i+1}"><i></i>${i+1}지망</span>`).join('')+`<span class="kx"><i></i>희망 외</span><span>· ${PIN.replace('class="pn"','class="pn" style="color:var(--ink2)"')} 직접 조정</span>`;
+  c.innerHTML=L.map(l=>{const isG=asTab==='grade',ms=membersOf(l.id).map(w=>({w,k:kOf(w,asTab,l.id),sc:isG?scoreOf(w):0})).sort((p,q)=>(p.k==='x'?9:p.k==='u'?9:p.k)-(q.k==='x'?9:q.k==='u'?9:q.k)||q.sc-p.sc||p.w.name.localeCompare(q.w.name,'ko'));
+    const cnt=l.cap?`${ms.length} / ${l.cap}명`:`${ms.length}명`;
+    return `<article class="lane${l.id===''?' un':''}" data-lane="${esc(l.id)}"><header><div class="lh"><h3 title="${esc(l.title)}">${esc(l.title)}</h3><span class="cap${l.cap&&ms.length>l.cap?' over':''}">${cnt}</span></div>${l.badge?`<p class="lb">${l.badge}</p>`:''}</header><ol class="drop">${ms.map(m=>{const cls=m.k==='x'?'kx':m.k==='u'?'ku':'k'+Math.min(m.k,5);const tip=m.k==='x'?'희망 외':m.k==='u'?'미배정':m.k+'지망';const memo=part.memo[m.w.id];
+      return `<li class="p ${cls}" data-u="${esc(m.w.id)}" data-from="${esc(l.id)}" tabindex="0" role="button" title="${esc(tip+(memo?' · '+memo:''))}"><span class="rk">${m.k==='x'?'!':m.k==='u'?'–':m.k}</span><span class="nm">${esc(m.w.name)}${part.pin[m.w.id]?PIN:''}${memo?'<span class="mm"></span>':''}</span>${isG?`<span class="sc">${l.id==='전담'&&AS.grade.sub[m.w.id]?`<span class="sj">${esc(AS.grade.sub[m.w.id])}</span>`:''}${m.sc}점${kidsOf(m.w.id).some(k=>k.g===l.id)?'<span class="kw" title="본교 자녀가 이 학년이에요">자녀</span>':''}</span>`:''}</li>`}).join('')}</ol></article>`}).join('');
+  renderPlans();renderHeads();
+}
+/* 본교 자녀 학년 확인 */
+function kidsOf(id){const o=(typeof FORMS!=='undefined'&&FORMS[id])||{},r=[];[0,1,2,3].forEach(i=>{let n=String(o['kn'+i]||'').trim(),g=String(o['kg'+i]||'');if(!n&&o['k'+i]){const m=/^(.*?)\s*\(([1-6]학년)\)\s*$/.exec(String(o['k'+i]));if(m){n=m[1];g=m[2]}}if(n&&g)r.push({n,g})});return r}
+const kidHit=(id,g)=>!!g&&kidsOf(id).filter(k=>k.g===g);
+function kidGuard(id,g,go){const ks=g?kidsOf(id).filter(k=>k.g===g):[];if(!ks.length){go();return}const w=W.find(x=>x.id===id);
+  modal(`<h3>자녀가 있는 학년이에요</h3><p class="mute" style="font-size:16px;margin-top:6px"><b style="color:var(--ink)">${esc(w?w.name:'')}</b> 선생님의 본교 자녀 <b style="color:var(--ink)">${ks.map(k=>esc(k.n)).join(', ')}</b>${ks.length>1?'이':'가'} ${S.year}학년도에 <b style="color:var(--red)">${esc(g)}</b>이에요. 그래도 ${esc(g)}에 배정할까요?</p>
+    <div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="kgOk" style="background:var(--orange)">그래도 배정</button></div>`);
+  $('#kgOk').onclick=()=>{$('#ov').hidden=true;go()}}
+function moveTo(id,from,to){commit(()=>{const p=AS[asTab];
+  computeEff();if(asTab==='grade')p.map[id]=to;else{let js=jobsOf(id).filter(j=>j!==from);if(to&&!js.includes(to))js.push(to);if(to==='')js=[];p.map[id]=js}
+  p.pin[id]=true})}
+$('#asTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){asTab=b.dataset.t;renderAssign()}});
+const AC=$('#asCols');let drag=null,noClick=false;
+function endDrag(){if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();d.li.classList.remove('dragging');document.body.classList.remove('dragmode');$$('.lane.over').forEach(x=>x.classList.remove('over'));return d}
+document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||AS.locked)return;const li=e.target.closest('#asCols .p[data-u],#hdCols .p[data-u]');if(!li)return;drag={li,sec:li.closest('[data-sec]').dataset.sec,id:li.dataset.u,from:li.dataset.from,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId}});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.on=true;const r=drag.li.getBoundingClientRect();const g=drag.li.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';document.body.appendChild(g);drag.ghost=g;drag.dx=e.clientX-r.left;drag.dy=e.clientY-r.top;drag.li.classList.add('dragging');document.body.classList.add('dragmode');try{drag.li.setPointerCapture(e.pointerId)}catch{}}
+  e.preventDefault();drag.ghost.style.transform=`translate(${e.clientX-drag.dx}px,${e.clientY-drag.dy}px) rotate(1.5deg)`;
+  const el=document.elementFromPoint(e.clientX,e.clientY),l=el&&el.closest(`[data-sec="${drag.sec}"] .lane`);$$('.lane.over').forEach(x=>x!==l&&x.classList.remove('over'));if(l)l.classList.add('over');drag.lane=l});
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;const on=drag.on,d=endDrag();if(!on)return;noClick=true;setTimeout(()=>noClick=false,0);if(d.lane&&d.lane.dataset.lane!==d.from){if(d.sec==='head')moveHead(d.id,d.lane.dataset.lane);else if(asTab==='grade'){const to=d.lane.dataset.lane;kidGuard(d.id,to,()=>moveTo(d.id,d.from,to))}else moveTo(d.id,d.from,d.lane.dataset.lane)}});
+addEventListener('pointercancel',()=>endDrag());addEventListener('blur',()=>endDrag());
+function autoLine(id,isG){const k=isG?'grade':'job',p=AS[k],hadPin=p.pin[id],hadMap=p.map[id];delete p.pin[id];const lk=AS.locked;AS.locked=false;computeEff();const v=isG?(gradeOf(id)||'미배정'):(jobsOf(id).join(', ')||'미배정');if(hadPin)p.pin[id]=hadPin;if(hadMap!==undefined)p.map[id]=hadMap;AS.locked=lk;computeEff();
+  return `<p class="autoln">현황판 순위대로라면 <b>${esc(v)}</b>${p.pin[id]?' — 지금은 직접 조정된 상태예요':''}</p>`}
+function openCard(id,from){
+  const w=W.find(x=>x.id===id);if(!w)return;const part=AS[asTab],isG=asTab==='grade';
+  const wl=pick(isG?w.gw:w.jw,isG?S.gradeN:S.jobN);let sel=isG?[gradeOf(id)]:jobsOf(id);
+  const opts2=(isG?S.grades.map(g=>g.n):S.jobs);
+  const draw=()=>{$('#pick').innerHTML=opts2.map(v=>{const k=wl.indexOf(v)+1;return `<button type="button" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(v)}${k?`<small>${k}지망</small>`:''}</button>`}).join('')+(isG?`<button type="button" data-v="" aria-pressed="${sel[0]===''}">미배정</button>`:'')};
+  modal(`<p style="margin:0 0 6px"><button type="button" class="lnk" style="padding:0" id="cFv">희망서 전체 보기 ›</button></p><h3>${esc(w.name)} ${isG?`<span class="mute" style="font-size:17px;font-weight:600">경력 ${scoreOf(w)}점</span>`:''}</h3>
+    <h4>${isG?'희망 학년':'희망 업무'}</h4><dl>${wl.map((v,i)=>`<dt>${i+1}지망</dt><dd>${esc(v)||'—'}</dd>`).join('')}</dl>
+    <h4>${isG?'배정할 학년':'맡길 업무 (여러 개 고를 수 있어요)'}</h4><div class="pick" id="pick"></div>
+    ${autoLine(id,isG)}
+    <h4>직접 조정</h4><label class="sw"><input type="checkbox" id="cPin"${part.pin[id]?' checked':''}>직접 정한 배정 유지</label><p class="hint" style="margin:6px 6px 0">끄면 현황판 순위대로 다시 자동 배정돼요. 배정을 고르고 적용하면 저절로 켜져요.</p>
+    <label class="f"><span>배정 사유 메모</span><input id="cMemo" maxlength="120" value="${esc(part.memo[id]||'')}" placeholder="예: 학교 사정상 조정"></label>
+    <div class="savebar"><button class="btn" type="button" data-close>취소</button><button class="btn pri" type="button" id="cOk"${AS.locked?' disabled':''}>적용</button></div>`);
+  draw();$('#cFv').onclick=()=>openForm(id);
+  const before=sel.slice().sort().join('|');
+  $('#pick').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('#cPin').checked=true;const v=b.dataset.v;if(isG)sel=[v];else sel=sel.includes(v)?sel.filter(x=>x!==v):[...sel,v];draw()};
+  $('#cOk').onclick=()=>{const pin=$('#cPin').checked,memo=$('#cMemo').value.trim().slice(0,120);const apply=()=>commit(()=>{const p=AS[asTab];if(pin){p.map[id]=isG?(sel[0]||''):sel.slice();p.pin[id]=true}else{delete p.pin[id];delete p.map[id]}if(memo)p.memo[id]=memo;else delete p.memo[id]});$('#ov').hidden=true;if(isG&&pin&&sel[0]&&sel[0]!==gradeOf(id))kidGuard(id,sel[0],apply);else apply()};
+}
+AC.addEventListener('click',e=>{if(noClick)return;const li=e.target.closest('.p[data-u]');if(li)openCard(li.dataset.u,li.dataset.from)});
+AC.addEventListener('keydown',e=>{const li=e.target.closest('.p[data-u]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCard(li.dataset.u,li.dataset.from)}});
+$('#asAuto').onclick=()=>{const isG=asTab==='grade',n=W.filter(w=>AS[asTab].pin[w.id]||(!isG&&AS.head.pin[w.id])).length;
+  if(!n){toast('직접 조정한 카드가 없어요. 지금은 모두 현황판 순위대로예요');return}
+  modal(`<h3>${isG?'학년':'업무'} 직접 조정 ${n}건을 모두 지울까요?</h3><p class="mute">지우면 모든 선생님이 현황판 순위대로 다시 자동 배정돼요. 메모는 남아요. 되돌리기로 취소할 수 있어요.</p><div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="autoOk">모두 지우기</button></div>`);
+  $('#autoOk').onclick=()=>{commit(()=>{AS[asTab].pin={};AS[asTab].map={};if(!isG){AS.head.pin={};AS.head.map={}}});$('#ov').hidden=true;toast('현황판 기준으로 되돌렸어요')}};
+$('#asUndo').onclick=()=>{if(AS.locked)return;const p=hist.pop();if(!p){toast('되돌릴 내용이 없어요');return}AS=p;AS.t=Date.now();saveAS();renderAssign()};
+async function setPub(on){
+  computeEff();const ids=W.map(w=>w.id);
+  try{for(const id of ids){if(on)await db.doc('results/'+id).set({grade:gradeOf(id)==='전담'&&AS.grade.sub[id]?`전담(${AS.grade.sub[id]})`:gradeOf(id),jobs:jobsOf(id),head:EH[id]||'',year:S.year,t:Date.now()});else await db.doc('results/'+id).delete()}
+    AS.pub=on;await saveAS();toast(on?'선생님마다 본인 결과만 보이게 공개했어요':'결과 공개를 거뒀어요')}
+  catch{toast('결과 공개를 바꾸지 못했어요')}
+  renderAssign();
+}
+$('#asPub').onchange=e=>{if(!AS.locked){e.target.checked=false;return}setPub(e.target.checked)};
+
+/* ---------- 부장 배정 ---------- */
+let EH={},FB={};
+const headOpts=()=>S.heads.map(h=>h+'부장');
+const bwOf=w=>pick(w.bw&&w.bw.some(Boolean)?w.bw:(FB[w.id]||[]),3);
+function headEff(H){H=H||{};const pin=H.pin||{},map=H.map||{},O=headOpts(),m={};
+  W.forEach(w=>{if(pin[w.id]){const v=map[w.id];m[w.id]=typeof v==='string'&&O.includes(v)?v:''}else{const f=bwOf(w)[0];m[w.id]=f&&O.includes(f)?f:''}});return m}
+function renderHeads(){
+  const hw=$('#hdWrap');hw.hidden=asTab!=='job';if(hw.hidden)return;
+  const O=headOpts(),c=$('#hdCols');
+  const L=[...O.map(h=>({id:h,title:h})),{id:'',title:'희망했지만 미배정'}];
+  const filled=O.filter(h=>W.some(w=>EH[w.id]===h)).length,dup=O.filter(h=>W.filter(w=>EH[w.id]===h).length>1).length;
+  $('#hdSum').innerHTML=`<span>부장 <b>${filled}</b> / ${O.length}자리 배정</span><span class="${dup?'bad':''}">겹침 <b>${dup}</b>곳</span>`;
+  c.innerHTML=L.map(l=>{const ms=W.filter(w=>l.id===''?(!EH[w.id]&&bwOf(w).some(Boolean)):EH[w.id]===l.id).map(w=>({w,k:l.id===''?'u':(bwOf(w).indexOf(l.id)+1)||'x'})).sort((a,b)=>(typeof a.k==='number'?a.k:9)-(typeof b.k==='number'?b.k:9)||a.w.name.localeCompare(b.w.name,'ko'));
+    if(l.id===''&&!ms.length)return '';
+    return `<article class="lane${l.id===''?' un':''}" data-lane="${esc(l.id)}"><header><div class="lh"><h3 title="${esc(l.title)}">${esc(l.title)}</h3><span class="cap${l.id&&ms.length>1?' over':''}">${l.id?ms.length+' / 1명':ms.length+'명'}</span></div>${l.id&&!AS.locked?`<button type="button" class="lnk addh" data-addh="${esc(l.id)}">+ 선생님 지정</button>`:''}</header><ol class="drop">${ms.map(m=>{const cls=m.k==='x'?'kx':m.k==='u'?'ku':'k'+Math.min(m.k,5);const memo=AS.head.memo[m.w.id];
+      return `<li class="p ${cls}" data-u="${esc(m.w.id)}" data-from="${esc(l.id)}" tabindex="0" role="button" title="${esc((m.k==='x'?'희망 외':m.k==='u'?'미배정':m.k+'지망')+(memo?' · '+memo:''))}"><span class="rk">${m.k==='x'?'!':m.k==='u'?'–':m.k}</span><span class="nm">${esc(m.w.name)}${AS.head.pin[m.w.id]?PIN:''}${memo?'<span class="mm"></span>':''}</span></li>`}).join('')}</ol></article>`}).join('');
+}
+function moveHead(id,to){commit(()=>{AS.head.map[id]=to;AS.head.pin[id]=true})}
+function openHead(id){
+  const w=W.find(x=>x.id===id);if(!w)return;const H=AS.head,wl=bwOf(w);let sel=EH[id]||'';
+  const draw=()=>{$('#pick').innerHTML=headOpts().map(v=>{const k=wl.indexOf(v)+1;return `<button type="button" data-v="${esc(v)}" aria-pressed="${sel===v}">${esc(v)}${k?`<small>${k}지망</small>`:''}</button>`}).join('')+`<button type="button" data-v="" aria-pressed="${sel===''}">맡지 않음</button>`};
+  modal(`<p style="margin:0 0 6px"><button type="button" class="lnk" style="padding:0" id="cFv">희망서 전체 보기 ›</button></p><h3>${esc(w.name)}</h3><h4>부장 희망</h4><dl>${wl.map((v,i)=>`<dt>희망 ${i+1}</dt><dd>${esc(v)||'—'}</dd>`).join('')}</dl>
+    <h4>맡길 부장</h4><div class="pick" id="pick"></div>
+    <p class="autoln">희망서대로라면 <b>${esc(wl[0]||'맡지 않음')}</b>${H.pin[id]?' — 지금은 직접 조정된 상태예요':''}</p>
+    <h4>직접 조정</h4><label class="sw"><input type="checkbox" id="cPin"${H.pin[id]?' checked':''}>직접 정한 배정 유지</label>
+    <label class="f"><span>배정 사유 메모</span><input id="cMemo" maxlength="120" value="${esc(H.memo[id]||'')}"></label>
+    <div class="savebar"><button class="btn" type="button" data-close>취소</button><button class="btn pri" type="button" id="cOk"${AS.locked?' disabled':''}>적용</button></div>`);
+  draw();$('#cFv').onclick=()=>openForm(id);
+  $('#pick').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('#cPin').checked=true;sel=b.dataset.v;draw()};
+  $('#cOk').onclick=()=>{const pin=$('#cPin').checked,memo=$('#cMemo').value.trim().slice(0,120);commit(()=>{const p=AS.head;if(pin){p.map[id]=sel;p.pin[id]=true}else{delete p.pin[id];delete p.map[id]}if(memo)p.memo[id]=memo;else delete p.memo[id]});$('#ov').hidden=true};
+}
+function openAddHead(h){
+  const list=W.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  modal(`<h3>${esc(h)} 지정</h3><p class="mute">희망하지 않은 선생님도 고를 수 있어요. 이미 다른 부장을 맡은 선생님은 그 자리에서 옮겨져요.</p>
+    <label class="f" style="margin-top:12px"><span>선생님</span><select id="ahSel">${list.map(w=>{const k=bwOf(w).indexOf(h)+1;return `<option value="${esc(w.id)}">${esc(w.name)}${k?` (${k}지망)`:''}${EH[w.id]?` · 현재 ${esc(EH[w.id])}`:''}</option>`}).join('')}</select></label>
+    <div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="ahOk">지정</button></div>`);
+  $('#ahOk').onclick=()=>{const id=$('#ahSel').value;$('#ov').hidden=true;if(id)moveHead(id,h)};
+}
+const HC=$('#hdCols');
+HC.addEventListener('click',e=>{if(noClick)return;const a=e.target.closest('[data-addh]');if(a){openAddHead(a.dataset.addh);return}const li=e.target.closest('.p[data-u]');if(li)openHead(li.dataset.u)});
+HC.addEventListener('keydown',e=>{const li=e.target.closest('.p[data-u]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openHead(li.dataset.u)}});
+
+/* ---------- 배정안 저장·비교 (학년·업무 따로) ---------- */
+let PL={};
+const KN={grade:'학년',job:'업무'};
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const normPart=x=>{x=x||{};const pin=x.pin||{},map={},memo={};Object.keys(pin).forEach(k=>{if(pin[k])map[k]=x.map?x.map[k]:undefined});Object.keys(x.memo||{}).forEach(k=>{if(x.memo[k])memo[k]=x.memo[k]});const sub={};Object.keys(x.sub||{}).forEach(k=>{if(x.sub[k])sub[k]=x.sub[k]});return{map,pin:Object.fromEntries(Object.keys(pin).filter(k=>pin[k]).map(k=>[k,true])),memo,sub}};
+const samePart=(a,b)=>canon([normPart(a),normPart(a&&a.head)])===canon([normPart(b),normPart(b&&b.head)]);
+const emptyPart=x=>[x,x&&x.head].every(y=>!Object.keys(normPart(y).pin).length&&!Object.keys(normPart(y).memo).length);
+const curPart=k=>k==='job'?Object.assign(clone(AS.job),{head:clone(AS.head)}):clone(AS.grade);
+function setPart(k,p){p=clone(p||{});const e={map:{},pin:{},memo:{}};if(k==='job'){AS.job={map:p.map||{},pin:p.pin||{},memo:p.memo||{}};AS.head=p.head?{map:p.head.map||{},pin:p.head.pin||{},memo:p.head.memo||{}}:e}else AS.grade={map:p.map||{},pin:p.pin||{},memo:p.memo||{},sub:p.sub||{}}}
+const plList=(kind=asTab)=>Object.entries(PL).filter(([,p])=>p&&typeof p==='object'&&p.kind===kind).sort((a,b)=>(Number(a[1].t)||0)-(Number(b[1].t)||0));
+function normPL(raw){const out={};Object.entries(raw&&typeof raw==='object'?raw:{}).forEach(([id,p])=>{if(!p||typeof p!=='object')return;
+    const part=x=>x&&typeof x==='object'?{map:x.map||{},pin:x.pin||{},memo:x.memo||{},sub:x.sub||{}}:{map:{},pin:{},memo:{},sub:{}};
+    if(p.kind==='grade'||p.kind==='job'){const pp=part(p.part);if(p.kind==='job'&&p.part&&p.part.head)pp.head=part(p.part.head);out[id]={name:String(p.name||'이름 없는 안'),t:Number(p.t)||0,kind:p.kind,part:pp}}
+    else{out[id]={name:String(p.name||'이름 없는 안'),t:Number(p.t)||0,kind:'grade',part:part(p.grade)};out[id+'_j']={name:String(p.name||'이름 없는 안'),t:Number(p.t)||0,kind:'job',part:part(p.job)}}});return out}
+async function savePL(){try{await db.doc('assign/plans').set({plans:PL})}catch{toast('배정안을 저장하지 못했어요')}}
+const withPart=(kind,part)=>Object.assign({grade:AS.grade,job:AS.job},{[kind]:part});
+function statOf(e){
+  const kk=(w,key,N,v)=>pick(w[key],N).indexOf(v)+1;
+  const g={f:0,lo:0,x:0,u:0,over:0},j={f:0,x:0,u:0},cnt={};
+  W.forEach(w=>{const v=e.g[w.id];if(!v){g.u++;}else{cnt[v]=(cnt[v]||0)+1;const k=kk(w,'gw',S.gradeN,v);if(k===1)g.f++;else if(k)g.lo++;else g.x++}
+    const js=(e.j[w.id]||[]);if(!js.length)j.u++;else{const ks=js.map(v=>kk(w,'jw',S.jobN,v));if(ks.includes(1))j.f++;if(ks.includes(0))j.x++}});
+  S.grades.forEach(x=>{if(x.cap&&(cnt[x.n]||0)>x.cap)g.over++});return{g,j}}
+function renderPlans(){
+  const fid=AS.from[asTab];
+  $('#plHead').textContent=KN[asTab]+' 배정안';$('#plSave').textContent=`+ 현재 ${KN[asTab]} 배정을 새 안으로 저장`;
+  $('#plList').innerHTML=plList().map(([id,p])=>`<span class="plg${fid===id?' on':''}"><button type="button" class="plc" data-pl="${esc(id)}" aria-pressed="${fid===id}" title="이 안으로 바꾸기">${AS.final[asTab]===id?'<i class="fin">최종</i>':''}${esc(p.name)}${fid===id&&!samePart(curPart(asTab),p.part)?'<em>수정됨</em>':''}<small>${fmtT(p.t)}</small></button><button type="button" class="plm" data-plm="${esc(id)}" aria-label="${esc(p.name)} 관리">⋯</button></span>`).join('')||`<span class="mute" style="font-size:15px">저장한 ${KN[asTab]} 배정안이 없어요</span>`;
+  $('#plCmp').disabled=!plList().length;
+}
+function effLabel(w,e){const g=e.g[w.id],k=g?pick(w.gw,S.gradeN).indexOf(g)+1:0;const js=e.j[w.id]||[];return{g:g||'미배정',gk:g?(k?k+'지망':'희망 외'):'',j:js.join(', ')||'미배정',jk:js.length?js.map(v=>{const q=pick(w.jw,S.jobN).indexOf(v)+1;return q?q+'지망':'희망 외'}).join(', '):''}}
+$('#plSave').onclick=()=>{
+  const kind=asTab,n=plList().length+1;
+  modal(`<h3>현재 ${KN[kind]} 배정을 새 안으로 저장</h3><p class="mute">${KN[kind]} 배정의 직접 조정과 메모만 저장해요. ${kind==='grade'?'업무':'학년'} 배정은 따로 관리돼요.</p>
+    <label class="f" style="margin-top:14px"><span>안 이름</span><input id="plName" maxlength="30" value="${KN[kind]} ${n}안"></label>
+    <div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="plOk">저장</button></div>`);
+  $('#plName').select();
+  $('#plOk').onclick=async()=>{const name=$('#plName').value.trim().slice(0,30)||`${KN[kind]} ${n}안`,id='p'+Date.now();PL[id]={name,t:Date.now(),kind,part:curPart(kind)};AS.from[kind]=id;AS.t=Date.now();$('#ov').hidden=true;await savePL();saveAS();renderPlans();toast(`'${name}'으로 저장했어요`)}};
+function switchTo(id,after){const p=PL[id];commit(()=>{setPart(p.kind,p.part);AS.from[p.kind]=id});renderPlans();if(after)after();else toast(`'${p.name}'으로 바꿨어요`)}
+function unsaved(kind){const cur=PL[AS.from[kind]];if(cur)return samePart(curPart(kind),cur.part)?null:{kind:'plan',name:cur.name};
+  if(emptyPart(curPart(kind))||plList(kind).some(([,q])=>samePart(curPart(kind),q.part)))return null;return{kind:'new'}}
+function loadPlan(id,after){const p=PL[id];if(!p)return;const kind=p.kind;if(AS.from[kind]===id&&samePart(curPart(kind),p.part)){if(after)after();return}
+  if(AS.locked){toast('배정이 확정되어 있어요. 다른 안을 보려면 확정을 먼저 꺼 주세요');return}
+  const u=unsaved(kind);if(!u){switchTo(id,after);return}
+  const n=plList(kind).length+1;
+  modal(`<h3>${u.kind==='plan'?`'${esc(u.name)}'에 저장하지 않은 수정이 있어요`:`저장하지 않은 ${KN[kind]} 배정이 있어요`}</h3>
+    <p class="mute">${u.kind==='plan'?`'${esc(u.name)}'을 불러온 뒤 고친 내용이 아직 저장되지 않았어요.`:`지금 ${KN[kind]} 배정에서 직접 조정한 내용이 어느 안에도 저장되어 있지 않아요.`} '${esc(p.name)}'으로 바꾸기 전에 저장할까요?</p>
+    ${u.kind==='new'?`<label class="f" style="margin-top:14px"><span>새 안 이름</span><input id="usName" maxlength="30" value="${KN[kind]} ${n}안"></label>`:''}
+    <div class="savebar"><button class="btn" data-close>취소</button><button class="btn" id="usNo">저장하지 않고 바꾸기</button><button class="btn pri" id="usYes">${u.kind==='plan'?`'${esc(u.name)}'에 저장하고 바꾸기`:'새 안으로 저장하고 바꾸기'}</button></div>`);
+  $('#usNo').onclick=()=>{$('#ov').hidden=true;switchTo(id,after)};
+  $('#usYes').onclick=async()=>{
+    if(u.kind==='plan'){const c=PL[AS.from[kind]];c.part=curPart(kind);c.t=Date.now()}
+    else{PL['p'+Date.now()]={name:($('#usName').value.trim()||`${KN[kind]} ${n}안`).slice(0,30),t:Date.now(),kind,part:curPart(kind)}}
+    $('#ov').hidden=true;await savePL();switchTo(id,after)};
+}
+$('#plList').addEventListener('click',e=>{const ld=e.target.closest('[data-pl]');if(ld){loadPlan(ld.dataset.pl);return}
+  const b=e.target.closest('[data-plm]');if(!b)return;const id=b.dataset.plm,p=PL[id];if(!p)return;const kind=p.kind;
+  const st=statOf(effOf(withPart(kind,p.part)));
+  modal(`<h3>${esc(p.name)}</h3><p class="mute">${fmtT(p.t)} 저장 · 직접 조정 ${Object.keys(normPart(p.part).pin).length}건</p>
+    <h4>이 안의 결과 (현재 현황판 기준)</h4><dl>${kind==='grade'?`<dt>1지망 반영</dt><dd>${st.g.f}명</dd><dt>2지망 이하</dt><dd>${st.g.lo}명</dd><dt>희망 외</dt><dd>${st.g.x}명</dd><dt>미배정</dt><dd>${st.g.u}명</dd>`:`<dt>1지망 반영</dt><dd>${st.j.f}명</dd><dt>희망 외</dt><dd>${st.j.x}명</dd><dt>미배정</dt><dd>${st.j.u}명</dd>`}</dl>
+    <label class="f" style="margin-top:14px"><span>이름 바꾸기</span><input id="plRen" maxlength="30" value="${esc(p.name)}"></label>
+    <div class="savebar" style="justify-content:flex-start"><button class="btn ${AS.final[kind]===id?'':'pri'}" id="plFin">${AS.final[kind]===id?'최종안 지정 풀기':'최종안으로 지정'}</button><button class="btn" id="plPr">출력 보기</button></div>
+    <div class="savebar"><button class="btn" id="plDel" style="color:var(--red)">삭제</button><button class="btn" id="plOver">현재 ${KN[kind]} 배정으로 덮어쓰기</button><button class="btn" data-close>닫기</button></div>`);
+  $('#plFin').onclick=async()=>{await ren();$('#ov').hidden=true;if(AS.final[kind]===id){setFinal(kind,'');toast('최종안 지정을 풀었어요');return}
+    if(AS.locked){toast('배정이 확정되어 있어요. 확정을 먼저 꺼 주세요');return}
+    loadPlan(id,()=>{setFinal(kind,id);toast(`'${p.name}'을 ${KN[kind]} 최종안으로 지정했어요`)})};
+  $('#plPr').onclick=async()=>{await ren();openPrint(kind,id)};
+  const ren=async()=>{const v=$('#plRen')?.value.trim().slice(0,30);if(v&&v!==p.name){p.name=v;await savePL();renderPlans()}};
+  $('#plOver').onclick=async()=>{p.part=curPart(kind);p.t=Date.now();const v=$('#plRen').value.trim().slice(0,30);if(v)p.name=v;AS.from[kind]=id;AS.t=Date.now();await savePL();saveAS();$('#ov').hidden=true;renderPlans();toast('현재 배정으로 덮어썼어요')};
+  $('#plDel').onclick=async()=>{delete PL[id];if(AS.from[kind]===id||AS.final[kind]===id){if(AS.from[kind]===id)AS.from[kind]='';if(AS.final[kind]===id)AS.final[kind]='';saveAS()}$('#ov').hidden=true;await savePL();renderPlans();toast('안을 지웠어요')};
+  $('#plRen').onchange=ren;
+});
+$('#plCmp').onclick=()=>{
+  const kind=asTab,isG=kind==='grade',L=plList(kind);
+  const opts3=[['',`현재 ${KN[kind]} 배정`],...L.map(([id,p])=>[id,p.name])];
+  const sel=(id,v)=>`<select id="${id}">${opts3.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  modal(`<h3>${KN[kind]} 배정안 비교</h3><div class="g" style="margin-top:10px"><label class="f"><span>A</span>${sel('cA','')}</label><label class="f"><span>B</span>${sel('cB',L.length?L[L.length-1][0]:'')}</label></div><div id="cmpOut"></div><div class="savebar"><button class="btn" data-close>닫기</button></div>`);
+  const draw=()=>{const pa=$('#cA').value,pb=$('#cB').value;const PA=pa?PL[pa].part:curPart(kind),PB=pb?PL[pb].part:curPart(kind),ha=headEff(PA.head),hb=headEff(PB.head);const ea=effOf(withPart(kind,PA)),eb=effOf(withPart(kind,PB)),sa=statOf(ea),sb=statOf(eb);
+    const row=(t,a,b,goodHigh,u='명')=>{const d=b-a;return `<tr><th scope="row">${t}</th><td class="num">${a}${u}</td><td class="num">${b}${u}</td><td class="num" style="color:${!d?'var(--ink2)':(d>0)===goodHigh?'var(--green)':'var(--red)'}">${d>0?'+':''}${d||'같음'}</td></tr>`};
+    const rows=isG?row('1지망 반영',sa.g.f,sb.g.f,true)+row('2지망 이하',sa.g.lo,sb.g.lo,false)+row('희망 외',sa.g.x,sb.g.x,false)+row('미배정',sa.g.u,sb.g.u,false)+row('정원 넘친 학년',sa.g.over,sb.g.over,false,'개')
+                  :row('1지망 반영',sa.j.f,sb.j.f,true)+row('희망 외',sa.j.x,sb.j.x,false)+row('미배정',sa.j.u,sb.j.u,false)+row('부장 배정된 자리',headOpts().filter(h=>W.some(w=>ha[w.id]===h)).length,headOpts().filter(h=>W.some(w=>hb[w.id]===h)).length,true,'곳')+row('부장 겹침',headOpts().filter(h=>W.filter(w=>ha[w.id]===h).length>1).length,headOpts().filter(h=>W.filter(w=>hb[w.id]===h).length>1).length,false,'곳');
+    const ch=W.filter(w=>{const a=effLabel(w,ea),b=effLabel(w,eb);return isG?a.g!==b.g:(a.j!==b.j||(ha[w.id]||'')!==(hb[w.id]||''))});
+    const diff=ch.map(w=>{const a=effLabel(w,ea),b=effLabel(w,eb);const va=isG?a.g:a.j+(ha[w.id]?' · '+ha[w.id]:''),vb=isG?b.g:b.j+(hb[w.id]?' · '+hb[w.id]:''),la=isG?a.gk:a.jk,lb=isG?b.gk:b.jk;
+      return `<tr><th scope="row">${esc(w.name)}</th><td class="chg">${esc(va)}${la?` <small>${esc(la)}</small>`:''}</td><td class="chg">${esc(vb)}${lb?` <small>${esc(lb)}</small>`:''}</td></tr>`}).join('');
+    $('#cmpOut').innerHTML=`<h4>한눈에 비교</h4><div class="scroll ctab"><table><thead><tr><th></th><th class="num">A</th><th class="num">B</th><th class="num">B − A</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <h4>${KN[kind]}${isG?'':'·부장'} 배정이 다른 선생님 ${ch.length}명</h4>${diff?`<div class="scroll ctab"><table><thead><tr><th>이름</th><th>A</th><th>B</th></tr></thead><tbody>${diff}</tbody></table></div>`:'<p class="mute" style="margin:0 6px">두 안의 배정이 같아요</p>'}`};
+  $('#cA').onchange=$('#cB').onchange=draw;draw();
+};
+
+/* ---------- 최종안·출력 ---------- */
+function setFinal(kind,id){AS.final[kind]=id;AS.t=Date.now();saveAS();renderPlans();renderAssign()}
+const GC=[['#ffe1e7','#ff8fa3'],['#ffe8d4','#ffa65c'],['#fff2c2','#f0c53c'],['#dcf4e2','#5cc98a'],['#dbeaff','#5c9dff'],['#ebe3ff','#9d84ff']];
+const GCSS='.gb{font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1d1d1f;-webkit-print-color-adjust:exact;print-color-adjust:exact}.gb .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12pt;border-bottom:2.5pt solid #1d1d1f;padding-bottom:8pt;margin-bottom:14pt}.gb .hd small{display:block;font-size:10pt;color:#6e6e73;font-weight:700;margin-bottom:3pt;letter-spacing:.02em}.gb .hd h1{font-size:22pt;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.15}.gb .hd p{margin:0;font-size:9pt;color:#6e6e73;text-align:right;line-height:1.5}.gb .gt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:1pt solid #c7c7cc;border-radius:10pt;overflow:hidden}.gb .gt th,.gb .gt td{border:0;border-right:1pt solid #e3e3e8;border-bottom:1pt solid #e3e3e8;text-align:center;vertical-align:middle;padding:0 4pt;color:#1d1d1f}.gb .gt tr>*:last-child{border-right:0}.gb .gt thead th{height:30pt;font-size:12.5pt;font-weight:800;background:var(--c);border-bottom:2.5pt solid var(--d)}.gb .gt thead th.cn{background:#f5f5f7;border-bottom:2.5pt solid #c7c7cc;font-size:9.5pt;color:#8e8e93;font-weight:700}.gb .gt tbody th{background:#f5f5f7;font-size:11pt;font-weight:700;color:#48484a;width:12%}.gb .gt tbody td{height:32pt;font-size:13pt;font-weight:600;letter-spacing:.03em;background:#fff}.gb .gt tbody tr:nth-child(even) td{background:#fcfcfd}.gb .gt tbody td.nil{background:repeating-linear-gradient(135deg,#f4f4f6 0 4pt,#e8e8ec 4pt 8pt)}.gb .gt tbody td.x{color:#d70015}.gb .gt tfoot th,.gb .gt tfoot td{border-bottom:0;border-top:1.5pt solid #c7c7cc;background:#fafafb;height:20pt;font-size:9pt;font-weight:700;color:#6e6e73}.gb .gt tfoot td.ov{color:#d70015}.gb .ex{display:flex;flex-wrap:wrap;align-items:center;gap:6pt;margin-top:12pt;font-size:10.5pt}.gb .ex b{font-size:9pt;color:#6e6e73;font-weight:800;margin-right:4pt}.gb .ex span{border:1pt solid #d1d1d6;border-radius:99pt;padding:2pt 10pt 2pt 3pt;font-weight:600;display:inline-flex;align-items:center;gap:5pt}.gb .ex span:not(:has(i)){padding-left:10pt}.gb .ex i{font-style:normal;font-size:9pt;font-weight:800;background:#1d1d1f;color:#fff;border-radius:99pt;padding:1pt 7pt}.gb .nt{margin-top:10pt;font-size:8.5pt;color:#8e8e93}';
+document.head.insertAdjacentHTML('beforeend','<style>'+GCSS+'</style>');
+const l0=(l,part)=>l.length&&l.some(w=>!(part.sub||{})[w.id])?'<p class="nt">전담 교과를 정하지 않은 선생님이 있어요.</p>':'';
+function gridBody(part,title){
+  const e=effOf(withPart('grade',part));
+  const cols=S.grades.filter(g=>g.n!=='전담');
+  const ord=g=>W.filter(w=>(e.g[w.id]||'')===g).sort((a,b)=>{const ka=pick(a.gw,S.gradeN).indexOf(g),kb=pick(b.gw,S.gradeN).indexOf(g);return (ka<0?99:ka)-(kb<0?99:kb)||scoreOf(b)-scoreOf(a)||a.name.localeCompare(b.name,'ko')});
+  const by={};cols.forEach(g=>by[g.n]=ord(g.n));
+  const rows=Math.max(1,...cols.map(g=>Math.max(g.cap||0,by[g.n].length)));
+  const extra=[['전담',ord('전담')],['미배정',ord('')]].filter(([,l])=>l.length);
+  const now=new Date(),d=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}.`;
+  const total=cols.reduce((a,g)=>a+by[g.n].length,0),classes=cols.reduce((a,g)=>a+(g.cap||0),0);
+  const notes=[cols.some(g=>g.cap&&by[g.n].length>g.cap)?'빨간 이름은 학급 수를 넘긴 배정이에요.':'',cols.some(g=>!g.cap)?'학급 수를 정하지 않은 학년이 있어요.':''].filter(Boolean).join(' ');
+  return `<div class="gb"><div class="hd"><div><small>${S.year}학년도 ${S.school?esc(S.school)+' ':''}담임 배정</small><h1>반별 교사</h1></div></div>
+    <table class="gt"><thead><tr><th class="cn"></th>${cols.map((g,i)=>{const c=GC[i%GC.length];return `<th style="--c:${c[0]};--d:${c[1]}">${esc(g.n)}</th>`}).join('')}</tr></thead><tbody>
+    ${Array.from({length:rows},(_,i)=>`<tr><th>${i+1}반</th>${cols.map(g=>{const w=by[g.n][i];return `<td class="${g.cap&&i>=g.cap?(w?'x':'nil'):''}">${w?esc(w.name):''}</td>`}).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><th>인원</th>${cols.map(g=>{const n=by[g.n].length;return `<td class="${g.cap&&n>g.cap?'ov':''}">${g.cap?`${n} / ${g.cap}명`:`${n}명`}</td>`}).join('')}</tr></tfoot></table>
+    ${extra.map(([k,l])=>`<div class="ex"><b>${k}</b>${(k==='전담'?l.slice().sort((a,b)=>String((part.sub||{})[a.id]||'힣').localeCompare(String((part.sub||{})[b.id]||'힣'),'ko')):l).map(w=>{const sj=k==='전담'&&part.sub?part.sub[w.id]:'';return `<span>${sj?`<i>${esc(sj)}</i>`:''}${esc(w.name)}</span>`}).join('')}</div>`).join('')}
+    </div>`}
+function printBody(kind,part,title){
+  if(kind==='grade')return gridBody(part,title);
+  const isG=kind==='grade',e=effOf(withPart(kind,part)),np=normPart(part),st=statOf(e);
+  const kl=(w,v)=>{if(!v)return '';const q=pick(isG?w.gw:w.jw,isG?S.gradeN:S.jobN).indexOf(v)+1;return q?q+'지망':'희망 외'};
+  const lanes=[...(isG?S.grades.map(g=>({id:g.n,cap:g.cap})):S.jobs.map(j=>({id:j,cap:0}))),{id:'',cap:0}];
+  const mem=id=>W.filter(w=>isG?(e.g[w.id]||'')===id:id===''?!(e.j[w.id]||[]).length:(e.j[w.id]||[]).includes(id))
+    .sort((a,b)=>{const ka=pick(isG?a.gw:a.jw,isG?S.gradeN:S.jobN).indexOf(id),kb=pick(isG?b.gw:b.jw,isG?S.gradeN:S.jobN).indexOf(id);return (ka<0?99:ka)-(kb<0?99:kb)||(isG?scoreOf(b)-scoreOf(a):0)||a.name.localeCompare(b.name,'ko')});
+  const now=new Date(),d=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}.`;
+  const sum=isG?`1지망 ${st.g.f}명 · 2지망 이하 ${st.g.lo}명 · 희망 외 ${st.g.x}명 · 미배정 ${st.g.u}명`:`1지망 반영 ${st.j.f}명 · 희망 외 ${st.j.x}명 · 미배정 ${st.j.u}명`;
+  const t1=lanes.map(l=>{const ms=mem(l.id);if(l.id===''&&!ms.length)return '';
+    return `<tr><th>${esc(l.id||'미배정')}</th>${isG?`<td class="n">${l.cap?l.cap+'명':'—'}</td>`:''}<td class="n${l.cap&&ms.length>l.cap?' x':''}">${ms.length}명</td><td>${ms.map(w=>`${esc(w.name)}<small> (${[kl(w,l.id),isG?scoreOf(w)+'점':''].filter(Boolean).join(', ')})</small>${np.pin[w.id]?'*':''}`).join(', ')||'—'}</td></tr>`}).join('');
+  const t2=W.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(w=>{const v=isG?(e.g[w.id]||''):(e.j[w.id]||[]);const vs=isG?v:v.join(', ');const k=isG?kl(w,v):v.map(x=>kl(w,x)).join(', ');
+    return `<tr><td>${esc(w.name)}</td><td>${esc(vs)||'미배정'}</td><td${k.includes('희망 외')?' class="x"':''}>${esc(k)||'—'}</td>${isG?`<td class="n">${scoreOf(w)}점</td>`:''}<td>${np.pin[w.id]?'직접 조정':''}</td><td>${esc(np.memo[w.id]||'')}</td></tr>`}).join('');
+  return `<h1>${S.year}학년도 ${KN[kind]} 배정 — ${esc(title)}</h1><p class="meta">${d} 출력 · 희망서 ${W.length}명 · ${sum}</p>
+    <h2>${KN[kind]}별 배정</h2><table><thead><tr><th>${KN[kind]}</th>${isG?'<th class="n">정원</th>':''}<th class="n">인원</th><th>선생님 (지망${isG?', 경력 점수':''})</th></tr></thead><tbody>${t1}</tbody></table>
+    <h2>선생님별 배정</h2><table><thead><tr><th>이름</th><th>배정</th><th>지망</th>${isG?'<th class="n">경력 점수</th>':''}<th>조정</th><th>메모</th></tr></thead><tbody>${t2}</tbody></table>
+    ${isG?'':(()=>{const H=headEff(part.head),hp=normPart(part.head).pin;return `<h2>부장 배정</h2><table><thead><tr><th>부장</th><th>선생님 (희망 순위)</th></tr></thead><tbody>${headOpts().map(h=>{const ms=W.filter(w=>H[w.id]===h);return `<tr><th>${esc(h)}</th><td${ms.length>1?' class="x"':''}>${ms.map(w=>{const q=bwOf(w).indexOf(h)+1;return `${esc(w.name)}<small> (${q?q+'순위':'희망 외'})</small>${hp[w.id]?'*':''}`}).join(', ')||'—'}</td></tr>`}).join('')}</tbody></table>`})()}
+    <p class="meta">* 표시는 현황판 순위와 달리 직접 조정한 배정이에요.</p>`}
+const PCSS='@page{size:A4;margin:14mm}body{font:10.5pt/1.5 "Malgun Gothic","Apple SD Gothic Neo","Pretendard",sans-serif;color:#000;margin:0}h1{font-size:17pt;margin:0 0 4pt}h2{font-size:12.5pt;margin:14pt 0 5pt}.meta{color:#444;font-size:9.5pt;margin:0 0 6pt}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{border:1px solid #999;padding:4pt 6pt;text-align:left;vertical-align:top}thead th{background:#eee}tbody th{white-space:nowrap}.n{text-align:right;white-space:nowrap}small{color:#555}.x{color:#c00;font-weight:700}tr{page-break-inside:avoid}.ct{text-align:center;font-size:17pt;margin:0 0 10pt}.grid{table-layout:fixed}.grid th,.grid td{text-align:center;vertical-align:middle;height:24pt;border:1px solid #555}.grid thead th,.grid tbody th{background:#fbe5d6;font-weight:700}.grid thead th:first-child{background:#fbe5d6}.grid td.nil{background:#e6e6e6}.ex{margin:8pt 0 0}.ex b{display:inline-block;margin-right:8pt}.ctm{text-align:right;margin-top:8pt}';
+const SUBS=['영어','과학','체육','음악','미술','도덕','실과','사회','수학','국어'];
+function openPrint(kind,pid){
+  const L=plList(kind),opts4=[['',`현재 ${KN[kind]} 배정`],...L.map(([id,p])=>[id,p.name+(AS.final[kind]===id?' (최종)':'')])],isG=kind==='grade';
+  modal(`<h3>${KN[kind]} 배정안 출력</h3><div class="g" style="margin-top:8px"><label class="f"><span>출력할 안</span><select id="prSel">${opts4.map(([k,n])=>`<option value="${esc(k)}"${k===pid?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+    ${isG?'<div id="subBox"></div>':''}
+    <div class="pv" id="pv"></div>
+    <div class="savebar"><button class="btn" data-close>닫기</button><button class="btn pri" id="prDl">인쇄하기</button></div>
+    <p class="hint" style="text-align:right">새 창이 열리며 인쇄 창이 바로 떠요. 인쇄 창에서 PDF로 저장할 수도 있어요. (팝업이 막혀 있으면 파일로 내려받아져요)</p>`);
+  $('#mo').style.maxWidth='980px';
+  let tmp={};
+  const base=()=>{const v=$('#prSel').value;return v&&PL[v]?{part:PL[v].part,title:PL[v].name,v}:{part:curPart(kind),title:AS.from[kind]&&PL[AS.from[kind]]?PL[AS.from[kind]].name+(samePart(curPart(kind),PL[AS.from[kind]].part)?'':' (수정 중)'):'현재 배정',v:''}};
+  const cur=()=>{const c=base();if(isG)c.part=Object.assign({},c.part,{sub:Object.assign({},c.part.sub||{},tmp)});return c};
+  const drawSub=()=>{if(!isG)return;const c=base(),e=effOf(withPart('grade',c.part)),list=W.filter(w=>e.g[w.id]==='전담').sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));const sb=c.part.sub||{};tmp={};
+    $('#subBox').innerHTML=list.length?`<div class="subbox"><h4 style="margin:0 0 8px;display:flex;justify-content:space-between;gap:8px"><span>전담 교과 — 전담으로 배정된 선생님 ${list.length}명</span><span id="subSt" style="color:var(--green)"></span></h4><div class="subg">${list.map(w=>`<label class="subr"><b>${esc(w.name)}</b><input data-sid="${esc(w.id)}" list="subList" maxlength="20" value="${esc(sb[w.id]||'')}" placeholder="교과 입력 (예: 영어)"></label>`).join('')}</div><datalist id="subList">${SUBS.map(x=>`<option value="${x}">`).join('')}</datalist></div>`:'<p class="hint" style="margin:10px 4px 0">이 안에는 전담으로 배정된 선생님이 없어요.</p>';
+    };
+  const draw=()=>{const c=cur();$('#pv').innerHTML=printBody(kind,c.part,c.title)};
+  $('#prSel').onchange=()=>{drawSub();draw()};drawSub();draw();
+  let st=null;
+  if(isG)$('#subBox').addEventListener('input',e=>{const t=e.target.closest('[data-sid]');if(!t)return;tmp[t.dataset.sid]=t.value.trim().slice(0,20);draw();$('#subSt').textContent='저장 중…';clearTimeout(st);st=setTimeout(async()=>{await saveSubs(true);const x=$('#subSt');if(x)x.textContent='자동 저장됨'},700)});
+  const saveSubs=async(q)=>{if(!isG||!Object.keys(tmp).length)return;const c=base();const apply=sub=>{Object.entries(tmp).forEach(([id,v])=>{if(v)sub[id]=v;else delete sub[id]})};
+    const fromId=AS.from.grade,syncCur=c.v===''||c.v===fromId,syncPlan=c.v||(fromId&&PL[fromId]&&samePart(Object.assign({},AS.grade,{sub:{}}),Object.assign({},PL[fromId].part,{sub:{}}))?fromId:'');
+    if(syncCur){AS.grade.sub=AS.grade.sub||{};apply(AS.grade.sub);AS.t=Date.now();saveAS()}
+    if(syncPlan&&PL[syncPlan]){PL[syncPlan].part.sub=PL[syncPlan].part.sub||{};apply(PL[syncPlan].part.sub);await savePL()}
+    tmp={};renderAssign()};
+  $('#prDl').onclick=async()=>{if(isG){clearTimeout(st);await saveSubs()}const c=cur();const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(S.year+'학년도 '+KN[kind]+' 배정 - '+c.title)}</title><style>${PCSS}${GCSS}</style></head><body>${printBody(kind,c.part,c.title)}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
+    const name=`${S.year}학년도 ${KN[kind]} 배정 ${c.title}.html`.replace(/[^\p{L}\p{N} ._-]/gu,'');
+    outFile(name,html);};
+}
+$('#plPrint').onclick=()=>openPrint(asTab,'');
+function doLock(){AS.locked=false;computeEff();AS.frozen={grade:{...EG},job:clone(EJ),head:{...EH}};AS.locked=true;saveAS();renderAssign()}
+$('#asLock').onchange=async e=>{
+  if(!e.target.checked){AS.frozen=null;AS.locked=false;if(AS.pub)await setPub(false);else saveAS();renderAssign();return}
+  e.target.checked=false;
+  const diff=['grade','job'].filter(k=>AS.final[k]&&PL[AS.final[k]]&&!samePart(curPart(k),PL[AS.final[k]].part));
+  const none=['grade','job'].filter(k=>!AS.final[k]||!PL[AS.final[k]]);
+  if(!diff.length){doLock();toast(none.length?`${none.map(k=>KN[k]).join('·')} 최종안이 없어 지금 배정으로 확정했어요`:'최종안으로 확정했어요');return}
+  modal(`<h3>지금 배정이 최종안과 달라요</h3><p class="mute">${diff.map(k=>`${KN[k]}: 최종안은 '${esc(PL[AS.final[k]].name)}'`).join('<br>')}</p>
+    <div class="savebar"><button class="btn" data-close>취소</button><button class="btn" id="lkCur">지금 배정으로 확정</button><button class="btn pri" id="lkFin">최종안으로 바꾸고 확정</button></div>`);
+  $('#lkCur').onclick=()=>{$('#ov').hidden=true;doLock();toast('지금 배정으로 확정했어요')};
+  $('#lkFin').onclick=()=>{$('#ov').hidden=true;hist.push(clone(AS));diff.forEach(k=>{setPart(k,PL[AS.final[k]].part);AS.from[k]=AS.final[k]});AS.t=Date.now();doLock();renderPlans();toast('최종안으로 바꾸고 확정했어요')};
+};
+
+/* ---------- 희망서 전체 보기 (관리자) ---------- */
+const FVCSS='.fv{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt;line-height:1.35}.fv th,.fv td{border:1px solid #888;padding:3pt 6pt;vertical-align:top;text-align:left;color:#000}.fv th{background:#eef2f7;font-weight:700;width:17%}.fv td.c{text-align:center}.fv .sec th{background:#dfe7f2}.fv .n{text-align:right}.fvh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8pt}.fvh h1{margin:0;font-size:15pt}.fvh p{margin:0;color:#555;font-size:9pt}';
+function ageOf(b){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(b||'');if(!m)return '';const t=new Date();let a=t.getFullYear()-m[1];if(t.getMonth()+1<+m[2]||(t.getMonth()+1==+m[2]&&t.getDate()<+m[3]))a--;return `만 ${a}세`}
+function formView(w,o){
+  const v=k=>esc(o[k]!=null&&String(o[k]).trim()?o[k]:'')||'<span style="color:#999">—</span>';
+  const ys=years(),hs=ys.reduce((a,y)=>a+gs(o['h_'+y]||w.hy[y]),0),hx=S.heads.reduce((a,h)=>a+(Number(o['bx:'+h])||0),0);
+  const gwl=pick(o.g0!==undefined?[...Array(6)].map((_,i)=>o['g'+i]||''):w.gw,S.gradeN),jwl=pick(o.j0!==undefined?[...Array(6)].map((_,i)=>o['j'+i]||''):w.jw,S.jobN);
+  const R=(...c)=>`<tr>${c.map(([k,val,span])=>`<th>${k}</th><td${span?` colspan="${span}"`:''}>${val}</td>`).join('')}</tr>`;
+  const sec=t=>`<tr class="sec"><th colspan="4">${t}</th></tr>`;
+  return `<div class="fvh"><h1>${S.year}학년도 희망서 — ${esc(w.name)}</h1><p>${w.t?'제출 '+fmtT(w.t):''}</p></div>
+  <table class="fv"><tbody>
+  ${sec('인적 사항')}
+  ${R(['1. 성명',v('name')],['2. 생년월일',v('birth')])}
+  ${R(['3. 연령',esc(ageOf(o.birth))||'—'],['4. 성별',v('sex')])}
+  ${R(['5. 현 호봉',o.hob?esc(o.hob)+'호봉':'—'],['차기 승급',[o.nxm,o.nxh?o.nxh+'호봉':''].filter(Boolean).map(esc).join(' · ')||'—'])}
+  ${R(['6. 소지 자격',v('cert'),3])}
+  ${sec('경력·연락처·신상')}
+  ${R(['7. 총경력',(o.ty||o.tm)?`${esc(o.ty||0)}년 ${esc(o.tm||0)}월`:'—'],['본교 발령',v('sd')])}
+  ${R(['본교 재직',v('sy')],['10. 전입지',[o.fromCity,o.fromSch].filter(Boolean).map(esc).join(' ')||'—'])}
+  ${R(['8. 현주소',v('addr'),3])}
+  ${R(['9. 연락처 · 집',v('tel')],['HP (본인)',v('hp')])}
+  ${R(['HP (배우자)',v('hp2')],['11. 부부교원',[o.spN,o.spS&&'('+o.spS+')'].filter(Boolean).map(esc).join(' ')||'—'])}
+  ${R(['12. 휴직 예정',[o.lvK,o.lvP].filter(Boolean).map(esc).join(' · ')||'—',3])}
+  ${sec(`13. 부장교사 경력 — 합계 ${hx}년`)}
+  <tr><td colspan="4">${S.heads.map(h=>`${esc(h)} <b>${esc(o['bx:'+h]||0)}</b>년`).join(' · ')}</td></tr>
+  ${sec(`14. 최근 경력 — 학년 배정 점수 합계 ${hs}점`)}
+  <tr><td colspan="4" style="padding:0"><table class="fv" style="border:0"><thead><tr><th style="width:auto">연도</th><th style="width:auto">학년·전담</th><th style="width:auto" class="n">점수</th><th style="width:auto">부장</th><th style="width:auto">업무</th></tr></thead><tbody>
+    ${ys.map(y=>{const g=o['h_'+y]||w.hy[y]||'';return `<tr><td>${y}년</td><td>${esc(g)||'—'}</td><td class="n">${gs(g)}점</td><td>${esc(o['hb_'+y]||'')}</td><td>${esc(o['hj_'+y]||'')}</td></tr>`}).join('')}</tbody></table></td></tr>
+  ${sec(`15. ${S.year}학년도 희망 사항`)}
+  ${R(['희망 학년',gwl.map((g,i)=>g?`${i+1}지망 <b>${esc(g)}</b>`:'').filter(Boolean).join(' · ')||'—',3])}
+  ${R(['희망 업무',jwl.map((g,i)=>g?`${i+1}지망 <b>${esc(g)}</b>`:'').filter(Boolean).join(' · ')||'—',3])}
+  ${R(['16. 부장 희망',[o.b0,o.b1,o.b2].map((g,i)=>g?`${i+1}순위 <b>${esc(g)}</b>`:'').filter(Boolean).join(' · ')||'—',3])}
+  ${R(['17. 연구활동',[o.rs,o.rsT].filter(Boolean).map(esc).join(' — ')||'—',3])}
+  ${R(['18. 통합학급 희망',v('ig')],['특수교사 자격',v('sq')])}
+  ${R(['특수교육 연수',o.sqh?esc(o.sqh)+'시간':'—'],['19. 본교 자녀',[o.k0,o.k1,o.k2,o.k3].filter(Boolean).map(esc).join(', ')||'—'])}
+  ${R(['기타 사항',o.etc?esc(o.etc).replace(/\n/g,'<br>'):'—',3])}
+  </tbody></table>`}
+async function openForm(id){
+  const list=W.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')),i=list.findIndex(x=>x.id===id),w=list[i];if(!w)return;
+  let o={};try{const d=await db.doc('forms/'+id).get();o=d.exists?clone(d.data()):{}}catch{}
+  modal(`<div class="fvnav"><button class="btn" id="fvPrev"${i>0?'':' disabled'}>‹ 이전</button><span class="mute">${i+1} / ${list.length}명</span><button class="btn" id="fvNext"${i<list.length-1?'':' disabled'}>다음 ›</button></div>
+    <div class="pv">${formView(w,o)}</div>
+    <div class="savebar"><button class="btn" data-close>닫기</button><button class="btn pri" id="fvDl">인쇄하기</button></div>`);
+  $('#mo').style.maxWidth='980px';
+  $('#fvPrev').onclick=()=>openForm(list[i-1].id);$('#fvNext').onclick=()=>openForm(list[i+1].id);
+  $('#fvDl').onclick=async()=>{const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(S.year+'학년도 희망서 - '+w.name)}</title><style>${PCSS}${FVCSS}</style></head><body>${formView(w,o)}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
+    const name=`${S.year}학년도 희망서 ${w.name}.html`.replace(/[^\p{L}\p{N} ._-]/gu,'');
+    outFile(name,html);};
+}
+$('#tBody').addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(b)openForm(b.dataset.fv)});
+
+/* ---------- 희망서 항목별 보기 (관리자) ---------- */
+let FORMS={},catTab='per',catSort={c:-1,d:1};
+const CATS=[['per','인적 사항'],['car','경력'],['sin','신상'],['head','부장교사 경력'],['hist','최근 경력'],['ig','통합학급'],['kid','본교 자녀'],['rs','연구활동'],['etc','기타 사항']];
+function catData(k){
+  const fo=w=>FORMS[w.id]||{},T=x=>x==null?'':String(x).trim(),L=W.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  const nm=w=>[`<button type="button" class="lnk" style="padding:0;font-weight:700" data-fv="${esc(w.id)}">${esc(w.name)}</button>`,w.name];
+  const c=(v,s)=>[esc(T(v))||'<span class="mute">—</span>',s!==undefined?s:T(v)];
+  const months=o=>(Number(o.ty)||0)*12+(Number(o.tm)||0);
+  if(k==='per')return{h:['이름','생년월일','연령','성별','현 호봉','차기 승급','소지 자격'],n:[0,0,1,0,1,0,0],rows:L.map(w=>{const o=fo(w);return[nm(w),c(o.birth),c(ageOf(o.birth),parseInt((ageOf(o.birth).match(/\d+/)||[0])[0])),c(o.sex),c(o.hob?o.hob+'호봉':'',Number(o.hob)||0),c([o.nxm,o.nxh?o.nxh+'호봉':''].filter(Boolean).join(' · ')),c(o.cert)]})};
+  if(k==='car')return{h:['이름','총경력','본교 발령','본교 재직','전입지','경력 점수'],n:[0,1,0,0,0,1],rows:L.map(w=>{const o=fo(w);return[nm(w),c(o.ty||o.tm?`${o.ty||0}년 ${o.tm||0}월`:'',months(o)),c(o.sd),c(o.sy),c([o.fromCity,o.fromSch].filter(Boolean).join(' ')),c(scoreOf(w)+'점',scoreOf(w))]})};
+  if(k==='sin')return{h:['이름','현주소','집','HP (본인)','HP (배우자)','부부교원','휴직 예정'],n:[],rows:L.map(w=>{const o=fo(w);return[nm(w),c(o.addr),c(o.tel),c(o.hp),c(o.hp2),c([o.spN,o.spS&&'('+o.spS+')'].filter(Boolean).join(' ')),c([o.lvK,o.lvP].filter(Boolean).join(' · '))]})};
+  if(k==='head'){const rows=L.map(w=>{const o=fo(w),t=S.heads.reduce((a,h)=>a+(Number(o['bx:'+h])||0),0);return{t,r:[nm(w),...S.heads.map(h=>{const v=Number(o['bx:'+h])||0;return[v?v+'년':'<span class="mute">·</span>',v]}),[`<b>${t}년</b>`,t]]}}).filter(x=>x.t>0);
+    return{h:['이름',...S.heads,'합계'],n:[0,...S.heads.map(()=>1),1],rows:rows.map(x=>x.r),note:`부장 경력이 있는 선생님 ${rows.length}명`,ds:{c:S.heads.length+1,d:-1}}}
+  if(k==='hist'){const ys=years();return{h:['이름',...ys.map(y=>y+'년'),'점수 합계'],n:[0,...ys.map(()=>0),1],ds:{c:ys.length+1,d:-1},rows:L.map(w=>{const o=fo(w);return[nm(w),...ys.map(y=>{const g=o['h_'+y]||w.hy[y]||'';return[g?`${esc(g)} <small class="mute">${gs(g)}점</small>`:'<span class="mute">—</span>',g]}),[`<b>${scoreOf(w)}점</b>`,scoreOf(w)]]})}}
+  if(k==='ig'){const rows=L.filter(w=>{const o=fo(w);return o.ig==='O'||o.sq==='O'||Number(o.sqh)>0});const f=x=>x==='O'?'<b style="color:var(--blue)">O</b>':esc(x||'—');
+    return{h:['이름','통합학급 희망','특수교사 자격','특수교육 연수'],n:[0,0,0,1],rows:rows.map(w=>{const o=fo(w);return[nm(w),[f(o.ig),o.ig||''],[f(o.sq),o.sq||''],c(o.sqh?o.sqh+'시간':'',Number(o.sqh)||0)]}),note:`희망 O ${L.filter(w=>fo(w).ig==='O').length}명 · 자격 O ${L.filter(w=>fo(w).sq==='O').length}명 · 연수 이수 ${L.filter(w=>Number(fo(w).sqh)>0).length}명`}}
+  if(k==='kid'){const rows=L.filter(w=>{const o=fo(w);return T(o.k0)||T(o.k1)||T(o.k2)||T(o.k3)});return{h:['이름','본교 자녀'],n:[],rows:rows.map(w=>{const o=fo(w);return[nm(w),c([o.k0,o.k1,o.k2,o.k3].map(T).filter(Boolean).join(', '))]}),note:`본교 자녀가 있는 선생님 ${rows.length}명`}}
+  if(k==='rs'){const rows=L.filter(w=>{const o=fo(w);return(T(o.rs)&&o.rs!=='없음')||T(o.rsT)});return{h:['이름','구분','내용'],n:[],rows:rows.map(w=>{const o=fo(w);return[nm(w),c(o.rs),c(o.rsT)]}),note:`연구활동 계획이 있는 선생님 ${rows.length}명`}}
+  const rows=L.filter(w=>T(fo(w).etc));return{h:['이름','기타 사항 (건강, 휴직 예정, 명예퇴직 등)'],n:[],rows:rows.map(w=>[nm(w),[esc(T(fo(w).etc)).replace(/\n/g,'<br>'),T(fo(w).etc)]]),note:`기타 사항을 적은 선생님 ${rows.length}명`};
+}
+function renderCat(){
+  if(!isAdmin)return;
+  $('#catTab').innerHTML=CATS.map(([k,t])=>`<button type="button" data-c="${k}" aria-pressed="${k===catTab}">${t}</button>`).join('');
+  const D=catData(catTab),sc=catSort.c>=0?catSort:(D.ds||{c:-1,d:1});
+  const rows=D.rows.slice();if(sc.c>=0)rows.sort((a,b)=>{const x=a[sc.c][1],y=b[sc.c][1];return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ko',{numeric:true}))*sc.d});
+  $('#catNote').textContent=(D.note||`제출한 선생님 ${W.length}명`)+' · 제목을 누르면 정렬돼요';
+  $('#catHead').innerHTML=`<tr>${D.h.map((h,i)=>`<th${D.n&&D.n[i]?' class="num"':''}><button type="button" class="srt" data-s="${i}">${esc(h)}${sc.c===i?(sc.d>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr>`;
+  $('#catBody').innerHTML=rows.map(r=>`<tr>${r.map((x,i)=>`<td${D.n&&D.n[i]?' class="num"':''}>${x[0]}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${D.h.length}" class="mute">이 항목을 적은 선생님이 없어요</td></tr>`;
+}
+$('#catTab').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){catTab=b.dataset.c;catSort={c:-1,d:1};renderCat()}});
+$('#catHead').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s,D=catData(catTab),cur=catSort.c>=0?catSort:(D.ds||{c:-1,d:1});catSort=cur.c===i?{c:i,d:-cur.d}:{c:i,d:1};renderCat()});
+$('#catBody').addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(b)openForm(b.dataset.fv)});
+$('#catDl').onclick=async()=>{const t=CATS.find(c=>c[0]===catTab)[1];const tbl=$('#catTable').outerHTML.replace(/<button[^>]*>/g,'').replace(/<\/button>/g,'').replace(/ [↑↓]/g,'');
+  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${S.year}학년도 희망서 - ${t}</title><style>${PCSS}</style></head><body><h1>${S.year}학년도 희망서 항목별 — ${t}</h1><p class="meta">${esc($('#catNote').textContent.replace(' · 제목을 누르면 정렬돼요',''))}</p>${tbl}<script>addEventListener('load',function(){setTimeout(function(){print()},300)})<\/script></body></html>`;
+  const name=`${S.year}학년도 희망서 ${t}.html`.replace(/[^\p{L}\p{N} ._-]/gu,'');
+  outFile(name,html);};
+
+/* ---------- 성명 추천 ---------- */
+{const inp=$('#nameIn'),box=$('#nameSug');let hi=-1,items=[];
+  const show=()=>{const R=S.roster||[],q=nz(inp.value);items=q?R.filter(r=>nz(r).includes(q)).sort((a,b)=>(nz(b).startsWith(q)-nz(a).startsWith(q))||a.localeCompare(b,'ko')).slice(0,8):[];
+    if(!items.length||(items.length===1&&nz(items[0])===q)){box.hidden=true;hi=-1;return}
+    if(hi>=items.length)hi=-1;box.innerHTML=items.map((n,i)=>`<button type="button" role="option" data-n="${esc(n)}" aria-selected="${i===hi}">${esc(n)}</button>`).join('');box.hidden=false};
+  const pickN=n=>{inp.value=n;box.hidden=true;hi=-1;dirty=true;recalc()};
+  inp.addEventListener('input',()=>{hi=-1;show()});inp.addEventListener('focus',show);
+  inp.addEventListener('blur',()=>setTimeout(()=>{box.hidden=true},150));
+  inp.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;show()}else if(e.key==='Enter'&&hi>=0){e.preventDefault();pickN(items[hi])}else if(e.key==='Escape')box.hidden=true});
+  box.addEventListener('mousedown',e=>e.preventDefault());
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)pickN(b.dataset.n)});}
+
+/* ---------- 학교별 Firebase 설정 읽기 ---------- */
+const CFG_KEYS=['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function cfgOk(c){return!!(c&&/^AIza[\w-]{20,}$/.test(c.apiKey||'')&&/^[a-z0-9-]{4,40}$/.test(c.projectId||'')&&/^[\w.-]+$/.test(c.authDomain||'')&&/^\d+:\d+:web:[0-9a-f]+$/.test(c.appId||''))}
+function pickCfg(o){const c={};CFG_KEYS.forEach(k=>{if(o&&typeof o[k]==='string'&&o[k])c[k]=o[k]});return c}
+function schoolLink(c){return location.origin+location.pathname+'?s='+b64e(JSON.stringify(pickCfg(c)))}
+function resolveCfg(){
+  const f=window.FIREBASE_CONFIG;if(cfgOk(f))return pickCfg(f);
+  const q=new URLSearchParams(location.search).get('s');
+  if(q){try{const c=JSON.parse(b64d(q));if(cfgOk(c)){try{localStorage.setItem('hope-cfg',JSON.stringify(pickCfg(c)))}catch{}return pickCfg(c)}}catch{}}
+  try{const c=JSON.parse(localStorage.getItem('hope-cfg')||'null');if(cfgOk(c))return c}catch{}
+  return null}
+function parseFbCode(t){const o={};CFG_KEYS.forEach(k=>{const m=String(t).match(new RegExp('["\']?'+k+'["\']?\\s*[:=]\\s*["\'`“”‘’]([^"\'`“”‘’\\s]+)["\'`“”‘’]','i'));if(m)o[k]=m[1].trim()});return o}
+
+/* ---------- 처음 설정 마법사 ---------- */
+const RULES_TPL=`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 관리자 구글 이메일 (여러 명이면 쉼표로 구분)
+    function adminEmails() {
+      return [__EMAILS__];
+    }
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in adminEmails();
+    }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isOpen() {
+      return !exists(/databases/$(database)/documents/config/settings)
+        || get(/databases/$(database)/documents/config/settings).data.get('open', true) != false;
+    }
+    match /config/{doc} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /wishes/{uid} { allow read: if isAdmin() || isMe(uid); allow write: if isAdmin() || (isMe(uid) && isOpen()); }
+    match /forms/{uid} { allow read: if isAdmin() || isMe(uid); allow write: if isAdmin() || (isMe(uid) && isOpen()); }
+    match /assign/{doc} { allow read, write: if isAdmin(); }
+    match /results/{uid} { allow read: if isAdmin() || isMe(uid); allow write: if isAdmin(); }
+  }
+}`;
+const SG='setup-guide/';
+const STEPS=[
+ {t:'Firebase 프로젝트 만들기',body:`<ol><li><a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>에 <b>관리자로 쓸 구글 계정</b>으로 로그인하고 <b>「새 Firebase 프로젝트 만들기」</b>를 눌러요.</li><li>프로젝트 이름을 쓰고(예: <code>hope-2027</code>) <b>[계속]</b></li><li>「AI 지원(Gemini)」 화면은 그대로 <b>[계속]</b></li><li>「Google 애널리틱스」 스위치를 <b>끄고</b> <b>[프로젝트 만들기]</b> → 30초쯤 뒤 <b>[계속]</b></li></ol>`,
+  figs:[['1-1','Firebase 첫 화면에서 「새 Firebase 프로젝트 만들기」'],['1-2','① 프로젝트 이름 쓰기(예: hope-2027) → ② [계속]'],['1-3','Gemini 화면은 그대로 [계속]'],['1-4','① 애널리틱스 스위치 끄기 → ② [프로젝트 만들기]'],['1-5','「준비되었습니다」가 나오면 [계속]']],
+  tip:'「프로젝트 한도까지 ○개 남았습니다」라는 노란 안내가 보여도 괜찮아요. 비용은 무료(Spark 요금제)예요.'},
+ {t:'구글 로그인 켜기',body:`<ol><li>왼쪽 메뉴 <b>보안 → Authentication</b> → <b>[시작하기]</b></li><li>「추가 제공업체」에서 <b>Google</b>을 눌러요.</li><li>오른쪽 위 <b>사용 설정</b> 스위치를 켜고, <b>프로젝트 지원 이메일</b>에서 내 계정을 고른 뒤 <b>[저장]</b></li></ol>`,
+  figs:[['2-1','왼쪽 메뉴 ① 보안 → ② Authentication'],['2-2','[시작하기]'],['g-1','「추가 제공업체」의 Google을 눌러요'],['g-2','① 사용 설정 켜기 → ② 프로젝트 지원 이메일에서 내 계정 고르기 → ③ [저장] (공개용 이름 칸은 그대로 둬도 돼요)']],
+  tip:'선생님들은 각자 구글 계정으로 로그인해요. 따로 아이디나 비밀번호를 만들 필요가 없어요.'},
+ {t:'Firestore 데이터베이스 만들기',body:`<ol><li>왼쪽 메뉴 <b>데이터베이스 및 스토리지 → Firestore</b> → <b>[데이터베이스 만들기]</b></li><li><b>Standard 버전</b> 그대로 → <b>[다음]</b></li><li>위치는 <b>asia-northeast3 (Seoul)</b> → <b>[다음]</b></li><li><b>프로덕션 모드에서 시작</b> 그대로 → <b>[다음]</b> → 백업은 체크하지 말고 <b>[만들기]</b></li></ol>`,
+  figs:[['3-1','왼쪽 메뉴 ① 데이터베이스 및 스토리지 → ② Firestore'],['3-2','[데이터베이스 만들기]'],['3-3','① Standard 버전 그대로 → ② [다음]'],['3-4','위치 칸을 눌러 asia-northeast3 (Seoul) 고르기'],['3-5','① Seoul로 바뀐 것 확인 → ② [다음]'],['3-6','① 프로덕션 모드 그대로 → ② [다음]'],['3-7','백업은 체크하지 말고 [만들기]'],['3-8','이 화면이 나오면 끝']],
+  tip:'위치는 나중에 바꿀 수 없어요. 「테스트 모드」는 고르지 마세요.'},
+ {t:'웹 앱 등록하고 설정 코드 붙여넣기',id:'code',body:`<ol><li>왼쪽 메뉴 <b>⚙ 설정 → 일반</b></li><li>아래 <b>내 앱</b>에서 세 번째 동그라미 <b><code>&lt;/&gt;</code></b>(웹) → 앱 닉네임(예: <code>hope</code>) → <b>[앱 등록]</b>. 「Firebase 호스팅」은 체크하지 않아요.</li><li>코드가 나오면 코드 상자 <b>오른쪽 아래 복사 아이콘</b>을 누르고, 아래 칸을 클릭한 뒤 <b>Ctrl + V</b></li></ol>`,
+  figs:[['4-1','왼쪽 메뉴 ① 설정 → ② 일반'],['4-2','「내 앱」에서 세 번째 </> 버튼'],['4-3','① 앱 닉네임 쓰기 → ② [앱 등록]'],['4-4','코드 상자 오른쪽 아래 복사 아이콘 → 아래 칸에 Ctrl + V']],
+  after:`<div class="paste" id="suPasteBox"><div class="ph"><b>👇 여기에 붙여넣기</b><button type="button" class="btn sm2" id="suPasteBtn">📋 붙여넣기</button></div><textarea id="suCode" spellcheck="false" placeholder="이 칸을 한 번 클릭하고 Ctrl + V"></textarea><p class="sumsg" id="suCodeMsg"></p></div>`},
+ {t:'관리자 이메일 적고 보안 규칙 넣기',id:'rules',body:`<ol><li>아래 칸에 <b>관리자로 쓸 구글 이메일</b>을 적어요. 교감·교무부장처럼 여러 명이면 한 줄에 한 명씩.</li><li><b>[규칙 복사]</b>를 눌러요.</li><li>Firebase의 <b>Firestore → 규칙</b> 탭에서 편집 칸의 내용을 <b>모두 지우고</b>(Ctrl + A → Delete) <b>Ctrl + V</b> → <b>[게시]</b></li></ol>`,
+  after:`<label class="f"><span>관리자 구글 이메일 (한 줄에 한 명)</span><textarea id="suAdmins" rows="3" placeholder="kyogam@gmail.com"></textarea></label><div class="savebar" style="justify-content:flex-start"><button type="button" class="btn pri" id="suRulesCopy">📋 규칙 복사</button><span class="sumsg" id="suRulesMsg"></span></div><details class="rulesv"><summary>복사될 규칙 보기</summary><pre id="suRules"></pre></details>`,
+  figs:[['r-1','Firestore 화면 위쪽의 「규칙」 탭'],['r-2','① 편집 칸을 모두 지우고 붙여넣기 (Ctrl+A → Ctrl+V) → ② [게시]']],
+  tip:'이 규칙 덕분에 선생님은 자기 희망서만 볼 수 있고, 현황판·배정판·다른 선생님 희망서는 관리자만 볼 수 있어요. 관리자를 바꿀 때도 이 단계만 다시 하면 돼요.'},
+ {t:'이 앱 주소를 로그인 허용 목록에 넣기',id:'domain',body:`<p>구글 로그인은 Firebase에 등록된 주소에서만 돼요. 이 앱 주소를 한 번만 넣어 주세요.</p><div class="domrow"><code id="suHost"></code><button type="button" class="btn sm2" id="suHostCopy">📋 주소 복사</button></div><ol><li>Firebase 왼쪽 메뉴 <b>보안 → Authentication</b> → 위쪽 <b>설정</b> 탭</li><li>왼쪽 목록의 <b>승인된 도메인</b> → <b>[도메인 추가]</b></li><li>복사한 주소를 붙여넣고 <b>[추가]</b></li></ol>`,
+  figs:[['d-1','Authentication 화면 위쪽의 「설정」 탭'],['d-2','① 왼쪽 「승인된 도메인」 → ② [도메인 추가]'],['d-3','① 아래에서 복사한 주소 붙여넣기 → ② [추가]']]},
+ {t:'연결 확인하고 우리 학교 주소 받기',id:'done',body:`<p>관리자 구글 계정으로 로그인해서 모든 설정이 맞는지 확인해요. 문제가 없으면 <b>우리 학교 전용 접속 주소</b>가 나와요.</p>`,
+  after:`<div class="savebar" style="justify-content:flex-start"><button type="button" class="btn pri" id="suTest">구글 로그인으로 연결 확인</button></div><ul class="suchk" id="suChk"></ul><div id="suLink"></div>`}
+];
+let SU={cfg:{},checks:{}};
+try{SU.checks=JSON.parse(localStorage.getItem('hope-su')||'{}')}catch{}
+const suSave=()=>{try{localStorage.setItem('hope-su',JSON.stringify(SU.checks))}catch{}};
+const figHTML=(items,si)=>`<figure class="fg" data-si="${si}" data-i="0"></figure>`;
+function drawFig(fg){const si=+fg.dataset.si,items=STEPS[si].figs.filter(x=>!x[2]||x.ok),n=items.length,i=Math.min(+fg.dataset.i,n-1),[id,cap]=items[i];
+  fg.innerHTML=`<div class="fgnav">${n>1?`<button type="button" class="btn sm2" data-fg="-1">◀ 이전</button><span class="dots">${items.map((_,k)=>`<i class="${k===i?'on':''}" data-fgk="${k}"></i>`).join('')}</span><button type="button" class="btn sm2" data-fg="1">다음 ▶</button>`:''}</div><figcaption><b>그림 ${i+1}/${n}</b> ${esc(cap)}</figcaption><button type="button" class="fgimg" data-big="1"><img src="${SG+id}.jpg" alt="${esc(cap)}" loading="lazy"><span>🔍 크게 보기</span></button>`}
+function renderSetup(){
+  const sec=$('#setup');
+  sec.innerHTML=`<div class="wrap su"><div class="sulead"><h2>처음 설정 — 우리 학교 Firebase 연결하기</h2><p class="mute">관리자가 처음 한 번만 하면 돼요. 단계마다 <b>실제 Firebase 화면 그림</b>이 있어요. 빨간 네모가 누를 곳이고, 그림을 누르면 크게 볼 수 있어요. 약 15분, 비용은 무료예요.</p>
+    <p class="sutip">💡 <b>창 두 개를 나란히</b> 띄우면 편해요. 왼쪽에는 이 화면, 오른쪽에는 <a href="https://console.firebase.google.com" target="_blank" rel="noopener">Firebase 화면</a>.</p>
+    <p class="sutip warn">선생님이라면 이 화면을 쓰지 않아요. 학교에서 받은 접속 주소로 다시 들어와 주세요.</p></div>
+    ${STEPS.map((s,i)=>`<section class="sustep${SU.checks[i]?' done':''}" data-step="${i}"><header><span class="sun">${SU.checks[i]?'✓':i+1}</span><h3>${s.t}</h3>${i<STEPS.length-1?`<label class="suck"><input type="checkbox" data-ck="${i}"${SU.checks[i]?' checked':''}> 했어요</label>`:''}</header><div class="subody">${s.body}${s.figs?figHTML(s.figs,i):''}${s.after||''}${s.tip?`<p class="sutip">${s.tip}</p>`:''}</div></section>`).join('')}</div>`;
+  $$('#setup .fg').forEach(drawFig);
+  $('#suHost').textContent=location.hostname||'(이 파일을 웹 주소로 열어 주세요)';
+  const code=$('#suCode'),msg=$('#suCodeMsg');
+  const readCode=()=>{const c=parseFbCode(code.value);SU.cfg=c;const box=$('#suPasteBox');
+    if(!code.value.trim()){box.className='paste';msg.textContent='';return}
+    if(cfgOk(c)){box.className='paste ok';msg.innerHTML=`✅ 설정 코드를 알아봤어요 (프로젝트: <b>${esc(c.projectId)}</b>)`;SU.checks[3]=true;suSave();mark(3);domainNeeded()}
+    else{box.className='paste bad';msg.textContent='⚠ 코드를 다 읽지 못했어요. 중괄호 { } 안의 내용을 전부 복사했는지 확인해 주세요.'}};
+  code.addEventListener('input',readCode);
+  $('#suPasteBtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t.trim()){code.value=t;readCode();return}}catch{}code.focus();msg.textContent='이 칸을 클릭하고 키보드로 Ctrl + V 를 눌러 주세요.'};
+  const adm=$('#suAdmins'),rulesOut=()=>{const em=adm.value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));$('#suRules').textContent=RULES_TPL.replace('__EMAILS__',em.map(x=>`'${x}'`).join(', ')||"'관리자@이메일'");return em};
+  adm.addEventListener('input',rulesOut);rulesOut();
+  $('#suRulesCopy').onclick=async()=>{const em=rulesOut();if(!em.length){$('#suRulesMsg').textContent='관리자 이메일을 먼저 적어 주세요';return}
+    try{await navigator.clipboard.writeText($('#suRules').textContent);$('#suRulesMsg').textContent='✅ 복사했어요. Firebase 규칙 탭에 붙여넣고 [게시]를 눌러요.'}catch{$('#suRulesMsg').textContent='복사가 막혀 있어요. 아래 「복사될 규칙 보기」를 펼쳐 드래그해서 복사하세요.';$('.rulesv').open=true}};
+  $('#suHostCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.hostname);toast('주소를 복사했어요')}catch{toast('복사가 막혀 있어요. 주소를 드래그해서 복사하세요')}};
+  $('#suTest').onclick=suTest;
+  STEPS.forEach((s,i)=>(s.figs||[]).forEach(f=>{if(f[2]&&!f.ok){const im=new Image();im.onload=()=>{f.ok=1;const fg=$(`#setup .fg[data-si="${i}"]`);if(fg)drawFig(fg)};im.src=SG+f[0]+'.jpg'}}));
+}
+function mark(i){const s=$(`#setup .sustep[data-step="${i}"]`);if(!s)return;s.classList.toggle('done',!!SU.checks[i]);s.querySelector('.sun').textContent=SU.checks[i]?'✓':i+1;const c=s.querySelector('[data-ck]');if(c)c.checked=!!SU.checks[i]}
+function domainNeeded(){const h=location.hostname,c=SU.cfg,own=c.projectId&&(h===c.authDomain||h===c.projectId+'.web.app'||h===c.projectId+'.firebaseapp.com');const s=$('#setup .sustep[data-step="5"] .subody');if(own&&s&&!s.dataset.own){s.dataset.own=1;s.insertAdjacentHTML('afterbegin','<p class="sumsg" style="color:var(--green)">✅ 이 앱이 우리 학교 Firebase 주소에 올려져 있어서 이 단계는 하지 않아도 돼요.</p>')}}
+async function suTest(){
+  const out=$('#suChk'),c=SU.cfg,li=(ok,t)=>`<li class="${ok?'ok':'bad'}"><span>${ok?'✅':'⚠️'}</span><span>${t}</span></li>`;
+  if(!cfgOk(c)){out.innerHTML=li(false,'4단계의 설정 코드를 먼저 붙여넣어 주세요.');return}
+  if(!window.firebase){out.innerHTML=li(false,'Firebase 프로그램을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}
+  const r=[];out.innerHTML='<li>확인하는 중…</li>';
+  let app;try{app=firebase.apps.find(a=>a.name==='su')||firebase.initializeApp(c,'su')}catch(e){out.innerHTML=li(false,'설정 코드가 올바르지 않아요: '+esc(e.message||''));return}
+  const au=app.auth(),fs=app.firestore();let u=null;
+  try{const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});u=(await au.signInWithPopup(pv)).user;r.push(li(true,`구글 로그인 (${esc(u.email||'')})`))}
+  catch(e){const code=e&&e.code||'';r.push(li(false,code==='auth/unauthorized-domain'?'로그인이 막혔어요: 6단계에서 이 앱 주소를 「승인된 도메인」에 넣어 주세요.':code==='auth/operation-not-allowed'||code==='auth/configuration-not-found'?'2단계의 Google 로그인이 아직 켜지지 않았어요.':code==='auth/popup-blocked'?'팝업이 막혔어요. 주소창 오른쪽의 팝업 차단 아이콘에서 허용해 주세요.':'로그인하지 못했어요: '+esc(e.message||code)));out.innerHTML=r.join('');return}
+  try{await fs.doc('config/settings').get();r.push(li(true,'Firestore 데이터베이스와 보안 규칙'))}
+  catch(e){r.push(li(false,(e.code==='permission-denied'?'보안 규칙이 아직 이 앱 규칙이 아니에요. 5단계의 규칙을 붙여넣고 [게시]했는지 확인해 주세요.':'데이터베이스에 연결하지 못했어요. 3단계를 확인해 주세요. ')+' ('+esc(e.code||'')+')'));out.innerHTML=r.join('');return}
+  let adminOk=false;try{await fs.doc('assign/main').get();adminOk=true}catch{}
+  r.push(li(adminOk,adminOk?'관리자 계정 확인':'이 계정('+esc(u.email||'')+')이 관리자가 아니에요. 5단계 관리자 이메일에 이 주소를 넣고 규칙을 다시 [게시]해 주세요.'));
+  out.innerHTML=r.join('');
+  if(adminOk){[0,1,2,3,4,5].forEach(i=>{SU.checks[i]=true;mark(i)});suSave();
+    const link=schoolLink(c);try{localStorage.setItem('hope-cfg',JSON.stringify(pickCfg(c)))}catch{}
+    $('#suLink').innerHTML=`<div class="sudone"><h4>🎉 설정 완료! 우리 학교 접속 주소</h4><div class="domrow"><code style="word-break:break-all">${esc(link)}</code><button type="button" class="btn sm2" id="suLinkCopy">📋 주소 복사</button></div><p class="mute">이 주소를 메신저로 선생님들께 보내 주세요. 선생님들은 구글 계정으로 로그인해서 '내 희망서'만 쓰게 돼요. 이 주소는 관리자 설정 화면에서도 다시 볼 수 있어요.</p><div class="savebar" style="justify-content:flex-start"><a class="btn pri" href="${esc(link)}" style="display:inline-flex;align-items:center;text-decoration:none">관리자 화면으로 가기 →</a></div></div>`;
+    $('#suLinkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('학교 주소를 복사했어요')}catch{toast('복사가 막혀 있어요. 주소를 드래그해서 복사하세요')}};
+    try{await au.signOut()}catch{}}
+}
+$('#setup').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;SU.checks[+c.dataset.ck]=c.checked;suSave();mark(+c.dataset.ck)});
+$('#setup').addEventListener('click',e=>{
+  const nb=e.target.closest('[data-fg]'),dk=e.target.closest('[data-fgk]'),bg=e.target.closest('[data-big]');
+  const fg=e.target.closest('.fg');
+  if(fg&&(nb||dk)){const n=STEPS[+fg.dataset.si].figs.filter(x=>!x[2]||x.ok).length;fg.dataset.i=dk?dk.dataset.fgk:((+fg.dataset.i+ +nb.dataset.fg+n)%n);drawFig(fg);return}
+  if(fg&&bg)bigFig(fg);
+});
+/* 크게 보기: 이전/다음으로 넘기기(← → 키, 사진 클릭도 다음) */
+let BIG=null;
+function bigFig(fg){BIG=fg;const items=STEPS[+fg.dataset.si].figs.filter(x=>!x[2]||x.ok),n=items.length,i=Math.min(+fg.dataset.i,n-1),[id,cap]=items[i];
+  const nav=n>1?`<button type="button" class="btn" data-bfg="-1"${i===0?' disabled':''}>◀ 이전</button><button type="button" class="btn pri" data-bfg="1"${i===n-1?' disabled':''}>다음 ▶</button>`:'';
+  modal(`<div class="bignav"><span class="bigcap"><b>그림 ${i+1}/${n}</b> ${esc(cap)}</span><span class="bigbtn">${nav}<button type="button" class="btn" data-close>닫기</button></span></div><img class="bigimg" src="${SG+id}.jpg" alt="${esc(cap)}"${n>1&&i<n-1?' data-bfg="1" title="누르면 다음 그림"':''}>${n>1?`<div class="bigdots">${items.map((_,k)=>`<i class="${k===i?'on':''}" data-bfk="${k}"></i>`).join('')}</div>`:''}`);
+  $('#mo').style.maxWidth='1200px';($('#mo .btn[data-bfg]:not([disabled])')||$('#mo [data-close]'))?.focus()}
+function bigStep(d,k){const fg=BIG;if(!fg||!fg.isConnected)return;const n=STEPS[+fg.dataset.si].figs.filter(x=>!x[2]||x.ok).length;if(n<2)return;
+  const j=k!=null?+k:(+fg.dataset.i+d);if(j<0||j>n-1||(k==null&&j===+fg.dataset.i))return;fg.dataset.i=j;drawFig(fg);bigFig(fg)}
+$('#ov').addEventListener('click',e=>{if(!$('#mo .bigimg'))return;const b=e.target.closest('[data-bfg]'),k=e.target.closest('[data-bfk]');if(b)bigStep(+b.dataset.bfg);else if(k)bigStep(0,+k.dataset.bfk)});
+addEventListener('keydown',e=>{if($('#ov').hidden||!$('#mo .bigimg'))return;if(e.key==='ArrowRight'){e.preventDefault();bigStep(1)}else if(e.key==='ArrowLeft'){e.preventDefault();bigStep(-1)}});
+
+/* ---------- 화면 전환·연결 ---------- */
+function route(){let v=location.hash.slice(1);if(!isAdmin||!['board','assign','form','admin'].includes(v))v=isAdmin?'board':'form';
+  $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
+addEventListener('hashchange',route);
+function all(){renderBoard();myState();renderSubs();renderAssign();renderCat()}
+buildForm();renderAdmin();all();route();
+(function(){
+  const cfg=resolveCfg(),wantSetup=new URLSearchParams(location.search).has('setup');
+  if(!cfg||wantSetup){$('#appMain').hidden=true;$('.navbar').hidden=true;$('#setup').hidden=false;renderSetup();return}
+  if(!window.firebase){note('Firebase 프로그램을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');return}
+  firebase.initializeApp(cfg);{const l=$('#aLink');if(l)l.textContent=schoolLink(cfg)}const auth=firebase.auth(),fs=firebase.firestore();try{fs.settings({ignoreUndefinedProperties:true})}catch{}
+  $('#appMain').hidden=true;$('.navbar').hidden=true;note('');
+  let started=false;
+  $('#gLogin').onclick=async()=>{$('#loginErr').textContent='';const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+    try{await auth.signInWithPopup(pv)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))auth.signInWithRedirect(pv);else if(e&&e.code!=='auth/popup-closed-by-user')$('#loginErr').textContent='로그인하지 못했어요: '+(e.message||e.code)}};
+  $('#logout').onclick=async()=>{await auth.signOut();location.reload()};
+  auth.onAuthStateChanged(async u=>{
+    $('#login').hidden=!!u;$('#appMain').hidden=!u;$('.navbar').hidden=!u;$('#acct').hidden=!u;
+    if(!u||started)return;started=true;
+    $('#acctMail').textContent=u.email||'';
+    db=fs;uid=u.uid;
+    try{await fs.doc('assign/main').get();isAdmin=true}catch(e){isAdmin=false}
+    $('#tabAdmin').hidden=$('#tabBoard').hidden=$('#tabAssign').hidden=!isAdmin;route();all();
+    const tm=setTimeout(()=>note('데이터를 아직 불러오지 못했어요. 네트워크를 확인해 주세요.'),10000);
+    fs.doc('config/settings').onSnapshot(s=>{S=norm(s.exists?s.data():null);saved=s.exists;if(!aDirty){A=clone(S);renderAdmin()}buildForm();all();clearTimeout(tm);note('')},e=>note('설정을 불러오지 못했어요. 보안 규칙을 확인해 주세요. ('+(e.code||'')+')'));
+    if(isAdmin)fs.collection('wishes').onSnapshot(q=>{W=q.docs.map(d=>parseW(d.id,d.data()));all()},()=>note('제출 현황을 불러오지 못했어요.'));
+    else fs.doc('wishes/'+uid).onSnapshot(d=>{W=d.exists?[parseW(d.id,d.data())]:[];all()},()=>{});
+    if(isAdmin)fs.collection('forms').onSnapshot(q=>{FB={};FORMS={};q.docs.forEach(d=>{const o=d.data()||{};FORMS[d.id]=clone(o);FB[d.id]=[o.b0,o.b1,o.b2].map(x=>typeof x==='string'?x:'')});all()},()=>{});
+    if(isAdmin)fs.doc('assign/links').onSnapshot(d=>{const o=d.exists?clone(d.data()):{};LINKS=o.map&&typeof o.map==='object'?o.map:{};all()},()=>{});
+    if(isAdmin)fs.doc('assign/plans').onSnapshot(d=>{const o=d.exists?clone(d.data()):{};PL=normPL(o.plans);renderAssign()},()=>{});
+    if(isAdmin)fs.doc('assign/main').onSnapshot(d=>{if(saving||d.metadata.hasPendingWrites)return;const n=parseAS(d.exists?d.data():null);if(n.t<(AS.t||0))return;AS=n;renderAssign()},()=>{});
+    fs.doc('results/'+uid).onSnapshot(d=>{const r=d.exists?d.data():null;$('#myRes').hidden=!r;if(r){$('#myResT').textContent=(Number(r.year)||S.year)+'학년도 배정 결과';$('#myResV').textContent=[String(r.grade||'학년 미정'),...(Array.isArray(r.jobs)?r.jobs.map(String):[]),...(r.head?[String(r.head)]:[])].join(' · ')}},()=>{});
+    try{const d=await fs.doc('forms/'+uid).get();if(d.exists){mine=d.data();if(!dirty){fill(mine);recalc()}}}catch{}
+  });
+})();
+}
+</script>
+</body>
+</html>
