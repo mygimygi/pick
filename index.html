@@ -167,9 +167,9 @@ legend+*{clear:both}
 .nst{font-size:13px;font-weight:600;min-height:0}.nst.ok{color:var(--green)}.nst.warn{color:var(--orange)}
 .rb{background:var(--card);border-radius:18px;padding:16px 18px;margin:0 0 14px}.rbs{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;font-weight:600;color:var(--ink2)}.rbs b{color:var(--ink);font-size:18px}.rbs .bad b,.rbs .bad{color:var(--red)}.rbl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px}.chips{display:flex;flex-wrap:wrap;gap:6px}.lk{display:grid;grid-template-columns:7em 1em minmax(0,240px) auto;align-items:center;gap:8px;margin-top:8px;justify-content:start}.lk .lnk{min-height:0}
 .topr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}.acct{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}.acct[hidden]{display:none}.acct .lnk{min-height:32px;font-size:14px}
-.login{min-height:60vh;display:grid;place-items:center;padding:40px 16px}.login[hidden]{display:none}.lcard{background:var(--card);border-radius:22px;padding:32px 28px;max-width:420px;width:100%;text-align:center}.lcard h2{font-size:26px;margin-bottom:6px}.gbtn{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 0 0 1px var(--sep)}
+.pinin::placeholder{letter-spacing:normal;font-size:18px}.pinin{width:100%;margin-top:20px;text-align:center;font-size:28px;letter-spacing:12px;padding:12px;border-radius:12px;border:1px solid var(--sep);background:var(--fill2);color:var(--ink)}.login{min-height:60vh;display:grid;place-items:center;padding:40px 16px}.login[hidden]{display:none}.lcard{background:var(--card);border-radius:22px;padding:32px 28px;max-width:420px;width:100%;text-align:center}.lcard h2{font-size:26px;margin-bottom:6px}.gbtn{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 0 0 1px var(--sep)}
 .su{padding-top:20px;padding-bottom:60px;max-width:860px}.sulead h2{font-size:26px;font-weight:800}.sulead p{margin-top:8px}
-.suadm{margin:4px 0 18px;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--sep)}.suadm .savebar{margin-top:10px}.sutip{background:var(--card);border-left:4px solid var(--blue);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}.sutip.warn{border-left-color:var(--orange)}.sutip a,.subody a{color:var(--blue);font-weight:700}
+.suadm{margin:4px 0 18px;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--sep)}.suadm .savebar{margin-top:10px}.pinrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:560px){.pinrow{grid-template-columns:1fr}}.sutip{background:var(--card);border-left:4px solid var(--blue);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}.sutip.warn{border-left-color:var(--orange)}.sutip a,.subody a{color:var(--blue);font-weight:700}
 .sustep{background:var(--card);border-radius:20px;padding:18px 20px;margin-top:14px}.sustep header{display:flex;align-items:center;gap:12px;margin-bottom:8px}.sustep h3{flex:1;font-size:19px}
 .sun{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}.sustep.done .sun{background:var(--green)}
 .suck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);cursor:pointer;white-space:nowrap}.suck input{width:20px;height:20px;min-height:0;accent-color:var(--green)}
@@ -235,6 +235,7 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
   </nav></div></div>
 
 <section id="setup" hidden></section>
+<section class="login" id="pinGate" hidden><div class="lcard"><h2>🔒 관리자 비밀번호</h2><p class="mute">관리자 계정이에요. 현황판·배정판을 열려면 관리자 비밀번호 6자리를 넣어 주세요.</p><input id="pinIn" class="pinin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="숫자 6자리" aria-label="관리자 비밀번호 6자리"><button type="button" class="btn pri" id="pinOk" style="width:100%;margin-top:14px">확인</button><p class="hint" id="pinErr" style="color:var(--red);min-height:1.4em"></p><p class="hint" style="margin-top:10px"><button type="button" class="lnk" id="pinOut">다른 계정으로 로그인</button></p></div></section>
 <section class="login" id="login" hidden><div class="lcard"><h2>희망서 접속</h2><p class="mute">학교에서 안내받은 구글 계정으로 로그인해 주세요.</p><button type="button" class="btn pri gbtn" id="gLogin"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>구글 계정으로 로그인</button><p class="hint" id="loginErr"></p><p class="hint" style="margin-top:18px"><a href="?setup=1" style="color:var(--ink2)">처음 설정하는 관리자이신가요? 설정 마법사 열기</a></p></div></section>
 <main class="wrap" id="appMain">
 <section class="view" id="v-board">
@@ -371,7 +372,7 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
   <div class="ag">
     <div class="card">
       <h3>희망 받는 방식</h3><p class="mute">지망 수와 반영 연도를 정해요.</p>
-      <div class="row"><span>우리 학교 접속 주소 (선생님들께 보낼 주소)</span><div class="domrow"><code id="aLink" style="word-break:break-all;font-size:13px"></code><button type="button" class="btn sm2" id="aLinkCopy">📋 복사</button></div></div>
+      <p class="sutip warn" id="pinWarn" hidden>🔒 관리자 비밀번호가 아직 설정되지 않았어요. 주소 뒤에 <code>?setup=1</code>을 붙여 설정 안내를 열고, <b>5단계</b>에서 비밀번호를 정한 새 규칙을 [게시]해 주세요.</p><div class="row"><span>우리 학교 접속 주소 (선생님들께 보낼 주소)</span><div class="domrow"><code id="aLink" style="word-break:break-all;font-size:13px"></code><button type="button" class="btn sm2" id="aLinkCopy">📋 복사</button></div></div>
       <div class="row"><span>학교 이름</span><input id="aSchool" maxlength="40" placeholder="예: ○○초등학교"></div>
       <div class="row"><span>기준 학년도</span><input id="aYear" type="number" min="2000" max="2100" style="max-width:140px"></div>
       <div class="row"><span>학년 희망 — 몇 지망까지</span><div class="seg" id="segG"></div></div>
@@ -1044,15 +1045,32 @@ service cloud.firestore {
       return [__EMAILS__];
     }
     function signedIn() { return request.auth != null; }
-    function isAdmin() {
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    // 관리자 이메일로 로그인했는지
+    function adminEmail() {
       return signedIn()
         && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in adminEmails();
     }
-    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    // 관리자 비밀번호로 잠금을 푼 지 __HOURS__시간이 안 지났는지
+    function unlocked() {
+      return exists(/databases/$(database)/documents/unlock/$(request.auth.uid))
+        && get(/databases/$(database)/documents/unlock/$(request.auth.uid)).data.at + duration.value(__HOURS__, 'h') > request.time;
+    }
+    function isAdmin() { return adminEmail() && unlocked(); }
     function isOpen() {
       return !exists(/databases/$(database)/documents/config/settings)
         || get(/databases/$(database)/documents/config/settings).data.get('open', true) != false;
+    }
+    // 관리자 비밀번호 확인 (비밀번호 자체는 어디에도 저장되지 않아요)
+    match /unlock/{uid} {
+      allow read: if isMe(uid) && adminEmail();
+      allow create, update: if isMe(uid) && adminEmail()
+        && request.resource.data.keys().hasOnly(['k', 'at'])
+        && request.resource.data.k is string
+        && hashing.sha256(request.resource.data.k).toHexString() == '__PINHASH__'
+        && request.resource.data.at == request.time;
+      allow delete: if isMe(uid);
     }
     match /config/{doc} { allow read: if signedIn(); allow write: if isAdmin(); }
     match /wishes/{uid} { allow read: if isAdmin() || isMe(uid); allow write: if isAdmin() || (isMe(uid) && isOpen()); }
@@ -1060,7 +1078,11 @@ service cloud.firestore {
     match /assign/{doc} { allow read, write: if isAdmin(); }
     match /results/{uid} { allow read: if isAdmin() || isMe(uid); allow write: if isAdmin(); }
   }
-}`;
+}
+`;
+const UNLOCK_H=4;
+async function sha256hex(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const pinKey=(projectId,pin)=>sha256hex(String(projectId)+':'+String(pin));
 const SG='setup-guide/';
 const STEPS=[
  {t:'Firebase 프로젝트 만들기',body:`<ol><li><a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a>에 <b>관리자로 쓸 구글 계정</b>으로 로그인하고 <b>「새 Firebase 프로젝트 만들기」</b>를 눌러요.</li><li>프로젝트 이름을 쓰고(예: <code>hope-2027</code>) <b>[계속]</b></li><li>「AI 지원(Gemini)」 화면은 그대로 <b>[계속]</b></li><li>「Google 애널리틱스」 스위치를 <b>끄고</b> <b>[프로젝트 만들기]</b> → 30초쯤 뒤 <b>[계속]</b></li></ol>`,
@@ -1075,15 +1097,15 @@ const STEPS=[
  {t:'웹 앱 등록하고 설정 코드 붙여넣기',id:'code',body:`<ol><li>왼쪽 메뉴 <b>⚙ 설정 → 일반</b></li><li>아래 <b>내 앱</b>에서 세 번째 동그라미 <b><code>&lt;/&gt;</code></b>(웹) → 앱 닉네임(예: <code>hope</code>) → <b>[앱 등록]</b>. 「Firebase 호스팅」은 체크하지 않아요.</li><li>코드가 나오면 코드 상자 <b>오른쪽 아래 복사 아이콘</b>을 누르고, 아래 칸을 클릭한 뒤 <b>Ctrl + V</b></li></ol>`,
   figs:[['4-1','왼쪽 메뉴 ① 설정 → ② 일반'],['4-2','「내 앱」에서 세 번째 </> 버튼'],['4-3','① 앱 닉네임 쓰기 → ② [앱 등록]'],['4-4','코드 상자 오른쪽 아래 복사 아이콘 → 아래 칸에 Ctrl + V']],
   after:`<div class="paste" id="suPasteBox"><div class="ph"><b>👇 여기에 붙여넣기</b><button type="button" class="btn sm2" id="suPasteBtn">📋 붙여넣기</button></div><textarea id="suCode" spellcheck="false" placeholder="이 칸을 한 번 클릭하고 Ctrl + V"></textarea><p class="sumsg" id="suCodeMsg"></p></div>`},
- {t:'관리자 이메일 적고 보안 규칙 넣기',id:'rules',body:`<ol><li>아래 칸에 <b>관리자로 쓸 구글 이메일</b>을 적어요. 교감·교무부장처럼 여러 명이면 한 줄에 한 명씩 적고 <b>[규칙 복사]</b>를 눌러요.</li></ol>
-<div class="suadm"><label class="f"><span>관리자 구글 이메일 (한 줄에 한 명)</span><textarea id="suAdmins" rows="3" placeholder="예: kyogam@gmail.com"></textarea></label><div class="savebar" style="justify-content:flex-start"><button type="button" class="btn pri" id="suRulesCopy">📋 규칙 복사</button><span class="sumsg" id="suRulesMsg"></span></div><details class="rulesv"><summary>복사될 규칙 보기</summary><pre id="suRules"></pre></details></div>
-<ol start="2"><li>이제 Firebase 화면으로 가요. <b>왼쪽 메뉴의 「프로젝트 바로가기」 → Firestore</b>를 눌러요. (안 보이면 <b>데이터베이스 및 스토리지 → Firestore</b>)</li><li>위쪽 <b>「규칙」 탭</b>을 눌러요.</li><li>편집 칸의 내용을 <b>모두 지우고</b>(Ctrl + A → Delete) <b>Ctrl + V</b> → <b>[게시]</b></li></ol>`,
+ {t:'관리자 이메일·비밀번호 정하고 보안 규칙 넣기',id:'rules',body:`<ol><li>아래 칸에 <b>관리자로 쓸 구글 이메일</b>을 적어요. 교감·교무부장처럼 여러 명이면 한 줄에 한 명씩.</li><li><b>관리자 비밀번호(숫자 6자리)</b>를 정해서 두 번 적고 <b>[규칙 복사]</b>를 눌러요.</li></ol>
+<div class="suadm"><label class="f"><span>관리자 구글 이메일 (한 줄에 한 명)</span><textarea id="suAdmins" rows="3" placeholder="예: kyogam@gmail.com"></textarea></label><div class="pinrow"><label class="f"><span>관리자 비밀번호 (숫자 6자리)</span><input id="suPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="숫자 6자리"></label><label class="f"><span>비밀번호 한 번 더</span><input id="suPinB" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="숫자 6자리"></label></div><p class="mute" style="font-size:14px;margin-top:6px">관리자 이메일로 로그인해도 이 비밀번호를 넣어야 현황판·배정판이 열려요. 비밀번호는 어디에도 그대로 저장되지 않아요. 잊어버리면 이 단계를 다시 해서 새로 정하면 돼요.</p><div class="savebar" style="justify-content:flex-start"><button type="button" class="btn pri" id="suRulesCopy">📋 규칙 복사</button><span class="sumsg" id="suRulesMsg"></span></div><details class="rulesv"><summary>복사될 규칙 보기</summary><pre id="suRules"></pre></details></div>
+<ol start="3"><li>이제 Firebase 화면으로 가요. <b>왼쪽 메뉴의 「프로젝트 바로가기」 → Firestore</b>를 눌러요. (안 보이면 <b>데이터베이스 및 스토리지 → Firestore</b>)</li><li>위쪽 <b>「규칙」 탭</b>을 눌러요.</li><li>편집 칸의 내용을 <b>모두 지우고</b>(Ctrl + A → Delete) <b>Ctrl + V</b> → <b>[게시]</b></li></ol>`,
   figs:[['r-1','① 왼쪽 메뉴 Firestore → ② 위쪽 「규칙」 탭'],['r-2','① 편집 칸을 모두 지우고 붙여넣기 (Ctrl+A → Ctrl+V) → ② [게시]']],
-  tip:'이 규칙 덕분에 선생님은 자기 희망서만 볼 수 있고, 현황판·배정판·다른 선생님 희망서는 관리자만 볼 수 있어요. 관리자를 바꿀 때도 이 단계만 다시 하면 돼요.'},
+  tip:'이 규칙 덕분에 선생님은 자기 희망서만 볼 수 있고, 현황판·배정판·다른 선생님 희망서는 관리자 이메일과 관리자 비밀번호가 모두 맞아야 볼 수 있어요. 관리자나 비밀번호를 바꿀 때도 이 단계만 다시 하면 돼요.'},
  {t:'이 앱 주소를 로그인 허용 목록에 넣기',id:'domain',body:`<p>구글 로그인은 Firebase에 등록된 주소에서만 돼요. 이 앱 주소를 한 번만 넣어 주세요.</p><div class="domrow"><code id="suHost"></code><button type="button" class="btn sm2" id="suHostCopy">📋 주소 복사</button></div><ol><li>Firebase 왼쪽 메뉴 <b>보안 → Authentication</b> → 위쪽 <b>설정</b> 탭</li><li>왼쪽 목록의 <b>승인된 도메인</b> → <b>[도메인 추가]</b></li><li>복사한 주소를 붙여넣고 <b>[추가]</b></li></ol>`,
   figs:[['d-1','Authentication 화면 위쪽의 「설정」 탭'],['d-2','① 왼쪽 「승인된 도메인」 → ② [도메인 추가]'],['d-3','① 아래에서 복사한 주소 붙여넣기 → ② [추가]']]},
  {t:'연결 확인하고 우리 학교 주소 받기',id:'done',body:`<p>관리자 구글 계정으로 로그인해서 모든 설정이 맞는지 확인해요. 문제가 없으면 <b>우리 학교 전용 접속 주소</b>가 나와요.</p>`,
-  after:`<div class="savebar" style="justify-content:flex-start"><button type="button" class="btn pri" id="suTest">구글 로그인으로 연결 확인</button></div><ul class="suchk" id="suChk"></ul><div id="suLink"></div>`}
+  after:`<label class="f" style="max-width:280px"><span>관리자 비밀번호 (5단계에서 정한 6자리)</span><input id="suPinT" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="숫자 6자리"></label><div class="savebar" style="justify-content:flex-start"><button type="button" class="btn pri" id="suTest">구글 로그인으로 연결 확인</button></div><ul class="suchk" id="suChk"></ul><div id="suLink"></div>`}
 ];
 let SU={cfg:{},checks:{}};
 try{SU.checks=JSON.parse(localStorage.getItem('hope-su')||'{}')}catch{}
@@ -1102,14 +1124,24 @@ function renderSetup(){
   const code=$('#suCode'),msg=$('#suCodeMsg');
   const readCode=()=>{const c=parseFbCode(code.value);SU.cfg=c;const box=$('#suPasteBox');
     if(!code.value.trim()){box.className='paste';msg.textContent='';return}
-    if(cfgOk(c)){box.className='paste ok';msg.innerHTML=`✅ 설정 코드를 알아봤어요 (프로젝트: <b>${esc(c.projectId)}</b>)`;SU.checks[3]=true;suSave();mark(3);domainNeeded()}
+    if(cfgOk(c)){box.className='paste ok';msg.innerHTML=`✅ 설정 코드를 알아봤어요 (프로젝트: <b>${esc(c.projectId)}</b>)`;SU.checks[3]=true;suSave();mark(3);domainNeeded();$('#suPin')&&$('#suPin').dispatchEvent(new Event('input'))}
     else{box.className='paste bad';msg.textContent='⚠ 코드를 다 읽지 못했어요. 중괄호 { } 안의 내용을 전부 복사했는지 확인해 주세요.'}};
   code.addEventListener('input',readCode);
   $('#suPasteBtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t.trim()){code.value=t;readCode();return}}catch{}code.focus();msg.textContent='이 칸을 클릭하고 키보드로 Ctrl + V 를 눌러 주세요.'};
-  const adm=$('#suAdmins'),rulesOut=()=>{const em=adm.value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));$('#suRules').textContent=RULES_TPL.replace('__EMAILS__',em.map(x=>`'${x}'`).join(', ')||"'관리자@이메일'");return em};
-  adm.addEventListener('input',rulesOut);rulesOut();
-  $('#suRulesCopy').onclick=async()=>{const em=rulesOut();if(!em.length){$('#suRulesMsg').textContent='관리자 이메일을 먼저 적어 주세요';return}
-    try{await navigator.clipboard.writeText($('#suRules').textContent);$('#suRulesMsg').textContent='✅ 복사했어요. Firebase 규칙 탭에 붙여넣고 [게시]를 눌러요.'}catch{$('#suRulesMsg').textContent='복사가 막혀 있어요. 아래 「복사될 규칙 보기」를 펼쳐 드래그해서 복사하세요.';$('.rulesv').open=true}};
+  const adm=$('#suAdmins'),pA=$('#suPin'),pB=$('#suPinB'),six=v=>/^\d{6}$/.test(v);
+  const emails=()=>adm.value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+  let rv=0;const rulesOut=async()=>{const n=++rv,em=emails();let h='비밀번호를_먼저_정해_주세요';
+    if(six(pA.value)&&pA.value===pB.value&&cfgOk(SU.cfg)){h=(await sha256hex(await pinKey(SU.cfg.projectId,pA.value))).toUpperCase()}
+    if(n!==rv)return;$('#suRules').textContent=RULES_TPL.replace('__EMAILS__',em.map(x=>`'${x}'`).join(', ')||"'관리자@이메일'").replace('__PINHASH__',h).replace(/__HOURS__/g,UNLOCK_H)};
+  [adm,pA,pB].forEach(x=>x.addEventListener('input',()=>{if(x!==adm)x.value=x.value.replace(/\D/g,'').slice(0,6);rulesOut()}));rulesOut();
+  $('#suPinT').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
+  $('#suRulesCopy').onclick=async()=>{const m=$('#suRulesMsg');
+    if(!emails().length){m.textContent='관리자 이메일을 먼저 적어 주세요';return}
+    if(!cfgOk(SU.cfg)){m.textContent='4단계의 설정 코드를 먼저 붙여넣어 주세요';return}
+    if(!six(pA.value)){m.textContent='관리자 비밀번호를 숫자 6자리로 적어 주세요';pA.focus();return}
+    if(pA.value!==pB.value){m.textContent='두 비밀번호가 서로 달라요. 다시 확인해 주세요';pB.focus();return}
+    await rulesOut();SU.pin=pA.value;$('#suPinT').value=pA.value;
+    try{await navigator.clipboard.writeText($('#suRules').textContent);m.textContent='✅ 복사했어요. 이제 Firebase 규칙 탭에 붙여넣고 [게시]를 눌러요.'}catch{m.textContent='복사가 막혀 있어요. 아래 「복사될 규칙 보기」를 펼쳐 드래그해서 복사하세요.';$('.rulesv').open=true}};
   $('#suHostCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.hostname);toast('주소를 복사했어요')}catch{toast('복사가 막혀 있어요. 주소를 드래그해서 복사하세요')}};
   $('#suTest').onclick=suTest;
   STEPS.forEach((s,i)=>(s.figs||[]).forEach(f=>{if(f[2]&&!f.ok){const im=new Image();im.onload=()=>{f.ok=1;const fg=$(`#setup .fg[data-si="${i}"]`);if(fg)drawFig(fg)};im.src=SG+f[0]+'.jpg'}}));
@@ -1127,8 +1159,13 @@ async function suTest(){
   catch(e){const code=e&&e.code||'';r.push(li(false,code==='auth/unauthorized-domain'?'로그인이 막혔어요: 6단계에서 이 앱 주소를 「승인된 도메인」에 넣어 주세요.':code==='auth/operation-not-allowed'||code==='auth/configuration-not-found'?'2단계의 Google 로그인이 아직 켜지지 않았어요.':code==='auth/popup-blocked'?'팝업이 막혔어요. 주소창 오른쪽의 팝업 차단 아이콘에서 허용해 주세요.':'로그인하지 못했어요: '+esc(e.message||code)));out.innerHTML=r.join('');return}
   try{await fs.doc('config/settings').get();r.push(li(true,'Firestore 데이터베이스와 보안 규칙'))}
   catch(e){r.push(li(false,(e.code==='permission-denied'?'보안 규칙이 아직 이 앱 규칙이 아니에요. 5단계의 규칙을 붙여넣고 [게시]했는지 확인해 주세요.':'데이터베이스에 연결하지 못했어요. 3단계를 확인해 주세요. ')+' ('+esc(e.code||'')+')'));out.innerHTML=r.join('');return}
-  let adminOk=false;try{await fs.doc('assign/main').get();adminOk=true}catch{}
-  r.push(li(adminOk,adminOk?'관리자 계정 확인':'이 계정('+esc(u.email||'')+')이 관리자가 아니에요. 5단계 관리자 이메일에 이 주소를 넣고 규칙을 다시 [게시]해 주세요.'));
+  let adminOk=false,isAdm=false;try{await fs.doc('unlock/'+u.uid).get();isAdm=true}catch{}
+  if(!isAdm){r.push(li(false,'이 계정('+esc(u.email||'')+')이 관리자가 아니에요. 5단계 관리자 이메일에 이 주소를 넣고 규칙을 다시 [게시]해 주세요. (5단계의 새 규칙을 아직 게시하지 않았어도 이렇게 나와요)'))}
+  else{const pin=$('#suPinT').value||SU.pin||'';
+    if(!/^\d{6}$/.test(pin))r.push(li(false,'위 칸에 5단계에서 정한 관리자 비밀번호 6자리를 넣고 다시 눌러 주세요.'));
+    else{try{await fs.doc('unlock/'+u.uid).set({k:await pinKey(c.projectId,pin),at:firebase.firestore.FieldValue.serverTimestamp()});await fs.doc('assign/main').get();adminOk=true}catch{}
+      r.push(li(adminOk,adminOk?'관리자 계정과 관리자 비밀번호 확인':'관리자 비밀번호가 규칙과 맞지 않아요. 비밀번호를 다시 확인하거나, 5단계에서 [규칙 복사] → [게시]를 다시 해 주세요.'));
+      try{await fs.doc('unlock/'+u.uid).delete()}catch{}}}
   out.innerHTML=r.join('');
   if(adminOk){[0,1,2,3,4,5].forEach(i=>{SU.checks[i]=true;mark(i)});suSave();
     const link=schoolLink(c);try{localStorage.setItem('hope-cfg',JSON.stringify(pickCfg(c)))}catch{}
@@ -1169,13 +1206,29 @@ buildForm();renderAdmin();all();route();
   let started=false;
   $('#gLogin').onclick=async()=>{$('#loginErr').textContent='';const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
     try{await auth.signInWithPopup(pv)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))auth.signInWithRedirect(pv);else if(e&&e.code!=='auth/popup-closed-by-user')$('#loginErr').textContent='로그인하지 못했어요: '+(e.message||e.code)}};
-  $('#logout').onclick=async()=>{await auth.signOut();location.reload()};
+  const dropUnlock=async()=>{if(uid&&isAdmin){try{await fs.doc('unlock/'+uid).delete()}catch{}}};
+  $('#logout').onclick=async()=>{await dropUnlock();await auth.signOut();location.reload()};
+  $('#pinOut').onclick=async()=>{await auth.signOut();location.reload()};
+  const gate=async()=>{try{const d=await fs.doc('unlock/'+uid).get();const at=d.exists&&d.data().at;
+      if(at&&at.toMillis&&at.toMillis()+UNLOCK_H*3600e3>Date.now()+60e3){try{await fs.doc('assign/main').get();return{k:'admin',until:at.toMillis()+UNLOCK_H*3600e3}}catch{}}return{k:'locked'}}
+    catch(e){try{await fs.doc('assign/main').get();return{k:'legacy'}}catch{return{k:'teacher'}}}};
+  const askPin=()=>new Promise(res=>{$('#appMain').hidden=true;$('.navbar').hidden=true;$('#pinGate').hidden=false;const inp=$('#pinIn'),err=$('#pinErr'),ok=$('#pinOk');let fails=0;inp.value='';setTimeout(()=>inp.focus(),50);
+    inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,6);err.textContent='';if(inp.value.length===6)ok.click()};
+    inp.onkeydown=e=>{if(e.key==='Enter')ok.click()};
+    ok.onclick=async()=>{if(ok.disabled)return;if(!/^\d{6}$/.test(inp.value)){err.textContent='숫자 6자리를 넣어 주세요';return}
+      ok.disabled=true;err.textContent='';
+      try{await fs.doc('unlock/'+uid).set({k:await pinKey(cfg.projectId,inp.value),at:firebase.firestore.FieldValue.serverTimestamp()});$('#pinGate').hidden=true;$('#appMain').hidden=false;$('.navbar').hidden=false;res(Date.now()+UNLOCK_H*3600e3);return}
+      catch(e){fails++;inp.value='';if(fails>=5){err.textContent='5번 틀렸어요. 30초 뒤에 다시 해 주세요.';setTimeout(()=>{ok.disabled=false;fails=0;err.textContent=''},30000);return}err.textContent='비밀번호가 맞지 않아요 ('+fails+'/5)';inp.focus()}
+      ok.disabled=false}});
   auth.onAuthStateChanged(async u=>{
     $('#login').hidden=!!u;$('#appMain').hidden=!u;$('.navbar').hidden=!u;$('#acct').hidden=!u;
     if(!u||started)return;started=true;
     $('#acctMail').textContent=u.email||'';
     db=fs;uid=u.uid;
-    try{await fs.doc('assign/main').get();isAdmin=true}catch(e){isAdmin=false}
+    const g=await gate();let until=g.until||0;
+    if(g.k==='locked')until=await askPin();
+    isAdmin=g.k!=='teacher';$('#pinWarn').hidden=g.k!=='legacy';
+    if(until)setTimeout(()=>{note('관리자 잠금 시간('+UNLOCK_H+'시간)이 지났어요. 새로고침하고 비밀번호를 다시 넣어 주세요.');toast('관리자 잠금 시간이 지났어요. 새로고침해 주세요.')},Math.max(0,until-Date.now()));
     $('#tabAdmin').hidden=$('#tabBoard').hidden=$('#tabAssign').hidden=!isAdmin;route();all();
     const tm=setTimeout(()=>note('데이터를 아직 불러오지 못했어요. 네트워크를 확인해 주세요.'),10000);
     fs.doc('config/settings').onSnapshot(s=>{S=norm(s.exists?s.data():null);saved=s.exists;if(!aDirty){A=clone(S);renderAdmin()}buildForm();all();clearTimeout(tm);note('')},e=>note('설정을 불러오지 못했어요. 보안 규칙을 확인해 주세요. ('+(e.code||'')+')'));
