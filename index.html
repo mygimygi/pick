@@ -160,7 +160,7 @@ legend+*{clear:both}
 .pv{background:#fff;color:#000;border-radius:14px;padding:22px;margin-top:14px;font:14px/1.5 -apple-system,"Pretendard Variable","Malgun Gothic",sans-serif;box-shadow:0 0 0 .5px var(--sep)}
 .pv h1{font-size:22px;margin:0 0 4px}.pv h2{font-size:16px;margin:18px 0 6px}.pv .meta{color:#555;font-size:13px;margin:0 0 6px}
 .pv table{width:100%;border-collapse:collapse;font-size:13px}.pv th,.pv td{border:1px solid #bbb;padding:6px 8px;text-align:left;vertical-align:top;color:#000}.pv thead th{background:#f0f0f0}.pv tbody tr:last-child>*{border-bottom:1px solid #bbb}.pv .fv{table-layout:fixed;font-size:14px}.pv .fv th,.pv .fv td{border:1px solid #aaa;padding:8px 10px}.pv .fv th{background:#eef2f7;width:17%}.pv .fv .sec th{background:#dfe7f2;font-size:15px}.pv .fvh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}.pv .fvh h1{margin:0}.pv .fvh p{margin:0;color:#555;font-size:13px}
-.cats{display:flex;flex-wrap:wrap}.cats button{padding:0 14px}
+.cats{display:flex;flex-wrap:wrap}.catbar{position:sticky;top:var(--navh,64px);z-index:6;padding:10px 0;margin-bottom:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}.cats button{padding:0 14px}
 .srt{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;font-weight:600}#catTable td{white-space:normal;vertical-align:middle}#catTable .lnk,#tBody .lnk,#subs .lnk{min-height:0}#subs td{vertical-align:middle}.ck{width:44px}.ck input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--blue);cursor:pointer;vertical-align:middle}
 .subbox{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:14px}.subg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.subr{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:15px}.subr input{min-height:40px;padding:6px 12px}
 .nwrap{position:relative}.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;background:var(--card);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18),0 0 0 .5px var(--sep);padding:6px;display:flex;flex-direction:column;max-height:300px;overflow:auto}.sug[hidden]{display:none}.sug button{border:0;background:none;text-align:left;font:inherit;font-size:17px;font-weight:600;padding:11px 12px;border-radius:10px;cursor:pointer;color:var(--ink)}.sug button:hover,.sug button[aria-selected=true]{background:var(--tint);color:var(--blue)}
@@ -252,7 +252,7 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
   <div class="card scroll" style="padding:4px 8px"><table class="stack"><thead><tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="보이는 선생님 모두 선택"></th><th>이름</th><th class="num">경력 점수</th><th>학년 희망</th><th>업무 희망</th><th>제출</th></tr></thead><tbody id="tBody"></tbody></table></div></div>
 
   <div class="blk"><div class="sechead"><h2>희망서 항목별 보기</h2><div class="bar"><button class="btn" type="button" id="catDl">이 표 인쇄하기</button></div></div>
-  <div class="seg cats" id="catTab"></div><p class="mute" id="catNote" style="margin:10px 4px;font-size:15px"></p>
+  <div class="catbar" id="catBar"><div class="seg cats" id="catTab"></div><p class="mute" id="catNote" style="margin:10px 4px 0;font-size:15px"></p></div>
   <div class="card scroll" style="padding:4px 8px"><table id="catTable"><thead id="catHead"></thead><tbody id="catBody"></tbody></table></div></div>
 </section>
 
@@ -1001,7 +1001,13 @@ function renderCat(){
   $('#catHead').innerHTML=`<tr>${D.h.map((h,i)=>`<th${D.n&&D.n[i]?' class="num"':''}><button type="button" class="srt" data-s="${i}">${esc(h)}${sc.c===i?(sc.d>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr>`;
   $('#catBody').innerHTML=rows.map(r=>`<tr>${r.map((x,i)=>`<td${D.n&&D.n[i]?' class="num"':''}>${x[0]}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${D.h.length}" class="mute">이 항목을 적은 선생님이 없어요</td></tr>`;
 }
-$('#catTab').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){catTab=b.dataset.c;catSort={c:-1,d:1};renderCat()}});
+$('#catTab').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){catTab=b.dataset.c;catSort={c:-1,d:1};renderCat();catScroll()}});
+/* 분류를 누르면 「희망서 항목별 보기」 제목이 화면 위쪽에 오도록 올리기 (분류 버튼 줄은 위에 붙어 있음) */
+function navH(){const n=$('.navbar');return n&&!n.hidden?n.getBoundingClientRect().height:0}
+function setNavH(){document.documentElement.style.setProperty('--navh',navH()+'px')}
+addEventListener('resize',setNavH);try{new ResizeObserver(setNavH).observe($('.navbar'))}catch{}setNavH();
+function catScroll(){const h=$('#catBar').closest('.blk').querySelector('.sechead');if(!h)return;setNavH();
+  const y=h.getBoundingClientRect().top+scrollY-navH()-8;if(Math.abs(y-scrollY)>4)scrollTo({top:Math.max(0,y),behavior:'smooth'})}
 $('#catHead').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s,D=catData(catTab),cur=catSort.c>=0?catSort:(D.ds||{c:-1,d:1});catSort=cur.c===i?{c:i,d:-cur.d}:{c:i,d:1};renderCat()});
 $('#catBody').addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(b)openForm(b.dataset.fv)});
 $('#catDl').onclick=async()=>{const t=CATS.find(c=>c[0]===catTab)[1];const tbl=$('#catTable').outerHTML.replace(/<button[^>]*>/g,'').replace(/<\/button>/g,'').replace(/ [↑↓]/g,'');
