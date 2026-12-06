@@ -68,7 +68,7 @@ main{padding:32px 0 72px}
 .p{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;align-items:center;padding:9px 9px;border-radius:12px;background:var(--pt);font-size:15px}
 .p .rk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--pk);color:#fff}
 .p .nm{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.p .sc{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pk)}
+.p.hasmv{position:relative;padding-right:34px}.p .mv{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:3px}.p .mv button{width:24px;height:20px;border:0;border-radius:6px;background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--ink2);font-size:10px;line-height:1;cursor:pointer;padding:0}.p .mv button:hover:not(:disabled){background:var(--card);color:var(--blue)}.p .mv button:disabled{opacity:.25;cursor:default}.p .bn{display:inline-block;margin-right:5px;padding:0 5px;border-radius:5px;background:var(--card);color:var(--ink);font-size:12px;font-weight:700}.p .sc{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--pk)}
 .k1{--pt:var(--tint);--pk:var(--blue)}.k2{--pt:light-dark(#e1f5f3,#0c2c2a);--pk:light-dark(#0b8a80,#40c8c0)}.k3{--pt:light-dark(#eeebfd,#221c42);--pk:light-dark(#5856d6,#8c8aff)}.k4{--pt:var(--otint);--pk:var(--orange)}.k5{--pt:var(--fill);--pk:light-dark(#6c6c70,#8e8e93)}
 .p.out{opacity:.42}
 @container (max-width:140px){.p{grid-template-columns:20px minmax(0,1fr);row-gap:0;padding:8px}.p .rk{width:20px;height:20px;grid-row:span 2}.p .sc{font-size:13px}.lh{flex-direction:column;gap:0}.lane h3{font-size:18px}}
@@ -466,7 +466,7 @@ function renderBoard(){
   gc.innerHTML=S.grades.map(g=>lane(g.n,rankBy('gw',S.gradeN,g.n),g.cap,`배정 ${g.s}점`)).join('');
   const jc=$('#jobCols');jc.style.setProperty('--n',S.jobs.length||1);
   jc.innerHTML=S.jobs.map(j=>lane(j,rankBy('jw',S.jobN,j),0,'',true)).join('')||'<p class="mute">업무 목록이 비어 있어요</p>';
-  $('#headCols').innerHTML=headOpts().map(h=>lane(h,rankBy('bw',3,h),1,'',true)).join('');
+  $('#headCols').innerHTML=headOpts().map(h=>lane(h,rankBy('bw',3,h),0,'',true)).join('');
   renderList();
 }
 function renderList(){
@@ -614,9 +614,13 @@ $('#csv').onclick=async()=>{
 };
 
 /* ---------- 배정판 ---------- */
-let AS={grade:{map:{},pin:{},memo:{},sub:{}},job:{map:{},pin:{},memo:{}},head:{map:{},pin:{},memo:{}},locked:false,pub:false,from:{grade:'',job:''},final:{grade:'',job:''}},asTab='grade',hist=[],saving=false,again=false;
+const ordOf=v=>{const o={};if(v&&typeof v==='object'&&!Array.isArray(v))Object.keys(v).forEach(k=>{if(Array.isArray(v[k])){const a=v[k].filter(x=>typeof x==='string');if(a.length)o[k]=a}});return o};
+/* 학년 안 순서: 직접 정한 순서(ord)가 먼저, 나머지는 기본 순서대로 뒤에 */
+function applyOrd(list,ord,g,idOf=x=>x.id){const o=(ord||{})[g];if(!Array.isArray(o)||!o.length)return list;const at=new Map(o.map((id,i)=>[id,i]));
+  return list.map((x,i)=>({x,i,k:at.has(idOf(x))?at.get(idOf(x)):Infinity})).sort((a,b)=>a.k===b.k?a.i-b.i:a.k-b.k).map(z=>z.x)}
+let AS={grade:{map:{},pin:{},memo:{},sub:{},ord:{}},job:{map:{},pin:{},memo:{}},head:{map:{},pin:{},memo:{}},locked:false,pub:false,from:{grade:'',job:''},final:{grade:'',job:''}},asTab='grade',hist=[],saving=false,again=false;
 const PIN='<svg class="pn" viewBox="0 0 12 12" aria-label="고정"><path d="M4 1h4l-.6 3.4L9.5 6.5H6.6V11L6 11.5 5.4 11V6.5H2.5l2.1-2.1z" fill="currentColor"/></svg>';
-function parseAS(d){const o=d&&typeof d==='object'?clone(d):{};const part=x=>{x=x&&typeof x==='object'?x:{};const ob=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};return{map:ob(x.map),pin:ob(x.pin),memo:ob(x.memo),sub:ob(x.sub)}};const fr=o.frozen&&typeof o.frozen==='object'?{grade:o.frozen.grade&&typeof o.frozen.grade==='object'?o.frozen.grade:{},job:o.frozen.job&&typeof o.frozen.job==='object'?o.frozen.job:{}}:null;return{grade:part(o.grade),job:part(o.job),head:part(o.head),locked:!!o.locked,pub:!!o.pub,frozen:fr,t:Number(o.t)||0,from:{grade:o.from&&typeof o.from==='object'&&typeof o.from.grade==='string'?o.from.grade:'',job:o.from&&typeof o.from==='object'&&typeof o.from.job==='string'?o.from.job:''},final:{grade:o.final&&typeof o.final.grade==='string'?o.final.grade:'',job:o.final&&typeof o.final.job==='string'?o.final.job:''}}}
+function parseAS(d){const o=d&&typeof d==='object'?clone(d):{};const part=x=>{x=x&&typeof x==='object'?x:{};const ob=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};return{map:ob(x.map),pin:ob(x.pin),memo:ob(x.memo),sub:ob(x.sub),ord:ordOf(x.ord)}};const fr=o.frozen&&typeof o.frozen==='object'?{grade:o.frozen.grade&&typeof o.frozen.grade==='object'?o.frozen.grade:{},job:o.frozen.job&&typeof o.frozen.job==='object'?o.frozen.job:{}}:null;return{grade:part(o.grade),job:part(o.job),head:part(o.head),locked:!!o.locked,pub:!!o.pub,frozen:fr,t:Number(o.t)||0,from:{grade:o.from&&typeof o.from==='object'&&typeof o.from.grade==='string'?o.from.grade:'',job:o.from&&typeof o.from==='object'&&typeof o.from.job==='string'?o.from.job:''},final:{grade:o.final&&typeof o.final.grade==='string'?o.final.grade:'',job:o.final&&typeof o.final.job==='string'?o.final.job:''}}}
 let EG={},EJ={};
 function effOf(L){
   const P=L&&L.grade&&L.job?L:{grade:{map:{},pin:{}},job:{map:{},pin:{}}},mg=P.grade.map||{},pg=P.grade.pin||{},mj=P.job.map||{},pj=P.job.pin||{};
@@ -637,6 +641,13 @@ async function saveAS(){if(!db)return;if(saving){again=true;return}saving=true;d
 function commit(fn){if(AS.locked){toast('배정이 확정되어 있어요. 고치려면 확정을 먼저 꺼 주세요');return}hist.push(clone(AS));if(hist.length>50)hist.shift();fn();AS.t=Date.now();saveAS();renderAssign()}
 function lanesOf(){const L=asTab==='grade'?S.grades.map(g=>({id:g.n,title:g.n,cap:g.cap,badge:`배정 ${g.s}점`})):S.jobs.map(j=>({id:j,title:j,cap:0,badge:''}));return[...L,{id:'',title:'미배정',cap:0,badge:''}]}
 function membersOf(id){return W.filter(w=>asTab==='grade'?gradeOf(w.id)===id:id===''?!jobsOf(w.id).length:jobsOf(w.id).includes(id))}
+function laneMembers(id){const isG=asTab==='grade';const ms=membersOf(id).map(w=>({w,k:kOf(w,asTab,id),sc:isG?scoreOf(w):0})).sort((p,q)=>(p.k==='x'?9:p.k==='u'?9:p.k)-(q.k==='x'?9:q.k==='u'?9:q.k)||q.sc-p.sc||p.w.name.localeCompare(q.w.name,'ko'));
+  return isG&&id!==''?applyOrd(ms,AS.grade.ord,id,m=>m.w.id):ms}
+/* 같은 학년 안에서 순서 바꾸기 (출력할 때 1반부터 이 순서대로 들어가요) */
+function setOrder(g,ids){const o=AS.grade.ord||(AS.grade.ord={});o[g]=ids}
+function reorder(id,g,to){computeEff();const ids=laneMembers(g).map(m=>m.w.id),i=ids.indexOf(id);if(i<0)return;to=Math.max(0,Math.min(ids.length-1,to));if(to===i)return;
+  commit(()=>{ids.splice(i,1);ids.splice(to,0,id);setOrder(g,ids)})}
+function dropIndex(lane,y,skip){const lis=[...lane.querySelectorAll('.p[data-u]')].filter(x=>x.dataset.u!==skip);let i=0;for(const li of lis){const r=li.getBoundingClientRect();if(y>r.top+r.height/2)i++}return i}
 function renderAssign(){
   if(!isAdmin)return;computeEff();
   $$('#asTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===asTab));
@@ -648,10 +659,10 @@ function renderAssign(){
   $('#asSum').innerHTML=`${kidN?`<span class="bad">자녀 학년과 겹침 <b>${kidN}</b>명</span>`:''}<span>배정 <b>${a}</b>명</span><span>1지망 반영 <b>${f}</b>명</span><span class="${x?'bad':''}">희망 외 <b>${x}</b>명</span><span class="${u?'bad':''}">미배정 <b>${u}</b>명</span>${AS.final[asTab]&&PL[AS.final[asTab]]?`<span>최종안 <b>${esc(PL[AS.final[asTab]].name)}</b></span>`:''}${AS.locked?'<span style="color:var(--green)">확정됨'+(AS.pub?' · 결과 공개 중':'')+'</span>':''}`;
   const N=asTab==='grade'?S.gradeN:S.jobN;
   $('#asLegend').innerHTML=Array.from({length:Math.min(N,5)},(_,i)=>`<span class="k${i+1}"><i></i>${i+1}지망</span>`).join('')+`<span class="kx"><i></i>희망 외</span><span>· ${PIN.replace('class="pn"','class="pn" style="color:var(--ink2)"')} 직접 조정</span>`;
-  c.innerHTML=L.map(l=>{const isG=asTab==='grade',ms=membersOf(l.id).map(w=>({w,k:kOf(w,asTab,l.id),sc:isG?scoreOf(w):0})).sort((p,q)=>(p.k==='x'?9:p.k==='u'?9:p.k)-(q.k==='x'?9:q.k==='u'?9:q.k)||q.sc-p.sc||p.w.name.localeCompare(q.w.name,'ko'));
+  c.innerHTML=L.map(l=>{const isG=asTab==='grade',ms=laneMembers(l.id),canMv=isG&&l.id!==''&&ms.length>1&&!AS.locked,cls=isG&&l.id!==''&&l.id!=='전담';
     const cnt=l.cap?`${ms.length} / ${l.cap}명`:`${ms.length}명`;
-    return `<article class="lane${l.id===''?' un':''}" data-lane="${esc(l.id)}"><header><div class="lh"><h3 title="${esc(l.title)}">${esc(l.title)}</h3><span class="cap${l.cap&&ms.length>l.cap?' over':''}">${cnt}</span></div>${l.badge?`<p class="lb">${l.badge}</p>`:''}</header><ol class="drop">${ms.map(m=>{const cls=m.k==='x'?'kx':m.k==='u'?'ku':'k'+Math.min(m.k,5);const tip=m.k==='x'?'희망 외':m.k==='u'?'미배정':m.k+'지망';const memo=part.memo[m.w.id];
-      return `<li class="p ${cls}" data-u="${esc(m.w.id)}" data-from="${esc(l.id)}" tabindex="0" role="button" title="${esc(tip+(memo?' · '+memo:''))}"><span class="rk">${m.k==='x'?'!':m.k==='u'?'–':m.k}</span><span class="nm">${esc(m.w.name)}${part.pin[m.w.id]?PIN:''}${memo?'<span class="mm"></span>':''}</span>${isG?`<span class="sc">${l.id==='전담'&&AS.grade.sub[m.w.id]?`<span class="sj">${esc(AS.grade.sub[m.w.id])}</span>`:''}${m.sc}점${kidsOf(m.w.id).some(k=>k.g===l.id)?'<span class="kw" title="본교 자녀가 이 학년이에요">자녀</span>':''}</span>`:''}</li>`}).join('')}</ol></article>`}).join('');
+    return `<article class="lane${l.id===''?' un':''}" data-lane="${esc(l.id)}"><header><div class="lh"><h3 title="${esc(l.title)}">${esc(l.title)}</h3><span class="cap${l.cap&&ms.length>l.cap?' over':''}">${cnt}</span></div>${l.badge?`<p class="lb">${l.badge}</p>`:''}</header><ol class="drop">${ms.map((m,mi)=>{const kc=m.k==='x'?'kx':m.k==='u'?'ku':'k'+Math.min(m.k,5);const tip=m.k==='x'?'희망 외':m.k==='u'?'미배정':m.k+'지망';const memo=part.memo[m.w.id];
+      return `<li class="p ${kc}${canMv?' hasmv':''}" data-u="${esc(m.w.id)}" data-from="${esc(l.id)}" tabindex="0" role="button" title="${esc(tip+(memo?' · '+memo:''))}"><span class="rk">${m.k==='x'?'!':m.k==='u'?'–':m.k}</span><span class="nm">${esc(m.w.name)}${part.pin[m.w.id]?PIN:''}${memo?'<span class="mm"></span>':''}</span>${isG?`<span class="sc">${cls?`<span class="bn">${mi+1}반</span>`:''}${l.id==='전담'&&AS.grade.sub[m.w.id]?`<span class="sj">${esc(AS.grade.sub[m.w.id])}</span>`:''}${m.sc}점${kidsOf(m.w.id).some(k=>k.g===l.id)?'<span class="kw" title="본교 자녀가 이 학년이에요">자녀</span>':''}</span>`:''}${canMv?`<span class="mv"><button type="button" data-mv="-1" aria-label="위로"${mi===0?' disabled':''}>▲</button><button type="button" data-mv="1" aria-label="아래로"${mi===ms.length-1?' disabled':''}>▼</button></span>`:''}</li>`}).join('')}</ol></article>`}).join('');
   renderPlans();renderHeads();
 }
 /* 본교 자녀 학년 확인 */
@@ -661,18 +672,21 @@ function kidGuard(id,g,go){const ks=g?kidsOf(id).filter(k=>k.g===g):[];if(!ks.le
   modal(`<h3>자녀가 있는 학년이에요</h3><p class="mute" style="font-size:16px;margin-top:6px"><b style="color:var(--ink)">${esc(w?w.name:'')}</b> 선생님의 본교 자녀 <b style="color:var(--ink)">${ks.map(k=>esc(k.n)).join(', ')}</b>${ks.length>1?'이':'가'} ${S.year}학년도에 <b style="color:var(--red)">${esc(g)}</b>이에요. 그래도 ${esc(g)}에 배정할까요?</p>
     <div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="kgOk" style="background:var(--orange)">그래도 배정</button></div>`);
   $('#kgOk').onclick=()=>{$('#ov').hidden=true;go()}}
-function moveTo(id,from,to){commit(()=>{const p=AS[asTab];
-  computeEff();if(asTab==='grade')p.map[id]=to;else{let js=jobsOf(id).filter(j=>j!==from);if(to&&!js.includes(to))js.push(to);if(to==='')js=[];p.map[id]=js}
-  p.pin[id]=true})}
+function moveTo(id,from,to,at){commit(()=>{const p=AS[asTab];
+  computeEff();const tgt=asTab==='grade'&&to!==''&&at!=null?laneMembers(to).map(m=>m.w.id).filter(x=>x!==id):null;
+  if(asTab==='grade')p.map[id]=to;else{let js=jobsOf(id).filter(j=>j!==from);if(to&&!js.includes(to))js.push(to);if(to==='')js=[];p.map[id]=js}
+  p.pin[id]=true;
+  if(tgt){tgt.splice(Math.max(0,Math.min(tgt.length,at)),0,id);setOrder(to,tgt)}})}
 $('#asTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){asTab=b.dataset.t;renderAssign()}});
 const AC=$('#asCols');let drag=null,noClick=false;
 function endDrag(){if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.remove();d.li.classList.remove('dragging');document.body.classList.remove('dragmode');$$('.lane.over').forEach(x=>x.classList.remove('over'));return d}
-document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||AS.locked)return;const li=e.target.closest('#asCols .p[data-u],#hdCols .p[data-u]');if(!li)return;drag={li,sec:li.closest('[data-sec]').dataset.sec,id:li.dataset.u,from:li.dataset.from,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId}});
+document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch'||AS.locked)return;if(e.target.closest('.mv'))return;const li=e.target.closest('#asCols .p[data-u],#hdCols .p[data-u]');if(!li)return;drag={li,sec:li.closest('[data-sec]').dataset.sec,id:li.dataset.u,from:li.dataset.from,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId}});
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;
   if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.on=true;const r=drag.li.getBoundingClientRect();const g=drag.li.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';document.body.appendChild(g);drag.ghost=g;drag.dx=e.clientX-r.left;drag.dy=e.clientY-r.top;drag.li.classList.add('dragging');document.body.classList.add('dragmode');try{drag.li.setPointerCapture(e.pointerId)}catch{}}
   e.preventDefault();drag.ghost.style.transform=`translate(${e.clientX-drag.dx}px,${e.clientY-drag.dy}px) rotate(1.5deg)`;
   const el=document.elementFromPoint(e.clientX,e.clientY),l=el&&el.closest(`[data-sec="${drag.sec}"] .lane`);$$('.lane.over').forEach(x=>x!==l&&x.classList.remove('over'));if(l)l.classList.add('over');drag.lane=l});
-addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;const on=drag.on,d=endDrag();if(!on)return;noClick=true;setTimeout(()=>noClick=false,0);if(d.lane&&d.lane.dataset.lane!==d.from){if(d.sec==='head')moveHead(d.id,d.lane.dataset.lane);else if(asTab==='grade'){const to=d.lane.dataset.lane;kidGuard(d.id,to,()=>moveTo(d.id,d.from,to))}else moveTo(d.id,d.from,d.lane.dataset.lane)}});
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;const on=drag.on,d=endDrag();if(!on)return;noClick=true;setTimeout(()=>noClick=false,0);if(d.lane&&d.lane.dataset.lane===d.from&&d.sec!=='head'&&asTab==='grade'&&d.from!==''){reorder(d.id,d.from,dropIndex(d.lane,e.clientY,d.id));return}
+  if(d.lane&&d.lane.dataset.lane!==d.from){if(d.sec==='head')moveHead(d.id,d.lane.dataset.lane);else if(asTab==='grade'){const to=d.lane.dataset.lane,at=dropIndex(d.lane,e.clientY,d.id);kidGuard(d.id,to,()=>moveTo(d.id,d.from,to,at))}else moveTo(d.id,d.from,d.lane.dataset.lane)}});
 addEventListener('pointercancel',()=>endDrag());addEventListener('blur',()=>endDrag());
 function autoLine(id,isG){const k=isG?'grade':'job',p=AS[k],hadPin=p.pin[id],hadMap=p.map[id];delete p.pin[id];const lk=AS.locked;AS.locked=false;computeEff();const v=isG?(gradeOf(id)||'미배정'):(jobsOf(id).join(', ')||'미배정');if(hadPin)p.pin[id]=hadPin;if(hadMap!==undefined)p.map[id]=hadMap;AS.locked=lk;computeEff();
   return `<p class="autoln">현황판 순위대로라면 <b>${esc(v)}</b>${p.pin[id]?' — 지금은 직접 조정된 상태예요':''}</p>`}
@@ -693,8 +707,10 @@ function openCard(id,from){
   $('#pick').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('#cPin').checked=true;const v=b.dataset.v;if(isG)sel=[v];else sel=sel.includes(v)?sel.filter(x=>x!==v):[...sel,v];draw()};
   $('#cOk').onclick=()=>{const pin=$('#cPin').checked,memo=$('#cMemo').value.trim().slice(0,120);const apply=()=>commit(()=>{const p=AS[asTab];if(pin){p.map[id]=isG?(sel[0]||''):sel.slice();p.pin[id]=true}else{delete p.pin[id];delete p.map[id]}if(memo)p.memo[id]=memo;else delete p.memo[id]});$('#ov').hidden=true;if(isG&&pin&&sel[0]&&sel[0]!==gradeOf(id))kidGuard(id,sel[0],apply);else apply()};
 }
-AC.addEventListener('click',e=>{if(noClick)return;const li=e.target.closest('.p[data-u]');if(li)openCard(li.dataset.u,li.dataset.from)});
-AC.addEventListener('keydown',e=>{const li=e.target.closest('.p[data-u]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCard(li.dataset.u,li.dataset.from)}});
+AC.addEventListener('click',e=>{if(noClick)return;const mv=e.target.closest('[data-mv]');if(mv){e.stopPropagation();if(mv.disabled)return;const li=mv.closest('.p[data-u]'),g=li.dataset.from,ids=laneMembers(g).map(m=>m.w.id);reorder(li.dataset.u,g,ids.indexOf(li.dataset.u)+ +mv.dataset.mv);
+    requestAnimationFrame(()=>{const n=AC.querySelector(`.p[data-u="${CSS.escape(li.dataset.u)}"] [data-mv="${mv.dataset.mv}"]`);if(n&&!n.disabled)n.focus()});return}
+  const li=e.target.closest('.p[data-u]');if(li)openCard(li.dataset.u,li.dataset.from)});
+AC.addEventListener('keydown',e=>{if(e.target.closest('[data-mv]'))return;const li=e.target.closest('.p[data-u]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCard(li.dataset.u,li.dataset.from)}});
 $('#asAuto').onclick=()=>{const isG=asTab==='grade',n=W.filter(w=>AS[asTab].pin[w.id]||(!isG&&AS.head.pin[w.id])).length;
   if(!n){toast('직접 조정한 카드가 없어요. 지금은 모두 현황판 순위대로예요');return}
   modal(`<h3>${isG?'학년':'업무'} 직접 조정 ${n}건을 모두 지울까요?</h3><p class="mute">지우면 모든 선생님이 현황판 순위대로 다시 자동 배정돼요. 메모는 남아요. 되돌리기로 취소할 수 있어요.</p><div class="savebar"><button class="btn" data-close>취소</button><button class="btn pri" id="autoOk">모두 지우기</button></div>`);
@@ -755,14 +771,14 @@ HC.addEventListener('keydown',e=>{const li=e.target.closest('.p[data-u]');if(li&
 let PL={};
 const KN={grade:'학년',job:'업무'};
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
-const normPart=x=>{x=x||{};const pin=x.pin||{},map={},memo={};Object.keys(pin).forEach(k=>{if(pin[k])map[k]=x.map?x.map[k]:undefined});Object.keys(x.memo||{}).forEach(k=>{if(x.memo[k])memo[k]=x.memo[k]});const sub={};Object.keys(x.sub||{}).forEach(k=>{if(x.sub[k])sub[k]=x.sub[k]});return{map,pin:Object.fromEntries(Object.keys(pin).filter(k=>pin[k]).map(k=>[k,true])),memo,sub}};
+const normPart=x=>{x=x||{};const pin=x.pin||{},map={},memo={};Object.keys(pin).forEach(k=>{if(pin[k])map[k]=x.map?x.map[k]:undefined});Object.keys(x.memo||{}).forEach(k=>{if(x.memo[k])memo[k]=x.memo[k]});const sub={};Object.keys(x.sub||{}).forEach(k=>{if(x.sub[k])sub[k]=x.sub[k]});return{map,pin:Object.fromEntries(Object.keys(pin).filter(k=>pin[k]).map(k=>[k,true])),memo,sub,ord:ordOf(x.ord)}};
 const samePart=(a,b)=>canon([normPart(a),normPart(a&&a.head)])===canon([normPart(b),normPart(b&&b.head)]);
-const emptyPart=x=>[x,x&&x.head].every(y=>!Object.keys(normPart(y).pin).length&&!Object.keys(normPart(y).memo).length);
+const emptyPart=x=>[x,x&&x.head].every(y=>!Object.keys(normPart(y).pin).length&&!Object.keys(normPart(y).memo).length&&!Object.keys(normPart(y).ord).length);
 const curPart=k=>k==='job'?Object.assign(clone(AS.job),{head:clone(AS.head)}):clone(AS.grade);
-function setPart(k,p){p=clone(p||{});const e={map:{},pin:{},memo:{}};if(k==='job'){AS.job={map:p.map||{},pin:p.pin||{},memo:p.memo||{}};AS.head=p.head?{map:p.head.map||{},pin:p.head.pin||{},memo:p.head.memo||{}}:e}else AS.grade={map:p.map||{},pin:p.pin||{},memo:p.memo||{},sub:p.sub||{}}}
+function setPart(k,p){p=clone(p||{});const e={map:{},pin:{},memo:{}};if(k==='job'){AS.job={map:p.map||{},pin:p.pin||{},memo:p.memo||{}};AS.head=p.head?{map:p.head.map||{},pin:p.head.pin||{},memo:p.head.memo||{}}:e}else AS.grade={map:p.map||{},pin:p.pin||{},memo:p.memo||{},sub:p.sub||{},ord:ordOf(p.ord)}}
 const plList=(kind=asTab)=>Object.entries(PL).filter(([,p])=>p&&typeof p==='object'&&p.kind===kind).sort((a,b)=>(Number(a[1].t)||0)-(Number(b[1].t)||0));
 function normPL(raw){const out={};Object.entries(raw&&typeof raw==='object'?raw:{}).forEach(([id,p])=>{if(!p||typeof p!=='object')return;
-    const part=x=>x&&typeof x==='object'?{map:x.map||{},pin:x.pin||{},memo:x.memo||{},sub:x.sub||{}}:{map:{},pin:{},memo:{},sub:{}};
+    const part=x=>x&&typeof x==='object'?{map:x.map||{},pin:x.pin||{},memo:x.memo||{},sub:x.sub||{},ord:ordOf(x.ord)}:{map:{},pin:{},memo:{},sub:{},ord:{}};
     if(p.kind==='grade'||p.kind==='job'){const pp=part(p.part);if(p.kind==='job'&&p.part&&p.part.head)pp.head=part(p.part.head);out[id]={name:String(p.name||'이름 없는 안'),t:Number(p.t)||0,kind:p.kind,part:pp}}
     else{out[id]={name:String(p.name||'이름 없는 안'),t:Number(p.t)||0,kind:'grade',part:part(p.grade)};out[id+'_j']={name:String(p.name||'이름 없는 안'),t:Number(p.t)||0,kind:'job',part:part(p.job)}}});return out}
 async function savePL(){try{await db.doc('assign/plans').set({plans:PL})}catch{toast('배정안을 저장하지 못했어요')}}
@@ -847,7 +863,7 @@ const l0=(l,part)=>l.length&&l.some(w=>!(part.sub||{})[w.id])?'<p class="nt">전
 function gridBody(part,title){
   const e=effOf(withPart('grade',part));
   const cols=S.grades.filter(g=>g.n!=='전담');
-  const ord=g=>W.filter(w=>(e.g[w.id]||'')===g).sort((a,b)=>{const ka=pick(a.gw,S.gradeN).indexOf(g),kb=pick(b.gw,S.gradeN).indexOf(g);return (ka<0?99:ka)-(kb<0?99:kb)||scoreOf(b)-scoreOf(a)||a.name.localeCompare(b.name,'ko')});
+  const ord=g=>{const l=W.filter(w=>(e.g[w.id]||'')===g).sort((a,b)=>{const ka=pick(a.gw,S.gradeN).indexOf(g),kb=pick(b.gw,S.gradeN).indexOf(g);return (ka<0?99:ka)-(kb<0?99:kb)||scoreOf(b)-scoreOf(a)||a.name.localeCompare(b.name,'ko')});return g?applyOrd(l,part.ord,g):l};
   const by={};cols.forEach(g=>by[g.n]=ord(g.n));
   const rows=Math.max(1,...cols.map(g=>Math.max(g.cap||0,by[g.n].length)));
   const extra=[['전담',ord('전담')],['미배정',ord('')]].filter(([,l])=>l.length);
