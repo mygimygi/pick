@@ -1287,16 +1287,18 @@ function dutyParts(){const f=AS.final||{},pg=f.grade&&PL[f.grade],pj=f.job&&PL[f
 function classMap(gp){const e=effOf(withPart('grade',gp)),m={};
   S.grades.forEach(G=>{const g=G.n,l=W.filter(w=>(e.g[w.id]||'')===g).sort((a,b)=>{const ka=pick(a.gw,S.gradeN).indexOf(g),kb=pick(b.gw,S.gradeN).indexOf(g);return (ka<0?99:ka)-(kb<0?99:kb)||scoreOf(b)-scoreOf(a)||a.name.localeCompare(b.name,'ko')});
     applyOrd(l,gp.ord,g).forEach((w,i)=>{m[w.id]=g==='전담'?(((gp.sub||{})[w.id]||'')+'전담'):(parseInt(g,10)?parseInt(g,10)+'-'+(i+1):g)})});return m}
-function dutyFill(){const {gp,jp}=dutyParts(),cm=classMap(gp),ej=effOf(withPart('job',jp)).j,eh=headsOf(ej),bj={},bh={};
+/* 업무 이름은 띄어쓰기·대소문자를 무시하고 맞춰요 (「2학년 기획」 = 「2학년기획」) */
+const jk=v=>String(v||'').replace(/\s+/g,'').toLowerCase();
+function dutyFill(){const {gp,jp}=dutyParts(),cm=classMap(gp),ej=effOf(withPart('job',jp)).j,eh=headsOf(ej),bj={},bh={},bn={};
   const ord=(a,b)=>String(cm[a.id]||'z').localeCompare(String(cm[b.id]||'z'),'ko',{numeric:true})||a.name.localeCompare(b.name,'ko');
-  W.forEach(w=>{(ej[w.id]||[]).forEach(j=>(bj[j]=bj[j]||[]).push(w));if(eh[w.id])(bh[eh[w.id]]=bh[eh[w.id]]||[]).push(w)});
+  W.forEach(w=>{(ej[w.id]||[]).forEach(j=>{const k=jk(j);bn[k]=bn[k]||j;(bj[k]=bj[k]||[]).push(w)});if(eh[w.id])(bh[eh[w.id]]=bh[eh[w.id]]||[]).push(w)});
   Object.values(bj).forEach(l=>l.sort(ord));Object.values(bh).forEach(l=>l.sort(ord));
   const headOf=dn=>{const n=String(dn||'').replace(/\s+/g,'');return headOpts().find(h=>{const k=h.replace(/부장$/,'');return k&&n.includes(k)})||''};
   return{headOf,cell:(r,dn)=>{if(r.src==='fix')return{ban:r.ban,who:r.who,auto:false};const hd='';
-    let L=bj[r.job]||[],via='';if(hd&&(bh[hd]||[]).length){L=[...bh[hd],...L.filter(w=>!bh[hd].includes(w))];via=hd}return{ban:L.map(w=>cm[w.id]||'').join('\n'),who:L.map(w=>w.name).join('\n'),auto:true,empty:!L.length,via}},bj,bh,cm}}
-function dutyWarn(D,F){const tj=new Set(),out=[];D.depts.forEach(d=>d.rows.forEach(r=>{if(r.src==='job'&&r.job)tj.add(r.job)}));
-  const miss=[...tj].filter(j=>!S.jobs.includes(j));
-  const extra=Object.keys(F.bj).filter(j=>!tj.has(j)).map(j=>`${esc(j)}(${F.bj[j].map(w=>esc(w.name)).join(', ')})`);
+    let L=bj[jk(r.job)]||[],via='';if(hd&&(bh[hd]||[]).length){L=[...bh[hd],...L.filter(w=>!bh[hd].includes(w))];via=hd}return{ban:L.map(w=>cm[w.id]||'').join('\n'),who:L.map(w=>w.name).join('\n'),auto:true,empty:!L.length,via}},bj,bh,bn,cm}}
+function dutyWarn(D,F){const tj=new Set(),out=[];const tn=[];D.depts.forEach(d=>d.rows.forEach(r=>{if(r.src==='job'&&r.job&&!tj.has(jk(r.job))){tj.add(jk(r.job));tn.push(r.job)}}));
+  const sj=new Set(S.jobs.map(jk)),miss=tn.filter(j=>!sj.has(jk(j)));
+  const extra=Object.keys(F.bj).filter(k=>!tj.has(k)).map(k=>`${esc(F.bn[k])}(${F.bj[k].map(w=>esc(w.name)).join(', ')})`);
   let empty=0;const shown=new Set();D.depts.forEach(d=>d.rows.forEach(r=>{if(r.src==='fix')return;const c=F.cell(r,d.name);if(c.empty)empty++;if(r.src==='head')shown.add(r.head);if(c.via)shown.add(c.via)}));
 
   if(miss.length)out.push(`업무 목록에 없는 업무 ${miss.length}개: <b>${miss.map(esc).join(', ')}</b> — 업무 배정에서 고를 수 있게 하려면 <button type="button" class="btn" id="dSync">업무 목록에 추가</button>`);
@@ -1305,7 +1307,7 @@ function dutyWarn(D,F){const tj=new Set(),out=[];D.depts.forEach(d=>d.rows.forEa
   return{html:out.length?`<div class="dwarn">${out.map(x=>'· '+x).join('<br>')}</div>`:'',miss}}
 function saveDuty(){clearTimeout(dutyT);dutyT=setTimeout(async()=>{try{await db.doc('assign/duty').set({tpl:clone(DUTY),t:Date.now()});const m=$('#dMsg');if(m)m.textContent='저장됨 ✓'}catch{const m=$('#dMsg');if(m)m.textContent='저장하지 못했어요'}},600)}
 /* 색을 따로 안 골랐어도 부장 업무 줄은 파랑으로 */
-const dutyHl=r=>r.hl||(r.src!=='fix'&&S.heads.includes(r.job)?'head':'');
+const dutyHl=r=>r.hl||(r.src!=='fix'&&S.heads.some(h=>jk(h)===jk(r.job))?'head':'');
 const HLN=[['','색 없음'],['head','부장(파랑)'],['grade','학년(보라)'],['kin','유치원(초록)'],['adm','행정(자주)']];
 function drawDuty(){const D=DUTY,F=dutyFill(),W2=dutyWarn(D,F);$('#dWarn').innerHTML=W2.html;
   const so=(v,list)=>list.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
