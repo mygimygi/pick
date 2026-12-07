@@ -1402,24 +1402,29 @@ function dutyXlsx(D){D=normDuty(D);syncDuty(D);const F=dutyFill(),title=dutyTitl
   const lines=(t,w)=>String(t||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil([...l].reduce((x,ch)=>x+(ch.charCodeAt(0)>255?2:1),0)/w)),0);
   const HEAD=['부서','학반','업무','담당','업무 내용','비고'],WC=[7,13,17,11,47,10],NC=HEAD.length,LC=colL(NC-1);
   const rich=(parts)=>`<is>${parts.map(([t,sz,b,c])=>`<r><rPr>${b?'<b/>':''}<sz val="${sz}"/><color rgb="FF${c}"/><rFont val="맑은 고딕"/><family val="3"/><charset val="129"/></rPr><t xml:space="preserve">${xesc(t)}</t></r>`).join('')}</is>`;
+  const V=['thin','C7C7CC'],OUT=['medium','6E6E73'];
+  const mix=(c,a)=>{const h=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)),m=h.map(x=>Math.round(255-(255-x)*a));return m.map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()};
   const sheetXml=(sd,si)=>{const cells={},merges=[],ht={};const put=(r,c,v,st,rt)=>{(cells[r]=cells[r]||{})[c]={v,s:st,rt}};let r=1;
-    if(si===0){put(1,0,title,X(font(22,1,INK),0,0,al('left',0,0)));merges.push(`A1:${colL(3)}1`);put(1,4,school,X(font(10,0,GRY),0,0,`<alignment horizontal="right" vertical="bottom"/>`));merges.push(`E1:${LC}1`);ht[1]=40;
-      put(2,0,date,X(font(10,0,GRY2),0,border(null,null,null,['medium',INK]),al('left',0,0)));for(let c=1;c<NC;c++)put(2,c,'',X(font(10,0,GRY2),0,border(null,null,null,['medium',INK]),al('left')));merges.push(`A2:${LC}2`);ht[2]=22;
-      put(3,0,'',0);ht[3]=10;r=4}
-    const hb=border(null,null,null,LINE);HEAD.forEach((h,i)=>put(r,i,h,X(font(9,1,GRY2),0,hb,al(i===4?'left':'center',i===4?1:0))));ht[r]=24;const hr=r;r++;
-    sd.forEach((b,bi)=>{if(bi){put(r,0,'',0);ht[r]=12;r++}
+    if(si===0){/* 제목은 가운데, 기준일(왼쪽)과 학교 이름(오른쪽)은 한 줄 */
+      const tx=X(font(22,1,INK),0,0,al('center',0,0));for(let c=0;c<NC;c++)put(1,c,c?'':title,tx);merges.push(`A1:${LC}1`);ht[1]=42;
+      const ub=border(null,null,null,['medium',INK]);
+      put(2,0,date,X(font(10,0,GRY),0,ub,'<alignment horizontal="left" vertical="center"/>'));put(2,1,'',X(font(10,0,GRY),0,ub,al('left')));put(2,2,'',X(font(10,0,GRY),0,ub,al('left')));merges.push('A2:C2');
+      put(2,3,school,X(font(10,1,INK2),0,ub,'<alignment horizontal="right" vertical="center"/>'));for(let c=4;c<NC;c++)put(2,c,'',X(font(10,0,GRY),0,ub,al('left')));merges.push(`D2:${LC}2`);ht[2]=24;
+      put(3,0,'',0);ht[3]=8;r=4}
+    HEAD.forEach((h,i)=>put(r,i,h,X(font(9.5,1,INK2),fill('F2F2F5'),border(i===0?OUT:V,i===NC-1?OUT:V,OUT,['medium',INK]),al(i===4?'left':'center',i===4?1:0))));ht[r]=26;const hr=r;r++;
+    sd.forEach((b,bi)=>{put(r,0,'',0);ht[r]=9;r++;
       const r0=r,n=b.rows.length;
-      b.rows.forEach((x,k)=>{const fi=fill(TINT[x.hl]||''),last=k===n-1,bot=last?['medium','C7C7CC']:HAIR,top=k===0?['medium','C7C7CC']:null,hl=!!x.hl;
-        const bN=border(null,null,top,bot);
-        put(r,1,x.ban,X(font(10,hl,GRY),fi,border(['thin','E5E5EA'],null,top,bot),al('center')));
-        put(r,2,x.job,X(font(10,hl,INK),fi,bN,al('center')));
-        put(r,3,x.who,X(font(10.5,1,INK),fi,bN,al('center')));
-        put(r,4,x.desc,X(font(9.5,0,INK2),fi,bN,al('left',1)));
-        put(r,5,x.note,X(font(9,0,GRY),fi,bN,al('center')));
+      b.rows.forEach((x,k)=>{const fi=fill(TINT[x.hl]||''),first=k===0,last=k===n-1,hl=!!x.hl,top=first?OUT:null,bot=last?OUT:HAIR;
+        const bd=c=>border(V,c===NC-1?OUT:V,top,bot);
+        put(r,1,x.ban,X(font(10,hl,GRY),fi,bd(1),al('center')));
+        put(r,2,x.job,X(font(10,hl,INK),fi,bd(2),al('center')));
+        put(r,3,x.who,X(font(10.5,1,INK),fi,bd(3),al('center')));
+        put(r,4,x.desc,X(font(9.5,0,INK2),fi,bd(4),al('left',1)));
+        put(r,5,x.note,X(font(9,0,GRY),fi,bd(5),al('center')));
         ht[r]=Math.max(24,Math.max(lines(x.ban,12),lines(x.job,16),lines(x.who,10),lines(x.desc,52),lines(x.note,9))*14+10);r++});
-      /* 부서 칸: 세로로 한 글자씩 + (인원), 왼쪽에 부서 색 막대 */
-      const ch=[...b.name.replace(/\s+/g,'')],dx=X(font(10.5,1,INK),fill('F5F5F7'),border(['thick',b.col],['thin','E5E5EA'],['medium','C7C7CC'],['medium','C7C7CC']),al('center'));
-      for(let k=r0;k<r;k++)put(k,0,'',dx,k===r0?rich([[ch.join('\n')+'\n',10.5,1,INK],[`(${n})`,9,0,GRY2]]):null);if(n>1)merges.push(`A${r0}:A${r-1}`);
+      /* 부서 칸: 세로로 한 글자씩 + (인원), 부서 색을 옅게 깔고 왼쪽에 진한 색 막대, 부서 전체를 굵은 테두리로 묶어요 */
+      const ch=[...b.name.replace(/\s+/g,'')],dx=X(font(10.5,1,INK),fill(mix(b.col,.14)),border(['thick',b.col],V,OUT,OUT),al('center'));
+      for(let k=r0;k<r;k++)put(k,0,'',dx,k===r0?rich([[ch.join('\n')+'\n',10.5,1,INK],[`(${n})`,9,0,GRY]]):null);if(n>1)merges.push(`A${r0}:A${r-1}`);
       const need=(ch.length+1)*14.5+12;let have=0;for(let k=r0;k<r;k++)have+=ht[k];if(have<need){const add=(need-have)/n;for(let k=r0;k<r;k++)ht[k]+=add}});
     const last=Math.max(...Object.keys(cells).map(Number));
     const rowsX=Object.keys(cells).map(Number).sort((a,b)=>a-b).map(rr=>{const cs=cells[rr];return `<row r="${rr}"${ht[rr]?` ht="${Math.round(ht[rr]*10)/10}" customHeight="1"`:''}>${Object.keys(cs).map(Number).sort((a,b)=>a-b).map(c=>{const x=cs[c],ref=colL(c)+rr;
