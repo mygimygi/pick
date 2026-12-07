@@ -33,7 +33,7 @@ textarea{min-height:110px;resize:vertical}
 .scroll{overflow-x:auto}.mute{color:var(--ink2)}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* 머리말 */
-.top{padding:40px 0 14px}
+.top{padding:22px 0 14px}.navrow{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
 .toprow{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
 .yr{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:4px}
 .top h1{font-size:clamp(30px,4.6vw,40px);font-weight:800;letter-spacing:-.03em}
@@ -215,7 +215,7 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .pick button small{font-size:12px;font-weight:600;color:var(--blue)}
 .pick button[aria-pressed=true]{background:var(--blue);color:#fff}.pick button[aria-pressed=true] small{color:#dbe9ff}
 .mo .sw{background:var(--card)}.mo label.f{margin-top:12px}
-@media(max-width:600px){.ov{place-items:end center;padding:0}.mo{border-radius:22px 22px 0 0;max-height:92vh}.top{padding-top:28px}.st{min-width:0;flex:1 1 40%}}
+@media(max-width:600px){.ov{place-items:end center;padding:0}.mo{border-radius:22px 22px 0 0;max-height:92vh}.top{padding-top:16px}.st{min-width:0;flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:.5px solid var(--sep)}.stack td,.stack th{display:flow-root;border:0!important;padding:3px 4px!important;padding-inline-start:6.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink2);font-size:13px}.stack td:empty{display:none}}
 </style>
@@ -226,13 +226,13 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 <header class="top"><div class="wrap">
   <div class="toprow">
     <div><p class="yr" id="yrLbl">2027학년도</p><h1>학년·업무 희망 집계판</h1></div>
-    <div class="topr"><div class="stats" id="stats"></div><div class="acct" id="acct" hidden><span id="acctMail"></span><button type="button" class="lnk" id="logout">로그아웃</button></div></div>
+    <div class="topr"><div class="stats" id="stats"></div></div>
   </div>
   <p class="note" id="note"></p>
 </div></header>
-<div class="navbar"><div class="wrap"><nav class="tabs" aria-label="화면">
+<div class="navbar"><div class="wrap navrow"><nav class="tabs" aria-label="화면">
     <a href="#board" id="tabBoard" hidden>현황판</a><a href="#assign" id="tabAssign" hidden>배정판</a><a href="#form">내 희망서 <span class="dot" id="myDot">미제출</span></a><a href="#admin" id="tabAdmin" hidden>관리자 설정</a>
-  </nav></div></div>
+  </nav><div class="acct" id="acct" hidden><span id="acctMail"></span><button type="button" class="lnk" id="logout">로그아웃</button></div></div></div>
 
 <section id="setup" hidden></section>
 <section class="login" id="pinGate" hidden><div class="lcard"><h2>🔒 관리자 비밀번호</h2><p class="mute">관리자 계정이에요. 현황판·배정판을 열려면 관리자 비밀번호 6자리를 넣어 주세요.</p><input id="pinIn" class="pinin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="숫자 6자리" aria-label="관리자 비밀번호 6자리"><button type="button" class="btn pri" id="pinOk" style="width:100%;margin-top:14px">확인</button><p class="hint" id="pinErr" style="color:var(--red);min-height:1.4em"></p><p class="hint" style="margin-top:10px"><button type="button" class="lnk" id="pinOut">다른 계정으로 로그인</button></p></div></section>
