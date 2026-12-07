@@ -228,6 +228,13 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
 .fci .opt{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding-left:42px}.fci .opt input{flex:1;min-width:0;font-size:14px}.fci .opt small{color:var(--ink2);white-space:nowrap}
 .fcadd{margin-top:6px;border:0;background:none;color:var(--blue);font-weight:700;font-size:15px;cursor:pointer;padding:6px}
 .fcpv{background:var(--bg);border-radius:16px;margin-top:12px}.fcpv fieldset{margin-bottom:12px}.fcbar{position:sticky;top:-24px;z-index:2;background:var(--bg);margin:-24px -24px 0;padding:16px 24px 10px;border-bottom:.5px solid var(--sep)}
+.linkbox{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 14%,var(--card)),var(--card));border:2px solid color-mix(in srgb,var(--blue) 45%,transparent);border-radius:22px;padding:20px 22px;margin:0 0 16px}
+.linkbox .lbt{display:flex;gap:14px;align-items:flex-start}.linkbox .lbi{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--blue);font-size:22px}
+.linkbox h3{font-size:20px;font-weight:800;margin:2px 0 4px;color:var(--blue)}.linkbox p{margin:0;color:var(--ink2);font-size:15px;font-weight:500}
+.linkbox .lbr{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}.linkbox code{flex:1 1 260px;min-width:0;background:var(--card);border:1px solid var(--sep);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;user-select:all}
+.linkbox .btn{min-height:48px;padding:0 22px;font-size:17px;font-weight:800;white-space:nowrap}
+@media(max-width:600px){.linkbox .btn{flex:1 1 100%}}
+#pinWarn{margin:0 0 16px}
 @media(max-width:600px){.ov{place-items:end center;padding:0}.mo{border-radius:22px 22px 0 0;max-height:92vh}.top{padding-top:16px}.st{min-width:0;flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:.5px solid var(--sep)}.stack td,.stack th{display:flow-root;border:0!important;padding:3px 4px!important;padding-inline-start:6.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink2);font-size:13px}.stack td:empty{display:none}}
@@ -327,10 +334,17 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
 
 <section class="view" id="v-admin" hidden>
   <div class="sechead"><h2>관리자 설정</h2><p class="mute">현황판과 이 화면은 관리자에게만 보여요. 선생님들은 자기 희망서만 볼 수 있어요.</p></div>
+  <p class="sutip warn" id="pinWarn" hidden>🔒 관리자 비밀번호가 아직 설정되지 않았어요. 주소 뒤에 <code>?setup=1</code>을 붙여 설정 안내를 열고, <b>5단계</b>에서 비밀번호를 정한 새 규칙을 [게시]해 주세요.</p>
+  <div class="linkbox"><div class="lbt"><span class="lbi" aria-hidden="true">🔗</span><div><h3>우리 학교 접속 주소</h3><p>이 주소를 선생님들께 보내 주세요. 선생님은 이 주소로 들어와 구글 로그인 후 희망서를 써요.</p></div></div>
+    <div class="lbr"><code id="aLink" title="전체 주소"></code><button type="button" class="btn pri" id="aLinkCopy">📋 주소 복사</button></div></div>
   <div class="ag">
     <div class="card">
+      <h3>희망서 항목</h3><p class="mute">우리 학교 사정에 맞게 희망서 항목을 켜고 끄거나, 이름과 순서를 바꾸거나, 새 항목을 더할 수 있어요. 숨긴 항목에 이미 적힌 내용은 지워지지 않아요.</p>
+      <p class="hint" id="fcSum" style="margin:10px 0 14px"></p><button type="button" class="btn pri" id="fcOpen">희망서 항목 설정</button>
+    </div>
+    <div class="card">
       <h3>희망 받는 방식</h3><p class="mute">지망 수와 반영 연도를 정해요.</p>
-      <p class="sutip warn" id="pinWarn" hidden>🔒 관리자 비밀번호가 아직 설정되지 않았어요. 주소 뒤에 <code>?setup=1</code>을 붙여 설정 안내를 열고, <b>5단계</b>에서 비밀번호를 정한 새 규칙을 [게시]해 주세요.</p><div class="row"><span>우리 학교 접속 주소 (선생님들께 보낼 주소)</span><div class="domrow"><code id="aLink" style="word-break:break-all;font-size:13px"></code><button type="button" class="btn sm2" id="aLinkCopy">📋 복사</button></div></div>
+      
       <div class="row"><span>학교 이름</span><input id="aSchool" maxlength="40" placeholder="예: ○○초등학교"></div>
       <div class="row"><span>기준 학년도</span><input id="aYear" type="number" min="2000" max="2100" style="max-width:140px"></div>
       <div class="row"><span>학년 희망 — 몇 지망까지</span><div class="seg" id="segG"></div></div>
@@ -348,10 +362,6 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
       <h3>업무·부장 목록</h3><p class="mute">한 줄에 하나씩 적어요.</p>
       <div class="row"><span>희망 업무 목록</span><textarea id="aJobs" rows="8"></textarea></div>
       <div class="row" style="display:block"><span style="display:block;margin-bottom:6px">부장 업무 정하기 <small class="mute">· 체크한 업무를 맡은 선생님이 그 업무의 부장이 돼요 (희망서 13·16번 항목에도 쓰여요)</small></span><div class="hjl" id="aHJ"></div></div>
-    </div>
-    <div class="card">
-      <h3>희망서 항목</h3><p class="mute">우리 학교 사정에 맞게 희망서 항목을 켜고 끄거나, 이름과 순서를 바꾸거나, 새 항목을 더할 수 있어요. 숨긴 항목에 이미 적힌 내용은 지워지지 않아요.</p>
-      <p class="hint" id="fcSum" style="margin:10px 0 14px"></p><button type="button" class="btn pri" id="fcOpen">희망서 항목 설정</button>
     </div>
     <div class="card">
       <h3>교직원 명단 <span class="mute" id="rosN" style="font-size:15px;font-weight:600"></span></h3><p class="mute">희망서를 낼 선생님 이름을 한 줄에 한 명씩 넣어요. 엑셀이나 나이스에서 이름 열을 복사해 붙여 넣으면 돼요. 동명이인은 김민수(3-2)처럼 구분해 주세요.</p>
