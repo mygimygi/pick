@@ -215,6 +215,19 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .pick button small{font-size:12px;font-weight:600;color:var(--blue)}
 .pick button[aria-pressed=true]{background:var(--blue);color:#fff}.pick button[aria-pressed=true] small{color:#dbe9ff}
 .mo .sw{background:var(--card)}.mo label.f{margin-top:12px}
+.it.cell{display:contents}.ih+.it.blk{margin-top:8px}.it.blk+.ih,.g+.ih{margin-top:18px}.it.blk+.it.blk,.it.blk+.g,.g+.it.blk{margin-top:16px}
+legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:checked)::before{content:"✓";margin-right:6px;color:var(--blue);font-weight:800}
+.fce{display:grid;gap:12px;margin-top:14px}.fcs{background:var(--card);border-radius:16px;padding:12px 12px 10px}.fcs.off{opacity:.55}
+.fch{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}.fch .no{margin-right:0}.fch input{flex:1 1 180px;min-width:0;font-weight:700}
+.fci{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 6px;border-top:.5px solid var(--sep)}.fci:first-of-type{border-top:0}.fci.off>:not(.fcsw){opacity:.45}
+.fci .nb{min-width:34px;text-align:center;font-size:13px;font-weight:800;color:var(--blue)}.fci .lab{flex:1 1 130px;min-width:0;display:flex;align-items:center;gap:6px}.fci .lab input{flex:1;min-width:0}.fci .lab small{white-space:nowrap;color:var(--ink2);font-weight:600}
+.fci .tg{font-size:12px;font-weight:700;color:var(--ink2);background:var(--fill);border-radius:99px;padding:3px 9px;white-space:nowrap}.fci .tg.core{color:var(--blue)}
+.fci select{width:auto;max-width:150px;min-height:36px;padding:4px 30px 4px 10px;font-size:14px}.fci .ck{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}.fci .ck input{width:18px;height:18px;min-height:0;padding:0;appearance:auto;-webkit-appearance:checkbox;accent-color:var(--blue);margin:0}
+.fci .mv{display:inline-flex;gap:2px}.fci .mv button,.fch .mv button,.fcx{min-width:34px;min-height:34px;border-radius:9px;border:0;background:var(--fill);color:var(--ink);font-weight:700;cursor:pointer}.fci .mv button:disabled,.fch .mv button:disabled{opacity:.3;cursor:default}.fcx{color:var(--red)}
+.fcsw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}.fcsw input{appearance:none;-webkit-appearance:none;width:42px;height:26px;min-height:0;padding:0;border-radius:99px;background:light-dark(#e2e2e7,#39393d);position:relative;cursor:pointer;transition:background .2s}.fcsw input::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s}.fcsw input:checked{background:#34c759}.fcsw input:checked::after{transform:translateX(16px)}
+.fci .opt{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding-left:42px}.fci .opt input{flex:1;min-width:0;font-size:14px}.fci .opt small{color:var(--ink2);white-space:nowrap}
+.fcadd{margin-top:6px;border:0;background:none;color:var(--blue);font-weight:700;font-size:15px;cursor:pointer;padding:6px}
+.fcpv{background:var(--bg);border-radius:16px;margin-top:12px}.fcpv fieldset{margin-bottom:12px}.fcbar{position:sticky;top:-24px;z-index:2;background:var(--bg);margin:-24px -24px 0;padding:16px 24px 10px;border-bottom:.5px solid var(--sep)}
 @media(max-width:600px){.ov{place-items:end center;padding:0}.mo{border-radius:22px 22px 0 0;max-height:92vh}.top{padding-top:16px}.st{min-width:0;flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:.5px solid var(--sep)}.stack td,.stack th{display:flow-root;border:0!important;padding:3px 4px!important;padding-inline-start:6.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink2);font-size:13px}.stack td:empty{display:none}}
@@ -274,96 +287,41 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
   <div class="res" id="myRes" hidden><h3 id="myResT">배정 결과</h3><p id="myResV"></p></div>
   <div class="fintro"><div><h2 id="fTitle">2027학년도 희망서</h2><p class="mute" id="fState">제출 전이에요. 마감 전까지는 몇 번이든 고쳐 낼 수 있어요.</p></div></div>
   <form id="F" autocomplete="off" novalidate>
-  <fieldset><legend><span class="no">1–6</span>인적 사항</legend>
-    <div class="g">
-      <div class="f"><span>1. 성명 <em>*</em></span><div class="nwrap"><input name="name" id="nameIn" maxlength="30" autocomplete="off" placeholder="이름을 쓰면 아래에 추천돼요" role="combobox" aria-autocomplete="list" aria-controls="nameSug"><div class="sug" id="nameSug" role="listbox" hidden></div></div><small id="nameSt" class="nst"></small></div>
-      <label class="f"><span>2. 생년월일</span><input name="birth" type="date"></label>
-      <label class="f"><span>3. 연령</span><output id="age">—</output></label>
-    </div>
-    <div class="g">
-      <div class="f"><span>4. 성별</span><div class="rad"><label><input type="radio" name="sex" value="남">남</label><label><input type="radio" name="sex" value="여">여</label></div></div>
-      <label class="f"><span>5. 현 호봉</span><input name="hob" type="number" min="1" max="40" inputmode="numeric" placeholder="호봉"></label>
-      <label class="f"><span>차기 승급일</span><select name="nxm"></select></label>
-      <label class="f"><span>차기 호봉</span><input name="nxh" type="number" min="1" max="40" inputmode="numeric"></label>
-    </div>
-    <div class="g"><div class="f"><span>6. 소지 자격</span><div class="rad"><label><input type="radio" name="cert" value="초등 1급 정교사">초등 1급 정교사</label><label><input type="radio" name="cert" value="초등 2급 정교사">초등 2급 정교사</label></div></div></div>
-  </fieldset>
-
-  <fieldset><legend><span class="no">7–12</span>경력·연락처·신상</legend>
-    <div class="g">
-      <div class="f"><span>7. 총경력</span><div class="ym"><input name="ty" type="number" min="0" max="45" inputmode="numeric" aria-label="총경력 년"><b>년</b><input name="tm" type="number" min="0" max="11" inputmode="numeric" aria-label="총경력 월"><b>월</b></div></div>
-      <label class="f"><span>본교 발령 연월</span><input name="sd" type="month"></label>
-      <div class="f"><span>본교 재직 <small id="syRef" style="font-weight:500"></small></span><output id="syOut">—</output><input type="hidden" name="sy"></div>
-    </div>
-    <div class="g"><label class="f"><span>8. 현주소</span><input name="addr"></label></div>
-    <div class="g">
-      <label class="f"><span>9. 연락처 · 집</span><input name="tel" type="tel"></label>
-      <label class="f"><span>HP (본인)</span><input name="hp" type="tel"></label>
-      <label class="f"><span>HP (배우자)</span><input name="hp2" type="tel"></label>
-    </div>
-    <div class="g">
-      <label class="f"><span>10. 전입지 · 시군</span><input name="fromCity" placeholder="예: 김해시"></label>
-      <label class="f"><span>전입지 · 학교</span><input name="fromSch" placeholder="예: ○○초등"></label>
-    </div>
-    <div class="g">
-      <label class="f"><span>11. 부부교원 · 성명</span><input name="spN"></label>
-      <label class="f"><span>부부교원 · 소속</span><input name="spS"></label>
-    </div>
-    <div class="g">
-      <label class="f"><span>12. 휴직(출산) 예정 · 종류</span><input name="lvK" placeholder="예: 육아휴직"></label>
-      <label class="f"><span>휴직 기간</span><input name="lvP" placeholder="예: 2027.3.1.~2028.2.28."></label>
-    </div>
-  </fieldset>
-
-  <fieldset><legend><span class="no">13</span>부장교사 경력 (년)</legend>
-    <div class="g" id="headExp"></div>
-    <p class="hint">부장교사 경력 합계 <b id="headSum">0년</b></p>
-  </fieldset>
-
-  <fieldset><legend><span class="no">14</span>최근 경력 — 학년 배정 점수</legend>
-    <div class="scroll"><table class="ht"><thead><tr><th>연도</th><th>담당 학년·전담</th><th class="num">점수</th><th>부장</th><th>업무</th></tr></thead><tbody id="hist"></tbody><tfoot><tr><td colspan="2">계</td><td class="num" id="histSum">0점</td><td colspan="2"></td></tr></tfoot></table></div>
-    <p class="hint" id="histHint"></p>
-  </fieldset>
-
-  <fieldset><legend><span class="no">15</span><span class="yrN">2027</span>학년도 희망 사항</legend>
-    <p class="sub">희망 학년·전담 <span class="mute" style="font-weight:500">(1지망은 꼭 골라 주세요)</span></p>
-    <div class="g" id="gw" style="margin-top:8px"></div>
-    <p class="sub" style="margin-top:18px">희망 업무</p>
-    <div class="g" id="jw" style="margin-top:8px"></div>
-  </fieldset>
-
-  <fieldset><legend><span class="no">16</span><span class="yrN">2027</span>년 부장 희망 <span class="mute" style="font-weight:500;font-size:14px">(희망자만)</span></legend>
-    <div class="g" id="bw"></div>
-  </fieldset>
-
-  <fieldset><legend><span class="no">17</span><span class="yrN">2027</span>년 연구활동 계획</legend>
-    <div class="rad"><label><input type="radio" name="rs" value="연구대회">연구대회</label><label><input type="radio" name="rs" value="연구회">연구회</label><label><input type="radio" name="rs" value="개인연구">개인연구</label><label><input type="radio" name="rs" value="없음">없음</label></div>
-    <div class="g"><label class="f"><span>내용</span><input name="rsT" placeholder="예: 과학탐구 연구회 활동"></label></div>
-  </fieldset>
-
-  <fieldset><legend><span class="no">18</span>통합학급 담임 희망</legend>
-    <div class="g">
+  <div id="fBody"></div>
+  <div class="sticky"><div><span class="sm">내 경력 점수</span> <b id="sScore">0점</b> <span class="sm" id="sWish"></span></div><button class="btn y" id="submitBtn" type="submit">희망서 제출</button></div>
+  </form>
+<div id="itPool" hidden>
+  <div class="it" data-it="name"><div class="f"><span data-lt="{N}{L}{R}"></span><div class="nwrap"><input name="name" id="nameIn" maxlength="30" autocomplete="off" placeholder="이름을 쓰면 아래에 추천돼요" role="combobox" aria-autocomplete="list" aria-controls="nameSug"><div class="sug" id="nameSug" role="listbox" hidden></div></div><small id="nameSt" class="nst"></small></div></div>
+  <div class="it" data-it="birth"><label class="f"><span data-lt="{N}{L}{R}"></span><input name="birth" type="date"></label></div>
+  <div class="it" data-it="age"><label class="f"><span data-lt="{N}{L}"></span><output id="age">—</output></label></div>
+  <div class="it" data-it="sex"><div class="f"><span data-lt="{N}{L}{R}"></span><div class="rad"><label><input type="radio" name="sex" value="남">남</label><label><input type="radio" name="sex" value="여">여</label></div></div></div>
+  <div class="it" data-it="hob"><label class="f"><span data-lt="{N}{L}{R}"></span><input name="hob" type="number" min="1" max="40" inputmode="numeric" placeholder="호봉"></label><label class="f"><span>차기 승급일</span><select name="nxm"></select></label><label class="f"><span>차기 호봉</span><input name="nxh" type="number" min="1" max="40" inputmode="numeric"></label></div>
+  <div class="it" data-it="cert"><div class="f"><span data-lt="{N}{L}{R}"></span><div class="rad"><label><input type="radio" name="cert" value="초등 1급 정교사">초등 1급 정교사</label><label><input type="radio" name="cert" value="초등 2급 정교사">초등 2급 정교사</label></div></div></div>
+  <div class="it" data-it="career"><div class="f"><span data-lt="{N}{L}{R}"></span><div class="ym"><input name="ty" type="number" min="0" max="45" inputmode="numeric" aria-label="총경력 년"><b>년</b><input name="tm" type="number" min="0" max="11" inputmode="numeric" aria-label="총경력 월"><b>월</b></div></div><label class="f"><span>본교 발령 연월</span><input name="sd" type="month"></label><div class="f"><span>본교 재직 <small id="syRef" style="font-weight:500"></small></span><output id="syOut">—</output><input type="hidden" name="sy"></div></div>
+  <div class="it" data-it="addr"><label class="f"><span data-lt="{N}{L}{R}"></span><input name="addr"></label></div>
+  <div class="it" data-it="tel"><label class="f"><span data-lt="{N}{L} · 집{R}"></span><input name="tel" type="tel"></label><label class="f"><span>HP (본인)</span><input name="hp" type="tel"></label><label class="f"><span>HP (배우자)</span><input name="hp2" type="tel"></label></div>
+  <div class="it" data-it="from"><label class="f"><span data-lt="{N}{L} · 시군{R}"></span><input name="fromCity" placeholder="예: 김해시"></label><label class="f"><span data-lt="{L} · 학교"></span><input name="fromSch" placeholder="예: ○○초등"></label></div>
+  <div class="it" data-it="sp"><label class="f"><span data-lt="{N}{L} · 성명{R}"></span><input name="spN"></label><label class="f"><span data-lt="{L} · 소속"></span><input name="spS"></label></div>
+  <div class="it" data-it="lv"><label class="f"><span data-lt="{N}{L} · 종류{R}"></span><input name="lvK" placeholder="예: 육아휴직"></label><label class="f"><span>휴직 기간</span><input name="lvP" placeholder="예: 2027.3.1.~2028.2.28."></label></div>
+  <div class="it" data-it="headx"><div class="g" id="headExp"></div><p class="hint">부장교사 경력 합계 <b id="headSum">0년</b></p></div>
+  <div class="it" data-it="hist"><div class="scroll"><table class="ht"><thead><tr><th>연도</th><th>담당 학년·전담</th><th class="num">점수</th><th>부장</th><th>업무</th></tr></thead><tbody id="hist"></tbody><tfoot><tr><td colspan="2">계</td><td class="num" id="histSum">0점</td><td colspan="2"></td></tr></tfoot></table></div><p class="hint" id="histHint"></p></div>
+  <div class="it" data-it="gw"><div class="g" id="gw"></div></div>
+  <div class="it" data-it="jw"><div class="g" id="jw"></div></div>
+  <div class="it" data-it="bw"><div class="g" id="bw"></div></div>
+  <div class="it" data-it="rs"><div class="rad"><label><input type="radio" name="rs" value="연구대회">연구대회</label><label><input type="radio" name="rs" value="연구회">연구회</label><label><input type="radio" name="rs" value="개인연구">개인연구</label><label><input type="radio" name="rs" value="없음">없음</label></div><div class="g"><label class="f"><span>내용</span><input name="rsT" placeholder="예: 과학탐구 연구회 활동"></label></div></div>
+  <div class="it" data-it="ig"><div class="g">
       <div class="f"><span>희망</span><div class="rad"><label><input type="radio" name="ig" value="O">O</label><label><input type="radio" name="ig" value="X">X</label></div></div>
       <div class="f"><span>특수교사 자격</span><div class="rad"><label><input type="radio" name="sq" value="O">O</label><label><input type="radio" name="sq" value="X">X</label></div></div>
       <label class="f"><span>특수교육 관련 연수 (시간)</span><input name="sqh" type="number" min="0" inputmode="numeric"></label>
-    </div>
-  </fieldset>
-
-  <fieldset><legend><span class="no">19</span><span class="yrN">2027</span>년 본교 자녀</legend>
-    <div class="g g2">
+    </div></div>
+  <div class="it" data-it="kid"><div class="g g2">
       <div class="f"><span>자녀 1</span><div class="kid"><input name="kn0" placeholder="이름 (예: 김하늘)" aria-label="자녀 1 이름"><select name="kg0" aria-label="자녀 1 학년"><option value="">학년</option><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></div><input type="hidden" name="k0"></div>
       <div class="f"><span>자녀 2</span><div class="kid"><input name="kn1" placeholder="이름" aria-label="자녀 2 이름"><select name="kg1" aria-label="자녀 2 학년"><option value="">학년</option><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></div><input type="hidden" name="k1"></div>
       <div class="f"><span>자녀 3</span><div class="kid"><input name="kn2" placeholder="이름" aria-label="자녀 3 이름"><select name="kg2" aria-label="자녀 3 학년"><option value="">학년</option><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></div><input type="hidden" name="k2"></div>
       <div class="f"><span>자녀 4</span><div class="kid"><input name="kn3" placeholder="이름" aria-label="자녀 4 이름"><select name="kg3" aria-label="자녀 4 학년"><option value="">학년</option><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></div><input type="hidden" name="k3"></div>
-    </div>
-  </fieldset>
-
-  <fieldset><legend><span class="no">※</span>기타 사항</legend>
-    <label class="f"><span>건강, 휴직 예정, 명예퇴직 등</span><textarea name="etc"></textarea></label>
-  </fieldset>
-
-  <div class="sticky"><div><span class="sm">내 경력 점수</span> <b id="sScore">0점</b> <span class="sm" id="sWish"></span></div><button class="btn y" id="submitBtn" type="submit">희망서 제출</button></div>
-  </form>
+    </div></div>
+  <div class="it" data-it="etc"><label class="f"><span>건강, 휴직 예정, 명예퇴직 등</span><textarea name="etc"></textarea></label></div>
+</div>
 </div>
 </section>
 
@@ -390,6 +348,10 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
       <h3>업무·부장 목록</h3><p class="mute">한 줄에 하나씩 적어요.</p>
       <div class="row"><span>희망 업무 목록</span><textarea id="aJobs" rows="8"></textarea></div>
       <div class="row" style="display:block"><span style="display:block;margin-bottom:6px">부장 업무 정하기 <small class="mute">· 체크한 업무를 맡은 선생님이 그 업무의 부장이 돼요 (희망서 13·16번 항목에도 쓰여요)</small></span><div class="hjl" id="aHJ"></div></div>
+    </div>
+    <div class="card">
+      <h3>희망서 항목</h3><p class="mute">우리 학교 사정에 맞게 희망서 항목을 켜고 끄거나, 이름과 순서를 바꾸거나, 새 항목을 더할 수 있어요. 숨긴 항목에 이미 적힌 내용은 지워지지 않아요.</p>
+      <p class="hint" id="fcSum" style="margin:10px 0 14px"></p><button type="button" class="btn pri" id="fcOpen">희망서 항목 설정</button>
     </div>
     <div class="card">
       <h3>교직원 명단 <span class="mute" id="rosN" style="font-size:15px;font-weight:600"></span></h3><p class="mute">희망서를 낼 선생님 이름을 한 줄에 한 명씩 넣어요. 엑셀이나 나이스에서 이름 열을 복사해 붙여 넣으면 돼요. 동명이인은 김민수(3-2)처럼 구분해 주세요.</p>
@@ -429,7 +391,100 @@ function norm(c){
   const gIn=Array.isArray(o.grades)?o.grades:[];
   o.grades=DEF.grades.map(d=>{const f=gIn.find(g=>g&&g.n===d.n);const cp=f?Math.round(Number(f.cap)):0;return{n:d.n,s:f?Number(f.s)||0:d.s,cap:cp>0&&cp<100?cp:0}});
   const L=a=>Array.isArray(a)?[...new Set(a.map(x=>String(x).trim().slice(0,30)).filter(Boolean))]:[];
-  o.jobs=L(o.jobs);o.heads=L(o.heads);{const src=o.headJob&&typeof o.headJob==='object'?o.headJob:{},g=h=>typeof src[h]==='string'?src[h]:(o.jobs.find(j=>j.startsWith(h)&&/기획/.test(j))||o.jobs.find(j=>j.startsWith(h))||'');o.heads=[...new Set(o.heads.map(h=>o.jobs.includes(h)?h:g(h)).filter(h=>h&&o.jobs.includes(h)))].sort((a,b)=>o.jobs.indexOf(a)-o.jobs.indexOf(b));delete o.headJob}o.roster=L(o.roster);delete o.subs;o.open=o.open!==false;o.deadline=String(o.deadline||'');o.school=String(o.school||'').trim().slice(0,40);return o}
+  o.jobs=L(o.jobs);o.heads=L(o.heads);{const src=o.headJob&&typeof o.headJob==='object'?o.headJob:{},g=h=>typeof src[h]==='string'?src[h]:(o.jobs.find(j=>j.startsWith(h)&&/기획/.test(j))||o.jobs.find(j=>j.startsWith(h))||'');o.heads=[...new Set(o.heads.map(h=>o.jobs.includes(h)?h:g(h)).filter(h=>h&&o.jobs.includes(h)))].sort((a,b)=>o.jobs.indexOf(a)-o.jobs.indexOf(b));delete o.headJob}o.roster=L(o.roster);delete o.subs;o.open=o.open!==false;o.deadline=String(o.deadline||'');o.school=String(o.school||'').trim().slice(0,40);o.form=normForm(o.form);return o}
+/* ---------- 희망서 항목 설정 ----------
+   묶음(sec)마다 항목(it)을 담아요. 기본 항목은 끄고·이름 바꾸고·순서 바꾸기, 학교 추가 항목은 더하고 지울 수 있어요.
+   k:'list' = 항목마다 번호, k:'one' = 묶음 전체에 번호 하나, nonum = 번호 없음(※)
+   c = 한 줄에서 차지하는 칸 수(0이면 덩어리 항목), solo = 한 줄 혼자 */
+const SECDEF=[{id:'per',t:'인적 사항',k:'list'},{id:'car',t:'경력·연락처·신상',k:'list'},{id:'hx',t:'부장교사 경력 (년)',k:'one'},{id:'hs',t:'최근 경력 — 학년 배정 점수',k:'one'},
+  {id:'wish',t:'희망 사항',k:'one',pre:'학년도'},{id:'bws',t:'부장 희망',k:'one',pre:'년'},{id:'rss',t:'연구활동 계획',k:'one',pre:'년'},{id:'igs',t:'통합학급 담임 희망',k:'one'},{id:'kids',t:'본교 자녀',k:'one',pre:'년'},{id:'etcs',t:'기타 사항',k:'one',nonum:1}];
+const ITDEF=[
+  {id:'name',sec:'per',l:'성명',core:1,noReq:1,c:2,f:['name']},
+  {id:'birth',sec:'per',l:'생년월일',c:1,f:['birth']},
+  {id:'age',sec:'per',l:'연령',c:1,noReq:1,auto:'생년월일로 자동 계산'},
+  {id:'sex',sec:'per',l:'성별',c:1,f:['sex']},
+  {id:'hob',sec:'per',l:'현 호봉',c:3,f:['hob'],tip:'차기 승급일·차기 호봉 포함'},
+  {id:'cert',sec:'per',l:'소지 자격',c:1,solo:1,f:['cert']},
+  {id:'career',sec:'car',l:'총경력',c:3,solo:1,f:['ty','tm','sd'],tip:'본교 발령·재직 기간 포함'},
+  {id:'addr',sec:'car',l:'현주소',c:1,solo:1,f:['addr']},
+  {id:'tel',sec:'car',l:'연락처',c:3,solo:1,f:['tel','hp','hp2'],tip:'집·본인·배우자 전화'},
+  {id:'from',sec:'car',l:'전입지',c:2,solo:1,f:['fromCity','fromSch']},
+  {id:'sp',sec:'car',l:'부부교원',c:2,solo:1,f:['spN','spS']},
+  {id:'lv',sec:'car',l:'휴직(출산) 예정',c:2,solo:1,f:['lvK','lvP']},
+  {id:'headx',sec:'hx',l:'부장교사 경력 (년)',tab:'부장교사 경력',noReq:1,c:0},
+  {id:'hist',sec:'hs',l:'최근 경력 — 학년 배정 점수',tab:'최근 경력',core:1,noReq:1,c:0,tip:'배정판 점수 계산에 쓰여요'},
+  {id:'gw',sec:'wish',l:'희망 학년·전담',core:1,noReq:1,c:0,nt:'(1지망은 꼭 골라 주세요)',pre:'학년도',tip:'배정판에 쓰여요'},
+  {id:'jw',sec:'wish',l:'희망 업무',core:1,c:0,pre:'학년도',f:['j0'],tip:'배정판에 쓰여요'},
+  {id:'bw',sec:'bws',l:'부장 희망',c:0,nt:'(희망자만)',pre:'년',f:['b0']},
+  {id:'rs',sec:'rss',l:'연구활동 계획',tab:'연구활동',c:0,pre:'년',f:['rs']},
+  {id:'ig',sec:'igs',l:'통합학급 담임 희망',tab:'통합학급',c:0,f:['ig']},
+  {id:'kid',sec:'kids',l:'본교 자녀',core:1,noReq:1,c:0,pre:'년',tip:'배정판 자녀 표시에 쓰여요'},
+  {id:'etc',sec:'etcs',l:'기타 사항',c:0,f:['etc']}];
+const ITD=Object.fromEntries(ITDEF.map(d=>[d.id,d])),SECD=Object.fromEntries(SECDEF.map(d=>[d.id,d]));
+const CTYPES=[['text','짧은 글'],['long','긴 글'],['one','하나 고르기'],['multi','여러 개 고르기'],['yn','예·아니오'],['date','날짜']];
+const fcId=p=>p+Math.random().toString(36).slice(2,8).padEnd(6,'0');
+function normForm(f){
+  f=f&&typeof f==='object'?f:{};const T=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
+  const sec=[],seenS=new Set();
+  (Array.isArray(f.sec)?f.sec:[]).forEach(s=>{if(!s||typeof s.id!=='string'||seenS.has(s.id))return;
+    if(SECD[s.id]){seenS.add(s.id);sec.push({id:s.id,t:T(s.t,40)||SECD[s.id].t})}
+    else if(/^s_[a-z0-9]{3,12}$/.test(s.id)){seenS.add(s.id);sec.push({id:s.id,t:T(s.t,40)||'새 묶음',cust:true})}});
+  SECDEF.forEach((d,i)=>{if(seenS.has(d.id))return;const prev=SECDEF.slice(0,i).reverse().find(p=>seenS.has(p.id));const at=prev?sec.findIndex(s=>s.id===prev.id)+1:0;sec.splice(at,0,{id:d.id,t:d.t});seenS.add(d.id)});
+  const it=[],seenI=new Set();
+  (Array.isArray(f.it)?f.it:[]).forEach(x=>{if(!x||typeof x.id!=='string'||seenI.has(x.id))return;const d=ITD[x.id];
+    if(d){seenI.add(x.id);it.push({id:x.id,sec:d.sec,on:d.core?true:x.on!==false,l:T(x.l,40)||d.l,req:d.noReq?false:!!x.req});return}
+    if(!/^c_[a-z0-9]{3,12}$/.test(x.id))return;const ty=CTYPES.some(c=>c[0]===x.type)?x.type:'text';
+    const op=[...new Set((Array.isArray(x.opts)?x.opts:String(x.opts||'').split(',')).map(v=>T(v,30)).filter(Boolean))].slice(0,12);
+    seenI.add(x.id);it.push({id:x.id,cust:true,sec:seenS.has(x.sec)?x.sec:'etcs',type:ty,on:x.on!==false,l:T(x.l,40)||'새 항목',req:!!x.req,opts:op})});
+  ITDEF.forEach(d=>{if(seenI.has(d.id))return;const last=it.map(x=>x.sec).lastIndexOf(d.sec);const prevDef=ITDEF.slice(0,ITDEF.indexOf(d)).reverse().find(p=>seenI.has(p.id)&&p.sec===d.sec);
+    const at=prevDef?it.findIndex(x=>x.id===prevDef.id)+1:(last>=0?it.findIndex(x=>x.sec===d.sec):it.length);it.splice(at,0,{id:d.id,sec:d.sec,on:true,l:d.l,req:false});seenI.add(d.id)});
+  return{sec,it}}
+const FC=()=>S.form&&Array.isArray(S.form.it)?S.form:(S.form=normForm(S.form));
+const itOn=(x,fc)=>x.on&&!(x.id==='age'&&!(fc.it.find(y=>y.id==='birth')||{}).on);
+const isCell=x=>x.cust||ITD[x.id].c>0;
+const cellW=x=>x.cust?(['long','one','multi'].includes(x.type)?4:1):ITD[x.id].c;
+const isSolo=x=>x.cust?['long','one','multi'].includes(x.type):!!ITD[x.id].solo;
+const secKind=s=>s.cust?'list':SECD[s.id].k;
+const yrPre=(p,Y)=>p?`${Y}${p} `:'';
+/* 화면에 보일 묶음·항목과 번호를 정해요 */
+function formPlan(fc){fc=fc||FC();let n=0;const out=[];
+  for(const s of fc.sec){const its=fc.it.filter(x=>x.sec===s.id&&itOn(x,fc));if(!its.length)continue;const d=SECD[s.id]||{},kind=secKind(s);let num,items;
+    if(d.nonum){num='※';items=its.map(i=>({i,n:''}))}
+    else if(kind==='one'){num=String(++n);items=its.map(i=>({i,n:''}))}
+    else{const a=n+1;items=its.map(i=>({i,n:String(++n)}));num=a===n?String(a):`${a}–${n}`}
+    const single=kind==='one'&&its.length===1,id0=single?ITD[its[0].id]:null;
+    out.push({s,num,items,single,kind,pre:single?(id0?id0.pre:''):d.pre,title:single?its[0].l:s.t,nt:single&&id0?id0.nt||'':''})}
+  return out}
+const reqMark=x=>x.req?' <em>*</em>':'';
+function custHTML(x,nm){const n=`c_${x.id.slice(2)}`,lab=`<span data-lt="{N}{L}{R}"></span>`;nm=nm!==false;const N=nm?` name="${n}"`:'';
+  if(x.type==='long')return `<label class="f">${lab}<textarea${N}></textarea></label>`;
+  if(x.type==='date')return `<label class="f">${lab}<input type="date"${N}></label>`;
+  if(x.type==='yn'||x.type==='one'){const o=x.type==='yn'?['예','아니오']:x.opts.length?x.opts:['선택지를 정해 주세요'];return `<div class="f">${lab}<div class="rad">${o.map(v=>`<label><input type="radio"${N} value="${esc(v)}">${esc(v)}</label>`).join('')}</div></div>`}
+  if(x.type==='multi'){const o=x.opts.length?x.opts:['선택지를 정해 주세요'];return `<div class="f">${lab}<div class="rad mul">${o.map(v=>`<label><input type="checkbox"${N} value="${esc(v)}">${esc(v)}</label>`).join('')}</div></div>`}
+  return `<label class="f">${lab}<input maxlength="200"${N}></label>`}
+const cKey=x=>'c_'+x.id.slice(2);
+/* 묶음·항목을 실제 희망서 칸으로 배치 (기본 항목은 itPool의 노드를 옮겨 와서 입력 상태·이벤트를 그대로 둬요) */
+function layoutInto(target,fc,node){
+  const plan=formPlan(fc),Y=S.year;target.innerHTML='';
+  for(const P of plan){const fs=document.createElement('fieldset');
+    fs.innerHTML=`<legend><span class="no">${esc(P.num)}</span>${yrPre(P.pre,Y)}${esc(P.title)}${P.single?reqMark(P.items[0].i):''}${P.nt?` <span class="mute" style="font-weight:500;font-size:14px">${esc(P.nt)}</span>`:''}</legend>`;
+    let row=null,rowW=0,rowSolo=false;const multi=!P.single;
+    for(const {i:x,n} of P.items){const el=node(x);if(!el)continue;
+      const lt=s=>s.replace('{N}',()=>n?n+'. ':'').replace('{L}',()=>esc(x.l)).replace('{R}',()=>reqMark(x));
+      el.querySelectorAll('[data-lt]').forEach(sp=>sp.innerHTML=lt(sp.dataset.lt));
+      if(isCell(x)){const w=cellW(x),solo=isSolo(x);
+        if(!row||solo||rowSolo||rowW+w>4){row=document.createElement('div');row.className='g';fs.appendChild(row);rowW=0;rowSolo=solo}
+        el.className='it cell';row.appendChild(el);rowW+=w}
+      else{row=null;el.className='it blk';
+        if(multi){const h=document.createElement('p');h.className='sub ih';const d=ITD[x.id]||{};h.innerHTML=`${n?esc(n)+'. ':''}${esc(x.l)}${reqMark(x)}${d.nt?` <span class="mute" style="font-weight:500">${esc(d.nt)}</span>`:''}`;fs.appendChild(h)}
+        fs.appendChild(el)}}
+    target.appendChild(fs)}
+  return plan}
+function layoutForm(){
+  const pool=$('#itPool');$$('#F .it').forEach(n=>pool.appendChild(n));$$('#itPool .it[data-c]').forEach(n=>n.remove());
+  const fc=FC();
+  layoutInto($('#fBody'),fc,x=>{if(x.cust){const d=document.createElement('div');d.className='it';d.dataset.it=x.id;d.dataset.c='1';d.innerHTML=custHTML(x);return d}return pool.querySelector(`.it[data-it="${x.id}"]`)});
+}
 const gs=n=>{const g=S.grades.find(x=>x.n===n);return g?g.s:0};
 const wishList=()=>S.grades.map(g=>g.n);
 const years=()=>Array.from({length:S.histN},(_,i)=>S.year-1-i);
@@ -497,10 +552,17 @@ $('#prMany').onclick=async()=>{
   ckSync(visIds)};
 
 /* ---------- 희망서 ---------- */
-function collect(){const o={};for(const el of F.elements){if(!el.name)continue;if(el.type==='radio'){if(el.checked)o[el.name]=el.value;else if(!(el.name in o))o[el.name]=''}else o[el.name]=el.value}return o}
-function fill(o){if(!o)return;o=Object.assign({},o);[0,1,2,3].forEach(i=>{if(o['kn'+i]===undefined&&o['k'+i]){const m=/^(.*?)\s*\(([1-6]학년)\)\s*$/.exec(o['k'+i]);o['kn'+i]=m?m[1]:o['k'+i];o['kg'+i]=m?m[2]:''}});for(const el of F.elements){if(!el.name||!(el.name in o))continue;const v=o[el.name]==null?'':String(o[el.name]);if(el.type==='radio')el.checked=v===el.value;else el.value=v}}
+/* 숨긴 항목의 값은 지난번 낸 내용(mine)을 그대로 가져가서 지워지지 않게 해요 */
+function collect(){const o=Object.assign({},mine||{}),seen=new Set(),cb={};delete o.t;
+  for(const el of F.elements){if(!el.name)continue;const k=el.name;
+    if(el.type==='radio'){if(!seen.has(k)){seen.add(k);o[k]=''}if(el.checked)o[k]=el.value}
+    else if(el.type==='checkbox'){(cb[k]=cb[k]||[]);if(el.checked)cb[k].push(el.value)}
+    else o[k]=el.value}
+  for(const k in cb)o[k]=cb[k].join(', ');return o}
+function fill(o){if(!o)return;o=Object.assign({},o);[0,1,2,3].forEach(i=>{if(o['kn'+i]===undefined&&o['k'+i]){const m=/^(.*?)\s*\(([1-6]학년)\)\s*$/.exec(o['k'+i]);o['kn'+i]=m?m[1]:o['k'+i];o['kg'+i]=m?m[2]:''}});for(const el of F.elements){if(!el.name||!(el.name in o))continue;const v=o[el.name]==null?'':String(o[el.name]);if(el.type==='radio')el.checked=v===el.value;else if(el.type==='checkbox')el.checked=v.split(', ').includes(el.value);else el.value=v}}
 function buildForm(){
   const keep=built?collect():mine;
+  layoutForm();
   F.elements.nxm.innerHTML=opts(Array.from({length:12},(_,i)=>(i+1)+'월'),'월 선택');
   $('#headExp').innerHTML=S.heads.map(h=>`<label class="f"><span>${esc(h)}</span><input type="number" min="0" max="40" inputmode="numeric" name="bx:${esc(h)}" placeholder="0"></label>`).join('');
   const gl=S.grades.map(g=>g.n);
@@ -523,7 +585,7 @@ function recalc(){
   [0,1,2,3].forEach(i=>{const n=(o['kn'+i]||'').trim(),g=o['kg'+i]||'';F.elements['k'+i].value=n?n+(g?`(${g})`:''):''});
   {const mm=/^(\d{4})-(\d\d)$/.exec(o.sd||''),Y=S.year,last=new Date(Y,2,0).getDate();let t='—';
    if(mm){const n=(Y*12+2)-(+mm[1]*12+ +mm[2])+1;if(n>0)t=(Math.floor(n/12)?Math.floor(n/12)+'년 ':'')+(n%12?n%12+'개월':'')}
-   $('#syOut').textContent=t;$('#syRef').textContent=`(${Y}. 2. ${last}. 기준, 자동 계산)`;F.elements.sy.value=t==='—'?'':t.trim()}
+   $('#syOut').textContent=t;$('#syRef').textContent=`(${Y}. 2. ${last}. 기준, 자동 계산)`;if(F.elements.sy)F.elements.sy.value=t==='—'?'':t.trim()}
   $('#sWish').textContent=o.g0?`· 학년 1지망 ${o.g0}`:'';
   for(const grp of ['g','j','b']){const sel=$$(`[data-grp="${grp}"]`),used=sel.map(s=>s.value);
     sel.forEach((s,i)=>[...s.options].forEach(op=>op.disabled=!!op.value&&used.some((u,k)=>k!==i&&u===op.value)))}
@@ -538,6 +600,8 @@ F.addEventListener('submit',async e=>{
   e.preventDefault();const o=collect();
   if(!o.name.trim()){toast('성명을 입력해 주세요');F.elements.name.focus();return}
   if(!o.g0){toast('학년 희망 1지망은 꼭 골라 주세요');F.elements.g0.focus();return}
+  for(const P of formPlan())for(const {i:x} of P.items){if(!x.req)continue;const ks=x.cust?[cKey(x)]:(ITD[x.id].f||[]);
+    if(ks.length&&!ks.some(k=>String(o[k]??'').trim())){toast(`'${x.l}' 항목을 적어 주세요`);const el=F.elements[ks[0]];const f=el&&(el.length&&!el.tagName?el[0]:el);if(f){f.scrollIntoView({block:'center'});try{f.focus({preventScroll:true})}catch{}}return}}
   if(!db||!uid){toast('지금은 저장할 수 없어요. 로그인 상태를 확인해 주세요');return}
   const hy={};for(const k in o)if(k.startsWith('h_')&&o[k])hy[k.slice(2)]=o[k];
   const sum={name:o.name.trim().slice(0,30),bw:[o.b0||'',o.b1||'',o.b2||''],hy,gw:pick([...Array(6)].map((_,i)=>o['g'+i]||''),6),jw:pick([...Array(6)].map((_,i)=>o['j'+i]||''),6),t:Date.now()};
@@ -553,7 +617,7 @@ function renderAdmin(){
   seg('#segG',A.gradeN,6,'gradeN');seg('#segJ',A.jobN,6,'jobN');seg('#segH',A.histN,5,'histN');
   $('#aYear').value=A.year;$('#aSchool').value=A.school||'';$('#aOpen').checked=A.open;$('#aDead').value=A.deadline;
   $('#aGrades').innerHTML=A.grades.map((g,i)=>`<tr><th scope="row">${esc(g.n)}</th><td><input type="number" step="0.5" data-gi="${i}" data-f="s" value="${esc(g.s)}" aria-label="${esc(g.n)} 점수"></td><td><div class="ym"><input type="number" min="0" max="99" inputmode="numeric" data-gi="${i}" data-f="cap" value="${g.cap||''}" placeholder="—" aria-label="${esc(g.n)} 학급 수"><b>${g.n==='전담'?'명':'반'}</b></div></td></tr>`).join('');
-  $('#aJobs').value=A.jobs.join('\n');renderHJ();$('#aRoster').value=(A.roster||[]).join('\n');$('#rosN').textContent=(A.roster||[]).filter(x=>x.trim()).length?`${(A.roster||[]).filter(x=>x.trim()).length}명`:'';markA(aDirty);
+  $('#aJobs').value=A.jobs.join('\n');renderHJ();$('#fcSum').textContent=fcSummary(normForm(A.form));$('#aRoster').value=(A.roster||[]).join('\n');$('#rosN').textContent=(A.roster||[]).filter(x=>x.trim()).length?`${(A.roster||[]).filter(x=>x.trim()).length}명`:'';markA(aDirty);
 }
 function markA(v){aDirty=v;$('#aDirty').textContent=v?'저장하지 않은 변경이 있어요':''}
 $('#v-admin').addEventListener('click',e=>{const b=e.target.closest('[data-k]');
@@ -576,6 +640,81 @@ $('#aSave').onclick=async()=>{
   try{await db.doc('config/settings').set(c);markA(false);toast('설정을 저장했어요')}catch(e){toast('저장하지 못했어요 — 관리자 계정인지 확인해 주세요')}
   $('#aSave').disabled=false;
 };
+
+/* ---------- 희망서 항목 설정 (관리자) ---------- */
+let FD=null;
+function fcSummary(f){const on=f.it.filter(x=>itOn(x,f)).length,off=f.it.filter(x=>!x.on).length,cu=f.it.filter(x=>x.cust).length;return `보이는 항목 ${on}개 · 숨긴 항목 ${off}개 · 학교에서 더한 항목 ${cu}개`}
+const fcSecLabel=s=>{const its=FD.it.filter(x=>x.sec===s.id);return !s.cust&&SECD[s.id].k==='one'&&its.length===1?its[0].l:s.t};
+function fcEdit(){
+  {const ae=document.activeElement;if(ae&&$('#mo').contains(ae)&&ae!==document.body)ae.blur()}
+  const mo=$('#mo'),top=mo.scrollTop,Y=A.year||S.year,plan=formPlan(FD),num={},sn={};plan.forEach(P=>{sn[P.s.id]=P.num;P.items.forEach(({i,n})=>num[i.id]=n)});
+  const secOpts=cur=>FD.sec.map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(fcSecLabel(s))}</option>`).join('');
+  const row=x=>{const d=ITD[x.id]||{},cu=!!x.cust,pre=!cu&&d.pre&&SECD[x.sec].k==='one'&&FD.it.filter(y=>y.sec===x.sec).length===1?SECD[x.sec].pre||d.pre:'';
+    const sib=FD.it.filter(y=>y.sec===x.sec),k=sib.indexOf(x);
+    return `<div class="fci${x.on?'':' off'}" data-i="${esc(x.id)}"><span class="nb">${num[x.id]?esc(num[x.id])+'.':''}</span>
+      <span class="lab">${pre?`<small>${Y}${pre}</small>`:''}<input data-l value="${esc(x.l)}" maxlength="40" placeholder="${esc(cu?'항목 이름':d.l)}" aria-label="항목 이름"></span>
+      ${d.core?`<span class="tg core" title="${esc(d.tip||'')}">꼭 필요${d.tip?' · '+esc(d.tip):''}</span>`:''}${!d.core&&(d.auto||d.tip)?`<span class="tg">${esc(d.auto||d.tip)}</span>`:''}
+      ${cu?`<select data-ty aria-label="항목 종류">${CTYPES.map(([v,t])=>`<option value="${v}"${v===x.type?' selected':''}>${t}</option>`).join('')}</select><select data-sec aria-label="들어갈 묶음">${secOpts(x.sec)}</select>`:''}
+      ${d.noReq?'':`<label class="ck"><input type="checkbox" data-rq${x.req?' checked':''}>필수</label>`}
+      ${d.core?'':`<label class="fcsw"><input type="checkbox" data-on${x.on?' checked':''}>${x.on?'보이기':'숨김'}</label>`}
+      <span class="mv"><button type="button" data-up title="위로"${k>0?'':' disabled'}>↑</button><button type="button" data-dn title="아래로"${k<sib.length-1?'':' disabled'}>↓</button></span>
+      ${cu?'<button type="button" class="fcx" data-del title="이 항목 지우기">✕</button>':''}
+      ${cu&&(x.type==='one'||x.type==='multi')?`<div class="opt"><small>선택지</small><input data-op value="${esc(x.opts.join(', '))}" placeholder="쉼표(,)로 나눠 적어요. 예: 상, 중, 하"></div>`:''}</div>`};
+  const secs=FD.sec.map((s,si)=>{const its=FD.it.filter(x=>x.sec===s.id),d=SECD[s.id]||{},showT=s.cust||d.k==='list'||its.length>1,on=its.some(x=>itOn(x,FD));
+    return `<section class="fcs${on?'':' off'}" data-s="${esc(s.id)}"><div class="fch"><span class="no">${esc(sn[s.id]||'–')}</span>
+      ${showT?`${d.pre?`<small class="mute" style="font-weight:700">${Y}${d.pre}</small>`:''}<input data-st value="${esc(s.t)}" maxlength="40" placeholder="묶음 이름" aria-label="묶음 이름">`:'<span style="flex:1"></span>'}
+      <span class="mv"><button type="button" data-su title="묶음을 위로"${si>0?'':' disabled'}>↑</button><button type="button" data-sd title="묶음을 아래로"${si<FD.sec.length-1?'':' disabled'}>↓</button></span>
+      ${s.cust?'<button type="button" class="fcx" data-sdel title="이 묶음 지우기">✕</button>':''}</div>
+      ${its.map(row).join('')||'<p class="mute" style="padding:6px">아직 항목이 없어요</p>'}
+      <button type="button" class="fcadd" data-add>＋ 이 묶음에 항목 추가</button></section>`}).join('');
+  mo.style.maxWidth='860px';
+  mo.innerHTML=`<div id="fcRoot"><h3>희망서 항목 설정</h3><p class="mute">켜고 끄기, 이름 바꾸기, 필수 표시, 순서 바꾸기를 할 수 있어요. 번호는 저절로 다시 매겨져요.<br>‘꼭 필요’ 항목은 배정판 계산에 쓰여서 끌 수 없어요. 숨긴 항목에 이미 적힌 내용은 지워지지 않고 남아 있어요.</p>
+    <p class="hint" style="margin-top:8px">${fcSummary(FD)}</p>
+    <div class="fce">${secs}</div><button type="button" class="fcadd" data-addsec style="margin-top:10px">＋ 새 묶음 추가</button>
+    <div class="savebar"><button type="button" class="btn" id="fcDef">기본 양식으로 되돌리기</button><button type="button" class="btn" id="fcPv">선생님 화면 미리 보기</button><span style="flex:1"></span><button type="button" class="btn" data-close>취소</button><button type="button" class="btn pri" id="fcSave">저장</button></div></div>`;
+  $('#ov').hidden=false;mo.scrollTop=top;
+  const R=$('#fcRoot'),itOf=e=>{const r=e.target.closest('[data-i]');return r&&FD.it.find(x=>x.id===r.dataset.i)},secOf=e=>{const r=e.target.closest('[data-s]');return r&&FD.sec.find(x=>x.id===r.dataset.s)};
+  R.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-l]')){const x=itOf(e);if(x)x.l=t.value}else if(t.matches('[data-st]')){const s2=secOf(e);if(s2)s2.t=t.value}});
+  R.addEventListener('change',e=>{const t=e.target,x=itOf(e);
+    if(t.matches('[data-l]')||t.matches('[data-st]'))return;
+    if(!x)return;
+    if(t.matches('[data-on]'))x.on=t.checked;else if(t.matches('[data-rq]'))x.req=t.checked;
+    else if(t.matches('[data-ty]')){x.type=t.value;if(x.type!=='one'&&x.type!=='multi')x.opts=x.opts||[]}
+    else if(t.matches('[data-op]'))x.opts=[...new Set(t.value.split(',').map(v=>v.trim().slice(0,30)).filter(Boolean))].slice(0,12);
+    else if(t.matches('[data-sec]')){FD.it.splice(FD.it.indexOf(x),1);x.sec=t.value;const last=FD.it.map(y=>y.sec).lastIndexOf(x.sec);FD.it.splice(last+1,0,x)}
+    fcEdit()});
+  R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=itOf(e),s2=secOf(e);
+    if(b.matches('[data-up],[data-dn]')&&x){const sib=FD.it.filter(y=>y.sec===x.sec),k=sib.indexOf(x),o=sib[k+(b.matches('[data-up]')?-1:1)];if(!o)return;const a=FD.it.indexOf(x),c=FD.it.indexOf(o);FD.it[a]=o;FD.it[c]=x;fcEdit()}
+    else if(b.matches('[data-su],[data-sd]')&&s2){const a=FD.sec.indexOf(s2),c=a+(b.matches('[data-su]')?-1:1);if(c<0||c>=FD.sec.length)return;[FD.sec[a],FD.sec[c]]=[FD.sec[c],FD.sec[a]];fcEdit()}
+    else if(b.matches('[data-del]')&&x){FD.it.splice(FD.it.indexOf(x),1);fcEdit();toast(`'${x.l}' 항목을 지웠어요. 이미 적힌 내용은 남아 있어요`)}
+    else if(b.matches('[data-sdel]')&&s2){FD.it=FD.it.filter(y=>y.sec!==s2.id);FD.sec.splice(FD.sec.indexOf(s2),1);fcEdit()}
+    else if(b.matches('[data-add]')&&s2)fcAdd(s2.id);
+    else if(b.matches('[data-addsec]')){const id=fcId('s_'),at=FD.sec.findIndex(y=>y.id==='etcs');FD.sec.splice(at<0?FD.sec.length:at,0,{id,t:'새 묶음',cust:true});fcAdd(id);const inp=$(`[data-s="${id}"] [data-st]`);if(inp)inp.scrollIntoView({block:'center'})}
+    else if(b.id==='fcDef'){FD=normForm(null);fcEdit();toast('기본 양식으로 되돌렸어요. [저장]을 눌러야 반영돼요')}
+    else if(b.id==='fcPv')fcPreview();
+    else if(b.id==='fcSave')fcSave(b)});
+}
+function fcAdd(sid){const x={id:fcId('c_'),cust:true,sec:sid,type:'text',on:true,l:'새 항목',req:false,opts:[]},last=FD.it.map(y=>y.sec).lastIndexOf(sid);FD.it.splice(last+1,0,x);fcEdit();
+  const inp=$(`[data-i="${x.id}"] [data-l]`);if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select()}}
+function fcPreview(){
+  const f=normForm(FD),mo=$('#mo');
+  mo.innerHTML=`<div class="fcbar"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn" id="fcBack">← 설정으로 돌아가기</button><span class="mute">선생님에게 보일 모습이에요. 여기서 적은 내용은 저장되지 않아요.</span></div></div>
+    <div class="fcpv"><h2 style="margin:16px 4px 12px">${esc(A.year||S.year)}학년도 희망서</h2><div id="fcPvBody"></div></div>`;
+  mo.scrollTop=0;
+  layoutInto($('#fcPvBody'),f,x=>{let el;
+    if(x.cust){el=document.createElement('div');el.innerHTML=custHTML(x,false)}else{const src=document.querySelector(`.it[data-it="${x.id}"]`);if(!src)return null;el=src.cloneNode(true)}
+    el.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));el.querySelectorAll('[name]').forEach(n=>n.setAttribute('name','pv_'+n.getAttribute('name')));
+    el.querySelectorAll('.rad').forEach((r,i)=>{const g='pvg_'+x.id+'_'+i;r.querySelectorAll('input').forEach(n=>{if(!n.name)n.name=g})});
+    el.querySelectorAll('.sug,.nst').forEach(n=>n.remove());return el});
+  $('#fcBack').onclick=fcEdit}
+async function fcSave(b){
+  const f=normForm(FD);const bad=f.it.find(x=>x.cust&&x.on&&(x.type==='one'||x.type==='multi')&&!x.opts.length);
+  if(bad){toast(`'${bad.l}' 항목의 선택지를 적어 주세요`);return}
+  if(!db){toast('저장소에 연결되어 있지 않아요');return}
+  b.disabled=true;
+  try{await db.doc('config/settings').set(norm(Object.assign(clone(S),{form:f})));A.form=clone(f);$('#ov').hidden=true;$('#fcSum').textContent=fcSummary(f);toast('희망서 항목을 저장했어요. 선생님 희망서에 바로 반영돼요')}
+  catch{toast('저장하지 못했어요 — 관리자 계정인지 확인해 주세요');b.disabled=false}}
+$('#fcOpen').onclick=()=>{FD=normForm(clone(A.form||S.form));fcEdit()};
 /* ---------- 명단 대조 ---------- */
 let LINKS={};
 const nz=x=>String(x||'').replace(/\s+/g,'');
@@ -611,9 +750,9 @@ $('#subs').addEventListener('click',async e=>{
 $('#csv').onclick=async()=>{
   let forms={};try{(await db.collection('forms').get()).docs.forEach(d=>forms[d.id]=d.data())}catch{}
   const yrs=years(),G=S.gradeN,J=S.jobN;
-  const head=['성명','경력점수',...yrs.map(y=>y+'년 학년'),...Array.from({length:G},(_,i)=>`학년${i+1}지망`),...Array.from({length:J},(_,i)=>`업무${i+1}지망`),...Object.keys(LB).filter(k=>k!=='name').map(k=>LB[k]),...S.heads.map(h=>h+'부장 경력'),'제출시각'];
+  const head=['성명','경력점수',...yrs.map(y=>y+'년 학년'),...Array.from({length:G},(_,i)=>`학년${i+1}지망`),...Array.from({length:J},(_,i)=>`업무${i+1}지망`),...Object.keys(LB).filter(k=>k!=='name').map(k=>LB[k]),...S.heads.map(h=>h+'부장 경력'),...FC().it.filter(x=>x.cust).map(x=>x.l),'제출시각'];
   const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const rows=W.map(w=>{const o=forms[w.id]||{};return [w.name,scoreOf(w),...yrs.map(y=>w.hy[y]||''),...pick(w.gw,G),...pick(w.jw,J),...Object.keys(LB).filter(k=>k!=='name').map(k=>o[k]||''),...S.heads.map(h=>o['bx:'+h]||''),fmtT(w.t)]});
+  const rows=W.map(w=>{const o=forms[w.id]||{};return [w.name,scoreOf(w),...yrs.map(y=>w.hy[y]||''),...pick(w.gw,G),...pick(w.jw,J),...Object.keys(LB).filter(k=>k!=='name').map(k=>o[k]||''),...S.heads.map(h=>o['bx:'+h]||''),...FC().it.filter(x=>x.cust).map(x=>o[cKey(x)]||''),fmtT(w.t)]});
   const csv='﻿'+[head,...rows].map(r=>r.map(q).join(',')).join('\n');
   const name=`${S.year}학년도_희망서_집계.csv`;
   outFile(name,csv);
@@ -968,36 +1107,42 @@ function formView(w,o){
   const v=k=>esc(o[k]!=null&&String(o[k]).trim()?o[k]:'')||'<span style="color:#999">—</span>';
   const ys=years(),hs=ys.reduce((a,y)=>a+gs(o['h_'+y]||w.hy[y]),0),hx=S.heads.reduce((a,h)=>a+(Number(o['bx:'+h])||0),0);
   const gwl=pick(o.g0!==undefined?[...Array(6)].map((_,i)=>o['g'+i]||''):w.gw,S.gradeN),jwl=pick(o.j0!==undefined?[...Array(6)].map((_,i)=>o['j'+i]||''):w.jw,S.jobN);
-  const R=(...c)=>`<tr>${c.map(([k,val,span])=>`<th>${k}</th><td${span?` colspan="${span}"`:''}>${val}</td>`).join('')}</tr>`;
-  const sec=t=>`<tr class="sec"><th colspan="4">${t}</th></tr>`;
+  const J=a=>a.filter(Boolean).map(esc).join(' · ')||'—';
+  /* 항목마다 [이름, 값, 넓게] 목록 또는 덩어리(blk) */
+  const VW={
+    name:L=>[[L,v('name')]],birth:L=>[[L,v('birth')]],age:L=>[[L,esc(ageOf(o.birth))||'—']],sex:L=>[[L,v('sex')]],
+    hob:L=>[[L,o.hob?esc(o.hob)+'호봉':'—'],['차기 승급',J([o.nxm,o.nxh?o.nxh+'호봉':''])]],cert:L=>[[L,v('cert'),1]],
+    career:L=>[[L,(o.ty||o.tm)?`${esc(o.ty||0)}년 ${esc(o.tm||0)}월`:'—'],['본교 발령',v('sd')],['본교 재직',v('sy')]],
+    addr:L=>[[L,v('addr'),1]],tel:L=>[[L+' · 집',v('tel')],['HP (본인)',v('hp')],['HP (배우자)',v('hp2')]],
+    from:L=>[[L,[o.fromCity,o.fromSch].filter(Boolean).map(esc).join(' ')||'—']],sp:L=>[[L,[o.spN,o.spS&&'('+o.spS+')'].filter(Boolean).map(esc).join(' ')||'—']],
+    lv:L=>[[L,J([o.lvK,o.lvP]),1]],
+    headx:()=>({sfx:` — 합계 ${hx}년`,blk:`<tr><td colspan="4">${S.heads.map(h=>`${esc(h)} <b>${esc(o['bx:'+h]||0)}</b>년`).join(' · ')||'—'}</td></tr>`}),
+    hist:()=>({sfx:` · 합계 ${hs}점`,blk:`<tr><td colspan="4" style="padding:0"><table class="fv" style="border:0"><thead><tr><th style="width:auto">연도</th><th style="width:auto">학년·전담</th><th style="width:auto" class="n">점수</th><th style="width:auto">부장</th><th style="width:auto">업무</th></tr></thead><tbody>
+    ${ys.map(y=>{const g=o['h_'+y]||w.hy[y]||'';return `<tr><td>${y}년</td><td>${esc(g)||'—'}</td><td class="n">${gs(g)}점</td><td>${esc(o['hb_'+y]||'')}</td><td>${esc(o['hj_'+y]||'')}</td></tr>`}).join('')}</tbody></table></td></tr>`}),
+    gw:L=>[[L,gwl.map((g,i)=>g?`${i+1}지망 <b>${esc(g)}</b>`:'').filter(Boolean).join(' · ')||'—',1]],
+    jw:L=>[[L,jwl.map((g,i)=>g?`${i+1}지망 <b>${esc(g)}</b>`:'').filter(Boolean).join(' · ')||'—',1]],
+    bw:L=>[[L,[o.b0,o.b1,o.b2].map((g,i)=>g?`${i+1}순위 <b>${esc(g)}</b>`:'').filter(Boolean).join(' · ')||'—',1]],
+    rs:L=>[[L,[o.rs,o.rsT].filter(Boolean).map(esc).join(' — ')||'—',1]],
+    ig:L=>[[L,v('ig')],['특수교사 자격',v('sq')],['특수교육 연수',o.sqh?esc(o.sqh)+'시간':'—']],
+    kid:L=>[[L,[o.k0,o.k1,o.k2,o.k3].filter(Boolean).map(esc).join(', ')||'—']],
+    etc:L=>[[L,o.etc?esc(o.etc).replace(/\n/g,'<br>'):'—',1]]};
+  const cust=(x,L)=>{const val=o[cKey(x)];return[[L,val!=null&&String(val).trim()?esc(val).replace(/\n/g,'<br>'):'—',isSolo(x)?1:0]]};
+  const out=[];let buf=null;const flush=()=>{if(buf){out.push(`<tr><th>${buf[0]}</th><td>${buf[1]}</td><th></th><td></td></tr>`);buf=null}};
+  const put=([k,val,wide])=>{if(wide){flush();out.push(`<tr><th>${k}</th><td colspan="3">${val}</td></tr>`)}else if(buf){out.push(`<tr><th>${buf[0]}</th><td>${buf[1]}</td><th>${k}</th><td>${val}</td></tr>`);buf=null}else buf=[k,val]};
+  for(const P of formPlan()){
+    const blkIts=P.items.filter(({i})=>!i.cust&&VW[i.id]&&!Array.isArray(VW[i.id](i.l)));
+    const head=P.kind==='list'||!P.single||blkIts.length;
+    const secT=`${P.kind==='one'&&P.num!=='※'?P.num+'. ':''}${yrPre(P.pre,S.year)}${esc(P.title)}`;
+    if(head){flush();const r0=P.single&&blkIts.length?VW[P.items[0].i.id](P.items[0].i.l):null;out.push(`<tr class="sec"><th colspan="4">${P.kind==='list'?esc(P.s.t):secT}${r0?r0.sfx:''}</th></tr>`)}
+    P.items.forEach(({i:x,n},k)=>{
+      const L=(P.kind==='list'?(n?n+'. ':''):(!head&&k===0&&P.num!=='※'?P.num+'. ':''))+esc(x.l);
+      const r=x.cust?cust(x,L):VW[x.id]?VW[x.id](L):[];
+      if(Array.isArray(r))r.forEach(put);
+      else{flush();if(!P.single)out.push(`<tr class="sec"><th colspan="4" style="font-weight:700">${esc(x.l)}${r.sfx}</th></tr>`);out.push(r.blk)}});
+  }
+  flush();
   return `<div class="fvh"><div><small>${S.year}학년도 ${S.school?esc(S.school)+' ':''}희망서</small><h1>${esc(w.name)}</h1></div><p>${w.t?'제출 '+fmtT(w.t):''}</p></div>
-  <table class="fv"><tbody>
-  ${sec('인적 사항')}
-  ${R(['1. 성명',v('name')],['2. 생년월일',v('birth')])}
-  ${R(['3. 연령',esc(ageOf(o.birth))||'—'],['4. 성별',v('sex')])}
-  ${R(['5. 현 호봉',o.hob?esc(o.hob)+'호봉':'—'],['차기 승급',[o.nxm,o.nxh?o.nxh+'호봉':''].filter(Boolean).map(esc).join(' · ')||'—'])}
-  ${R(['6. 소지 자격',v('cert'),3])}
-  ${sec('경력·연락처·신상')}
-  ${R(['7. 총경력',(o.ty||o.tm)?`${esc(o.ty||0)}년 ${esc(o.tm||0)}월`:'—'],['본교 발령',v('sd')])}
-  ${R(['본교 재직',v('sy')],['10. 전입지',[o.fromCity,o.fromSch].filter(Boolean).map(esc).join(' ')||'—'])}
-  ${R(['8. 현주소',v('addr'),3])}
-  ${R(['9. 연락처 · 집',v('tel')],['HP (본인)',v('hp')])}
-  ${R(['HP (배우자)',v('hp2')],['11. 부부교원',[o.spN,o.spS&&'('+o.spS+')'].filter(Boolean).map(esc).join(' ')||'—'])}
-  ${R(['12. 휴직 예정',[o.lvK,o.lvP].filter(Boolean).map(esc).join(' · ')||'—',3])}
-  ${sec(`13. 부장교사 경력 — 합계 ${hx}년`)}
-  <tr><td colspan="4">${S.heads.map(h=>`${esc(h)} <b>${esc(o['bx:'+h]||0)}</b>년`).join(' · ')}</td></tr>
-  ${sec(`14. 최근 경력 — 학년 배정 점수 합계 ${hs}점`)}
-  <tr><td colspan="4" style="padding:0"><table class="fv" style="border:0"><thead><tr><th style="width:auto">연도</th><th style="width:auto">학년·전담</th><th style="width:auto" class="n">점수</th><th style="width:auto">부장</th><th style="width:auto">업무</th></tr></thead><tbody>
-    ${ys.map(y=>{const g=o['h_'+y]||w.hy[y]||'';return `<tr><td>${y}년</td><td>${esc(g)||'—'}</td><td class="n">${gs(g)}점</td><td>${esc(o['hb_'+y]||'')}</td><td>${esc(o['hj_'+y]||'')}</td></tr>`}).join('')}</tbody></table></td></tr>
-  ${sec(`15. ${S.year}학년도 희망 사항`)}
-  ${R(['희망 학년',gwl.map((g,i)=>g?`${i+1}지망 <b>${esc(g)}</b>`:'').filter(Boolean).join(' · ')||'—',3])}
-  ${R(['희망 업무',jwl.map((g,i)=>g?`${i+1}지망 <b>${esc(g)}</b>`:'').filter(Boolean).join(' · ')||'—',3])}
-  ${R(['16. 부장 희망',[o.b0,o.b1,o.b2].map((g,i)=>g?`${i+1}순위 <b>${esc(g)}</b>`:'').filter(Boolean).join(' · ')||'—',3])}
-  ${R(['17. 연구활동',[o.rs,o.rsT].filter(Boolean).map(esc).join(' — ')||'—',3])}
-  ${R(['18. 통합학급 희망',v('ig')],['특수교사 자격',v('sq')])}
-  ${R(['특수교육 연수',o.sqh?esc(o.sqh)+'시간':'—'],['19. 본교 자녀',[o.k0,o.k1,o.k2,o.k3].filter(Boolean).map(esc).join(', ')||'—'])}
-  ${R(['기타 사항',o.etc?esc(o.etc).replace(/\n/g,'<br>'):'—',3])}
-  </tbody></table>`}
+  <table class="fv"><tbody>${out.join('')}</tbody></table>`}
 async function openForm(id){
   const list=W.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')),i=list.findIndex(x=>x.id===id),w=list[i];if(!w)return;
   let o={};try{const d=await db.doc('forms/'+id).get();o=d.exists?clone(d.data()):{}}catch{}
@@ -1014,15 +1159,36 @@ $('#tBody').addEventListener('click',e=>{const b=e.target.closest('[data-fv]');i
 
 /* ---------- 희망서 항목별 보기 (관리자) ---------- */
 let FORMS={},catTab='per',catSort={c:-1,d:1};
-const CATS=[['per','인적 사항'],['car','경력'],['sin','신상'],['head','부장교사 경력'],['hist','최근 경력'],['ig','통합학급'],['kid','본교 자녀'],['rs','연구활동'],['etc','기타 사항']];
+/* 분류 탭은 희망서 항목 설정을 따라가요 (끈 항목은 빠지고, 학교에서 더한 항목은 해당 분류나 '추가 항목'에) */
+const fcOn=id=>{const fc=FC(),x=fc.it.find(y=>y.id===id);return x&&itOn(x,fc)?x:null};
+const fcCust=f=>{const fc=FC();return fc.it.filter(x=>x.cust&&itOn(x,fc)&&f(x.sec))};
+const tabName=id=>{const x=fcOn(id),d=ITD[id];return x?(x.l===d.l?d.tab||d.l:x.l):''};
+function catGroups(){const fc=FC();return{
+  per:[...['birth','age','sex','hob','cert'].map(fcOn).filter(Boolean),...fcCust(s=>s==='per')],
+  car:['career','from'].map(fcOn).filter(Boolean),
+  sin:[...['addr','tel','sp','lv'].map(fcOn).filter(Boolean),...fcCust(s=>s==='car')],
+  add:fcCust(s=>s!=='per'&&s!=='car')}}
+function catTabs(){const G=catGroups(),fc=FC(),t=[];
+  if(G.per.length)t.push(['per',(fc.sec.find(x=>x.id==='per')||{}).t||'인적 사항']);
+  t.push(['car','경력']);if(G.sin.length)t.push(['sin','신상']);
+  [['head','headx'],['hist','hist'],['ig','ig'],['kid','kid'],['rs','rs'],['etc','etc']].forEach(([k,id])=>{if(fcOn(id))t.push([k,tabName(id)])});
+  if(G.add.length)t.push(['add','추가 항목']);return t}
+function catCols(x,c,T){const L=x.l,months=o=>(Number(o.ty)||0)*12+(Number(o.tm)||0);
+  if(x.cust)return[{h:L,f:o=>{const v=T(o[cKey(x)]);return[esc(v).replace(/\n/g,'<br>')||'<span class="mute">—</span>',v]}}];
+  return({birth:[{h:L,f:o=>c(o.birth)}],age:[{h:L,n:1,f:o=>c(ageOf(o.birth),parseInt((ageOf(o.birth).match(/\d+/)||[0])[0]))}],sex:[{h:L,f:o=>c(o.sex)}],
+    hob:[{h:L,n:1,f:o=>c(o.hob?o.hob+'호봉':'',Number(o.hob)||0)},{h:'차기 승급',f:o=>c([o.nxm,o.nxh?o.nxh+'호봉':''].filter(Boolean).join(' · '))}],cert:[{h:L,f:o=>c(o.cert)}],
+    career:[{h:L,n:1,f:o=>c(o.ty||o.tm?`${o.ty||0}년 ${o.tm||0}월`:'',months(o))},{h:'본교 발령',f:o=>c(o.sd)},{h:'본교 재직',f:o=>c(o.sy)}],
+    from:[{h:L,f:o=>c([o.fromCity,o.fromSch].filter(Boolean).join(' '))}],addr:[{h:L,f:o=>c(o.addr)}],
+    tel:[{h:'집',f:o=>c(o.tel)},{h:'HP (본인)',f:o=>c(o.hp)},{h:'HP (배우자)',f:o=>c(o.hp2)}],
+    sp:[{h:L,f:o=>c([o.spN,o.spS&&'('+o.spS+')'].filter(Boolean).join(' '))}],lv:[{h:L,f:o=>c([o.lvK,o.lvP].filter(Boolean).join(' · '))}]})[x.id]||[]}
 function catData(k){
   const fo=w=>FORMS[w.id]||{},T=x=>x==null?'':String(x).trim(),L=W.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
   const nm=w=>[`<button type="button" class="lnk" style="padding:0;font-weight:700" data-fv="${esc(w.id)}">${esc(w.name)}</button>`,w.name];
   const c=(v,s)=>[esc(T(v))||'<span class="mute">—</span>',s!==undefined?s:T(v)];
-  const months=o=>(Number(o.ty)||0)*12+(Number(o.tm)||0);
-  if(k==='per')return{h:['이름','생년월일','연령','성별','현 호봉','차기 승급','소지 자격'],n:[0,0,1,0,1,0,0],rows:L.map(w=>{const o=fo(w);return[nm(w),c(o.birth),c(ageOf(o.birth),parseInt((ageOf(o.birth).match(/\d+/)||[0])[0])),c(o.sex),c(o.hob?o.hob+'호봉':'',Number(o.hob)||0),c([o.nxm,o.nxh?o.nxh+'호봉':''].filter(Boolean).join(' · ')),c(o.cert)]})};
-  if(k==='car')return{h:['이름','총경력','본교 발령','본교 재직','전입지','경력 점수'],n:[0,1,0,0,0,1],rows:L.map(w=>{const o=fo(w);return[nm(w),c(o.ty||o.tm?`${o.ty||0}년 ${o.tm||0}월`:'',months(o)),c(o.sd),c(o.sy),c([o.fromCity,o.fromSch].filter(Boolean).join(' ')),c(scoreOf(w)+'점',scoreOf(w))]})};
-  if(k==='sin')return{h:['이름','현주소','집','HP (본인)','HP (배우자)','부부교원','휴직 예정'],n:[],rows:L.map(w=>{const o=fo(w);return[nm(w),c(o.addr),c(o.tel),c(o.hp),c(o.hp2),c([o.spN,o.spS&&'('+o.spS+')'].filter(Boolean).join(' ')),c([o.lvK,o.lvP].filter(Boolean).join(' · '))]})};
+  if(k==='per'||k==='car'||k==='sin'||k==='add'){const cols=catGroups()[k].flatMap(x=>catCols(x,c,T));
+    if(k==='car')cols.push({h:'경력 점수',n:1,f:(o,w)=>c(scoreOf(w)+'점',scoreOf(w))});
+    let rows=L.map(w=>({w,r:cols.map(cl=>cl.f(fo(w),w))}));if(k==='add')rows=rows.filter(x=>x.r.some(v=>String(v[1]).trim()));
+    return{h:['이름',...cols.map(x=>x.h)],n:[0,...cols.map(x=>x.n?1:0)],rows:rows.map(x=>[nm(x.w),...x.r]),note:k==='add'?`학교에서 더한 항목을 적은 선생님 ${rows.length}명`:undefined}}
   if(k==='head'){const rows=L.map(w=>{const o=fo(w),t=S.heads.reduce((a,h)=>a+(Number(o['bx:'+h])||0),0);return{t,r:[nm(w),...S.heads.map(h=>{const v=Number(o['bx:'+h])||0;return[v?v+'년':'<span class="mute">·</span>',v]}),[`<b>${t}년</b>`,t]]}}).filter(x=>x.t>0);
     return{h:['이름',...S.heads,'합계'],n:[0,...S.heads.map(()=>1),1],rows:rows.map(x=>x.r),note:`부장 경력이 있는 선생님 ${rows.length}명`,ds:{c:S.heads.length+1,d:-1}}}
   if(k==='hist'){const ys=years();return{h:['이름',...ys.map(y=>y+'년'),'점수 합계'],n:[0,...ys.map(()=>0),1],ds:{c:ys.length+1,d:-1},rows:L.map(w=>{const o=fo(w);return[nm(w),...ys.map(y=>{const g=o['h_'+y]||w.hy[y]||'';return[g?`${esc(g)} <small class="mute">${gs(g)}점</small>`:'<span class="mute">—</span>',g]}),[`<b>${scoreOf(w)}점</b>`,scoreOf(w)]]})}}
@@ -1034,7 +1200,8 @@ function catData(k){
 }
 function renderCat(){
   if(!isAdmin)return;
-  $('#catTab').innerHTML=CATS.map(([k,t])=>`<button type="button" data-c="${k}" aria-pressed="${k===catTab}">${t}</button>`).join('');
+  const TB=catTabs();if(!TB.some(t=>t[0]===catTab))catTab=TB[0][0];
+  $('#catTab').innerHTML=TB.map(([k,t])=>`<button type="button" data-c="${k}" aria-pressed="${k===catTab}">${t}</button>`).join('');
   const D=catData(catTab),sc=catSort.c>=0?catSort:(D.ds||{c:-1,d:1});
   const rows=D.rows.slice();if(sc.c>=0)rows.sort((a,b)=>{const x=a[sc.c][1],y=b[sc.c][1];return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ko',{numeric:true}))*sc.d});
   $('#catNote').textContent=(D.note||`제출한 선생님 ${W.length}명`)+' · 제목을 누르면 정렬돼요';
@@ -1083,7 +1250,7 @@ function boardHTML(){
     <div class="pb"></div>${jt('업무 희망 현황','업무에는 점수를 쓰지 않아요','업무',S.jobs,'jw',S.jobN,'지망')}${jt('부장 희망 현황','희망서의 부장 희망 순위','부장',headOpts(),'bw',3,'순위')}${miss}</div>`}
 $('#boardPr').onclick=()=>{if(!isAdmin)return;const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${S.year}학년도 희망 현황</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${BCSS}</style></head><body>${boardHTML()}<script>addEventListener('load',function(){setTimeout(function(){print()},500)})<\/script></body></html>`;
   outFile(`${S.year}학년도 희망 현황.html`,html)};
-$('#catDl').onclick=async()=>{const t=CATS.find(c=>c[0]===catTab)[1];const tbl=$('#catTable').outerHTML.replace('id="catTable"','class="dt"').replace(/<button[^>]*>/g,'').replace(/<\/button>/g,'').replace(/ [↑↓]/g,'');
+$('#catDl').onclick=async()=>{const t=(catTabs().find(c=>c[0]===catTab)||['',''])[1];const tbl=$('#catTable').outerHTML.replace('id="catTable"','class="dt"').replace(/<button[^>]*>/g,'').replace(/<\/button>/g,'').replace(/ [↑↓]/g,'');
   const now=new Date(),d=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}. 출력`;
   const html=`<!DOCTYPE html><html lang="ko"><head>${DOCHEAD(S.year+'학년도 희망서 - '+t)}<style>${DCSS}</style></head><body><div class="dh"><div><small>${S.year}학년도 ${S.school?esc(S.school)+' ':''}희망서 항목별 보기</small><h1>${esc(t)}</h1></div><p>${esc($('#catNote').textContent.replace(' · 제목을 누르면 정렬돼요',''))}<br>${d}</p></div>${tbl}<script>addEventListener('load',function(){setTimeout(function(){print()},500)})<\/script></body></html>`;
   const name=`${S.year}학년도 희망서 ${t}.html`.replace(/[^\p{L}\p{N} ._-]/gu,'');
