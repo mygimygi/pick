@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>학년·업무 희망 집계</title>
+<meta name="theme-color" content="#f2f2f7">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="희망 집계"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -235,6 +240,8 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
 .linkbox .btn{min-height:48px;padding:0 22px;font-size:17px;font-weight:800;white-space:nowrap}
 @media(max-width:600px){.linkbox .btn{flex:1 1 100%}}
 #pinWarn{margin:0 0 16px}
+.instbtn{border:0;border-radius:99px;background:var(--blue);color:#fff;font-weight:800;font-size:14px;min-height:34px;padding:0 14px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px color-mix(in srgb,var(--blue) 35%,transparent)}.instbtn[hidden]{display:none}
+.ios-steps{display:grid;gap:12px;margin:16px 0 4px;padding:0;list-style:none;counter-reset:s}.ios-steps li{display:flex;gap:12px;align-items:center;background:var(--fill2);border-radius:14px;padding:12px 14px;font-size:16px;font-weight:600}.ios-steps li::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}.ios-steps .ic{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:var(--card);border:1px solid var(--sep);font-size:17px;margin:0 2px;vertical-align:middle}
 @media(max-width:600px){.ov{place-items:end center;padding:0}.mo{border-radius:22px 22px 0 0;max-height:92vh}.top{padding-top:16px}.st{min-width:0;flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:.5px solid var(--sep)}.stack td,.stack th{display:flow-root;border:0!important;padding:3px 4px!important;padding-inline-start:6.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink2);font-size:13px}.stack td:empty{display:none}}
@@ -252,7 +259,7 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
 </div></header>
 <div class="navbar"><div class="wrap navrow"><nav class="tabs" aria-label="화면">
     <a href="#board" id="tabBoard" hidden>현황판</a><a href="#assign" id="tabAssign" hidden>배정판</a><a href="#form">내 희망서 <span class="dot" id="myDot">미제출</span></a><a href="#admin" id="tabAdmin" hidden>관리자 설정</a>
-  </nav><div class="acct" id="acct" hidden><span id="acctMail"></span><button type="button" class="lnk" id="logout">로그아웃</button></div></div></div>
+  </nav><div class="acct" id="acct" hidden><button type="button" class="instbtn" id="instBtn" hidden>📌 바탕화면에 설치</button><span id="acctMail"></span><button type="button" class="lnk" id="logout">로그아웃</button></div></div></div>
 
 <section id="setup" hidden></section>
 <section class="login" id="pinGate" hidden><div class="lcard"><h2>🔒 관리자 비밀번호</h2><p class="mute">관리자 계정이에요. 현황판·배정판을 열려면 관리자 비밀번호 6자리를 넣어 주세요.</p><input id="pinIn" class="pinin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="숫자 6자리" aria-label="관리자 비밀번호 6자리"><button type="button" class="btn pri" id="pinOk" style="width:100%;margin-top:14px">확인</button><p class="hint" id="pinErr" style="color:var(--red);min-height:1.4em"></p><p class="hint" style="margin-top:10px"><button type="button" class="lnk" id="pinOut">다른 계정으로 로그인</button></p></div></section>
@@ -725,6 +732,37 @@ async function fcSave(b){
   try{await db.doc('config/settings').set(norm(Object.assign(clone(S),{form:f})));A.form=clone(f);$('#ov').hidden=true;$('#fcSum').textContent=fcSummary(f);toast('희망서 항목을 저장했어요. 선생님 희망서에 바로 반영돼요')}
   catch{toast('저장하지 못했어요 — 관리자 계정인지 확인해 주세요');b.disabled=false}}
 $('#fcOpen').onclick=()=>{FD=normForm(clone(A.form||S.form));fcEdit()};
+
+/* ---------- 웹앱 설치 ----------
+   학교 설정이 끝난 화면에서만 설치할 수 있게, 매니페스트를 학교 주소로 그때 만들어 붙여요.
+   그래서 아이콘을 누르면 설정 없이 바로 그 학교 집계판이 열려요. */
+const PWA={ev:null};
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function pwaInit(cfg){
+  if(!/^https?:$/.test(location.protocol))return;
+  const link=schoolLink(cfg),base=new URL('./',location.href).href;
+  /* 아이폰 '홈 화면에 추가'는 지금 주소를 기억하므로 주소에 학교 정보를 넣어 둬요 */
+  try{if(!new URLSearchParams(location.search).has('s'))history.replaceState(null,'',new URL(link).search+location.hash)}catch{}
+  const m={id:base+'?app='+encodeURIComponent(cfg.projectId||'school'),name:'학년·업무 희망 집계',short_name:'희망 집계',description:'선생님 희망서 접수와 학년·업무 배정',
+    start_url:link,scope:base,display:'standalone',background_color:'#f2f2f7',theme_color:'#f2f2f7',lang:'ko',
+    icons:[{src:base+'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:base+'icons/icon-512.png',sizes:'512x512',type:'image/png'},{src:base+'icons/maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  pwaBtn()}
+function pwaBtn(){const b=$('#instBtn');if(!b)return;
+  if(isStandalone()){b.hidden=true;return}
+  if(PWA.ev){b.hidden=false;b.textContent=matchMedia('(pointer:coarse)').matches?'📌 홈 화면에 설치':'📌 바탕화면에 설치';return}
+  if(isIOS()){b.hidden=false;b.textContent='📌 홈 화면에 추가';return}
+  b.hidden=true}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ev=e;pwaBtn()});
+addEventListener('appinstalled',()=>{PWA.ev=null;pwaBtn();toast('설치했어요. 이제 아이콘을 누르면 바로 우리 학교 집계판이 열려요')});
+$('#instBtn').onclick=async()=>{
+  if(PWA.ev){const e=PWA.ev;PWA.ev=null;e.prompt();try{const r=await e.userChoice;if(r&&r.outcome!=='accepted')PWA.ev=null}catch{}pwaBtn();return}
+  modal(`<h3>홈 화면에 추가하기</h3><p class="mute">아이폰·아이패드는 사파리에서 아래 순서로 추가해요. 추가한 아이콘을 누르면 바로 우리 학교 집계판이 열려요.</p>
+    <ol class="ios-steps"><li><span>사파리 아래쪽(아이패드는 위쪽)의 공유 버튼 <span class="ic"><svg width="18" height="20" viewBox="0 0 18 22" fill="none" stroke="#007aff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="공유"><path d="M9 13V1.5M5 5.2 9 1.3l4 3.9"/><path d="M6 8.5H3.2a1.2 1.2 0 0 0-1.2 1.2v9.6a1.2 1.2 0 0 0 1.2 1.2h11.6a1.2 1.2 0 0 0 1.2-1.2V9.7a1.2 1.2 0 0 0-1.2-1.2H12"/></svg></span> 을 눌러요</span></li><li><span>목록을 올려서 <b>홈 화면에 추가</b> <span class="ic"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" aria-label="더하기"><rect x="1.5" y="1.5" width="17" height="17" rx="4"/><path d="M10 6v8M6 10h8"/></svg></span> 를 눌러요</span></li><li><span>오른쪽 위 <b>추가</b>를 누르면 끝이에요</span></li></ol>
+    <p class="hint" style="margin-top:12px">사파리가 아닌 다른 앱(카카오톡 등) 안에서 열었다면, 먼저 사파리로 열어 주세요.</p>
+    <div class="savebar"><button type="button" class="btn pri" data-close>알겠어요</button></div>`)};
 /* ---------- 명단 대조 ---------- */
 let LINKS={};
 const nz=x=>String(x||'').replace(/\s+/g,'');
@@ -1426,7 +1464,7 @@ async function suTest(){
   out.innerHTML=r.join('');
   if(adminOk){[0,1,2,3,4,5].forEach(i=>{SU.checks[i]=true;mark(i)});suSave();
     const link=schoolLink(c);try{localStorage.setItem('hope-cfg',JSON.stringify(pickCfg(c)))}catch{}
-    $('#suLink').innerHTML=`<div class="sudone"><h4>🎉 설정 완료! 우리 학교 접속 주소</h4><div class="domrow"><code style="word-break:break-all">${esc(link)}</code><button type="button" class="btn sm2" id="suLinkCopy">📋 주소 복사</button></div><p class="mute">이 주소를 메신저로 선생님들께 보내 주세요. 선생님들은 구글 계정으로 로그인해서 '내 희망서'만 쓰게 돼요. 이 주소는 관리자 설정 화면에서도 다시 볼 수 있어요.</p><div class="savebar" style="justify-content:flex-start"><a class="btn pri" href="${esc(link)}" style="display:inline-flex;align-items:center;text-decoration:none">관리자 화면으로 가기 →</a></div></div>`;
+    $('#suLink').innerHTML=`<div class="sudone"><h4>🎉 설정 완료! 우리 학교 접속 주소</h4><div class="domrow"><code style="word-break:break-all">${esc(link)}</code><button type="button" class="btn sm2" id="suLinkCopy">📋 주소 복사</button></div><p class="mute">이 주소를 메신저로 선생님들께 보내 주세요. 선생님들은 구글 계정으로 로그인해서 '내 희망서'만 쓰게 돼요. 이 주소는 관리자 설정 화면에서도 다시 볼 수 있어요.</p><p class="sutip" style="margin-top:10px">📌 <b>바탕화면에 아이콘으로 설치하기</b> — 아래 버튼으로 학교 화면에 들어가 로그인하면 위쪽에 <b>[📌 바탕화면에 설치]</b> 버튼이 보여요. 누르고 [설치]를 허락하면, 그다음부터는 아이콘만 눌러도 설정 없이 바로 우리 학교 집계판이 열려요.</p><div class="savebar" style="justify-content:flex-start"><a class="btn pri" href="${esc(link)}" style="display:inline-flex;align-items:center;text-decoration:none">관리자 화면으로 가기 →</a></div></div>`;
     $('#suLinkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('학교 주소를 복사했어요')}catch{toast('복사가 막혀 있어요. 주소를 드래그해서 복사하세요')}};
     try{await au.signOut()}catch{}}
 }
@@ -1742,7 +1780,7 @@ buildForm();renderAdmin();all();route();
   const cfg=resolveCfg(),wantSetup=new URLSearchParams(location.search).has('setup');
   if(!cfg||wantSetup){$('#appMain').hidden=true;$('.navbar').hidden=true;$('#setup').hidden=false;renderSetup();return}
   if(!window.firebase){note('Firebase 프로그램을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');return}
-  firebase.initializeApp(cfg);{const l=$('#aLink');if(l)l.textContent=schoolLink(cfg)}const auth=firebase.auth(),fs=firebase.firestore();try{fs.settings({ignoreUndefinedProperties:true})}catch{}
+  firebase.initializeApp(cfg);{const l=$('#aLink');if(l)l.textContent=schoolLink(cfg)}pwaInit(cfg);const auth=firebase.auth(),fs=firebase.firestore();try{fs.settings({ignoreUndefinedProperties:true})}catch{}
   $('#appMain').hidden=true;$('.navbar').hidden=true;note('');
   let started=false;
   $('#gLogin').onclick=async()=>{$('#loginErr').textContent='';const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
