@@ -242,6 +242,8 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
 #pinWarn{margin:0 0 16px}
 .instbtn{border:0;border-radius:99px;background:var(--blue);color:#fff;font-weight:800;font-size:14px;min-height:34px;padding:0 14px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px color-mix(in srgb,var(--blue) 35%,transparent)}.instbtn[hidden]{display:none}
 .ios-steps{display:grid;gap:12px;margin:16px 0 4px;padding:0;list-style:none;counter-reset:s}.ios-steps li{display:flex;gap:12px;align-items:center;background:var(--fill2);border-radius:14px;padding:12px 14px;font-size:16px;font-weight:600}.ios-steps li::before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}.ios-steps .ic{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:var(--card);border:1px solid var(--sep);font-size:17px;margin:0 2px;vertical-align:middle}
+.newvp{margin-top:22px;padding-top:18px;border-top:.5px solid var(--sep);text-align:center}.newvp p{margin:0 0 10px;color:var(--ink2);font-size:14px;font-weight:600}.newvp .btn{color:var(--blue);font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;font-size:15px;width:100%}
+.handover ol{margin:0 0 12px;padding-left:22px;display:grid;gap:10px;line-height:1.6}.handover code{background:var(--fill);padding:2px 8px;border-radius:6px;font-size:14px;word-break:break-all}
 @media(max-width:600px){.ov{place-items:end center;padding:0}.mo{border-radius:22px 22px 0 0;max-height:92vh}.top{padding-top:16px}.st{min-width:0;flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:.5px solid var(--sep)}.stack td,.stack th{display:flow-root;border:0!important;padding:3px 4px!important;padding-inline-start:6.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink2);font-size:13px}.stack td:empty{display:none}}
@@ -262,8 +264,8 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
   </nav><div class="acct" id="acct" hidden><button type="button" class="instbtn" id="instBtn" hidden>📌 바탕화면에 설치</button><span id="acctMail"></span><button type="button" class="lnk" id="logout">로그아웃</button></div></div></div>
 
 <section id="setup" hidden></section>
-<section class="login" id="pinGate" hidden><div class="lcard"><h2>🔒 관리자 비밀번호</h2><p class="mute">관리자 계정이에요. 현황판·배정판을 열려면 관리자 비밀번호 6자리를 넣어 주세요.</p><input id="pinIn" class="pinin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="숫자 6자리" aria-label="관리자 비밀번호 6자리"><button type="button" class="btn pri" id="pinOk" style="width:100%;margin-top:14px">확인</button><p class="hint" id="pinErr" style="color:var(--red);min-height:1.4em"></p><p class="hint" style="margin-top:10px"><button type="button" class="lnk" id="pinOut">다른 계정으로 로그인</button></p></div></section>
-<section class="login" id="login" hidden><div class="lcard"><button type="button" class="btn pri gbtn" id="gLogin" style="margin-top:0"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>구글 계정으로 로그인</button><p class="hint" id="loginErr"></p><p class="hint" style="margin-top:18px"><a href="?setup=1" style="color:var(--ink2)">처음 설정하는 관리자이신가요? 설정 마법사 열기</a></p></div></section>
+<section class="login" id="pinGate" hidden><div class="lcard"><h2>🔒 관리자 비밀번호</h2><p class="mute">관리자 계정이에요. 현황판·배정판을 열려면 관리자 비밀번호 6자리를 넣어 주세요.</p><input id="pinIn" class="pinin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="숫자 6자리" aria-label="관리자 비밀번호 6자리"><button type="button" class="btn pri" id="pinOk" style="width:100%;margin-top:14px">확인</button><p class="hint" id="pinErr" style="color:var(--red);min-height:1.4em"></p><p class="hint" style="margin-top:10px"><button type="button" class="lnk" id="pinOut">다른 계정으로 로그인</button></p><div class="newvp"><p>새로 오신 교감 선생님이세요?</p><a class="btn" href="?setup=1&amp;new=1">우리 학교 새로 설정하기 →</a></div></div></section>
+<section class="login" id="login" hidden><div class="lcard"><button type="button" class="btn pri gbtn" id="gLogin" style="margin-top:0"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>구글 계정으로 로그인</button><p class="hint" id="loginErr"></p><div class="newvp"><p>새로 오신 교감 선생님이세요?</p><a class="btn" href="?setup=1&amp;new=1">우리 학교 새로 설정하기 →</a></div></div></section>
 <main class="wrap" id="appMain">
 <section class="view" id="v-board">
   <div class="sechead"><h2>학년 희망 순위</h2><p class="mute" id="rule"></p><div class="bar"><button class="btn" type="button" id="boardPr">🖨 현황판 인쇄하기</button></div></div>
@@ -383,6 +385,14 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
 
   <div class="blk"><div class="sechead"><h2>학년도 보관함</h2><p class="mute" style="width:100%">학년도마다 희망서·배정판 자료를 그대로 저장해요. [보기]로 살펴보거나, [돌아가기]로 그 학년도를 다시 불러와 이어서 작업할 수 있어요.</p><div class="bar"><button class="btn pri" type="button" id="newYear">새 학년도 시작하기…</button></div></div>
   <div class="card" id="archList"></div></div>
+
+  <div class="blk"><div class="sechead"><h2>교감이 바뀌면</h2><p class="mute" style="width:100%">인사 발령으로 다른 교감 선생님이 오실 때 이렇게 해 주세요.</p></div>
+  <div class="card handover"><ol>
+    <li><b>떠나시는 교감 선생님</b>은 이 앱 위쪽의 <b>[로그아웃]</b>을 누르고, 크롬·엣지에서도 구글 계정을 로그아웃해 주세요.</li>
+    <li><b>새로 오신 교감 선생님</b>은 바탕화면 아이콘(또는 학교 주소)을 열고, 첫 화면 아래의 <b>[우리 학교 새로 설정하기]</b>를 눌러 자기 구글 계정으로 설정해요. 설정 주소: <code>https://mygimygi.github.io/pick/?setup=1</code></li>
+    <li>설정이 끝나면 새 학교 주소를 선생님들께 보내요. 선생님들이 새 주소를 브라우저로 한 번 열면, 컴퓨터·안드로이드폰은 원래 아이콘이 새 학교로 열려요. <b>아이폰만</b> 예전 아이콘을 지우고 다시 추가하면 돼요.</li>
+    <li>예전 파이어베이스 프로젝트에는 선생님들 개인정보가 남아 있어요. 새 설정이 끝나면 <b>떠나신 교감 선생님이 그 프로젝트를 삭제</b>해 주세요. (Firebase 프로젝트 설정 → 일반 → 맨 아래 프로젝트 삭제)</li>
+  </ol><p class="hint">예전 학년도 자료를 이어 쓰고 싶다면, 새로 설정하는 대신 Firebase 프로젝트 설정 → 사용자 및 권한에서 새 교감 선생님을 <b>소유자</b>로 추가하고, 설정 안내 5단계에서 관리자 이메일과 비밀번호를 바꿔 [규칙 복사] → [게시]해도 돼요.</p></div></div>
 </section>
 </main>
 
@@ -743,8 +753,8 @@ function pwaInit(cfg){
   if(!/^https?:$/.test(location.protocol))return;
   const link=schoolLink(cfg),base=new URL('./',location.href).href;
   /* 아이폰 '홈 화면에 추가'는 지금 주소를 기억하므로 주소에 학교 정보를 넣어 둬요 */
-  try{if(!new URLSearchParams(location.search).has('s'))history.replaceState(null,'',new URL(link).search+location.hash)}catch{}
-  const m={id:base+'?app='+encodeURIComponent(cfg.projectId||'school'),name:'학년·업무 희망 집계',short_name:'희망 집계',description:'선생님 희망서 접수와 학년·업무 배정',
+  try{const want=new URL(link).search;if(location.search!==want)history.replaceState(null,'',want+location.hash)}catch{}
+  const m={id:base+'?app=hope',name:'학년·업무 희망 집계',short_name:'희망 집계',description:'선생님 희망서 접수와 학년·업무 배정',
     start_url:link,scope:base,display:'standalone',background_color:'#f2f2f7',theme_color:'#f2f2f7',lang:'ko',
     icons:[{src:base+'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:base+'icons/icon-512.png',sizes:'512x512',type:'image/png'},{src:base+'icons/maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
   const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l);
@@ -1329,7 +1339,10 @@ function schoolLink(c){return location.origin+location.pathname+'?s='+b64e(JSON.
 function resolveCfg(){
   const f=window.FIREBASE_CONFIG;if(cfgOk(f))return pickCfg(f);
   const q=new URLSearchParams(location.search).get('s');
-  if(q){try{const c=JSON.parse(b64d(q));if(cfgOk(c)){try{localStorage.setItem('hope-cfg',JSON.stringify(pickCfg(c)))}catch{}return pickCfg(c)}}catch{}}
+  /* 바탕화면 아이콘(앱 창)으로 열었을 때는 이 기기에서 마지막으로 연결한 학교를 열어요 — 새 교감이 새로 설정하면 원래 아이콘이 새 학교로 열려요 */
+  let last=null;try{const c=JSON.parse(localStorage.getItem('hope-cfg')||'null');if(cfgOk(c))last=c}catch{}
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(q){try{const c=JSON.parse(b64d(q));if(cfgOk(c)){if(app&&last&&last.projectId!==c.projectId)return last;try{localStorage.setItem('hope-cfg',JSON.stringify(pickCfg(c)))}catch{}return pickCfg(c)}}catch{}}
   try{const c=JSON.parse(localStorage.getItem('hope-cfg')||'null');if(cfgOk(c))return c}catch{}
   return null}
 function parseFbCode(t){const o={};CFG_KEYS.forEach(k=>{const m=String(t).match(new RegExp('["\']?'+k+'["\']?\\s*[:=]\\s*["\'`“”‘’]([^"\'`“”‘’\\s]+)["\'`“”‘’]','i'));if(m)o[k]=m[1].trim()});return o}
@@ -1406,6 +1419,7 @@ const STEPS=[
   after:`<label class="f" style="max-width:280px"><span>관리자 비밀번호 (5단계에서 정한 6자리)</span><input id="suPinT" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="숫자 6자리"></label><div class="savebar" style="justify-content:flex-start"><button type="button" class="btn pri" id="suTest">구글 로그인으로 연결 확인</button></div><ul class="suchk" id="suChk"></ul><div id="suLink"></div>`}
 ];
 let SU={cfg:{},checks:{}};
+if(new URLSearchParams(location.search).has('new')){try{localStorage.removeItem('hope-su')}catch{}}
 try{SU.checks=JSON.parse(localStorage.getItem('hope-su')||'{}')}catch{}
 const suSave=()=>{try{localStorage.setItem('hope-su',JSON.stringify(SU.checks))}catch{}};
 const figHTML=(items,si)=>`<figure class="fg" data-si="${si}" data-i="0"></figure>`;
@@ -1415,7 +1429,7 @@ function renderSetup(){
   const sec=$('#setup');
   sec.innerHTML=`<div class="wrap su"><div class="sulead"><h2>처음 설정 — 우리 학교 Firebase 연결하기</h2><p class="mute">관리자가 처음 한 번만 하면 돼요. 단계마다 <b>실제 Firebase 화면 그림</b>이 있어요. 빨간 네모가 누를 곳이고, 그림을 누르면 크게 볼 수 있어요. 약 15분, 비용은 무료예요.</p>
     <p class="sutip">💡 <b>창 두 개를 나란히</b> 띄우면 편해요. 왼쪽에는 이 화면, 오른쪽에는 <a href="https://console.firebase.google.com" target="_blank" rel="noopener">Firebase 화면</a>.</p>
-    <p class="sutip warn">선생님이라면 이 화면을 쓰지 않아요. 학교에서 받은 접속 주소로 다시 들어와 주세요.</p></div>
+    <p class="sutip warn">선생님이라면 이 화면을 쓰지 않아요. 학교에서 받은 접속 주소로 다시 들어와 주세요.${(()=>{try{const c=JSON.parse(localStorage.getItem('hope-cfg')||'null');return cfgOk(c)?` <a href="${esc(schoolLink(c))}"><b>← 원래 학교 화면으로 돌아가기</b></a>`:''}catch{return ''}})()}</p></div>
     ${STEPS.map((s,i)=>`<section class="sustep${SU.checks[i]?' done':''}" data-step="${i}"><header><span class="sun">${SU.checks[i]?'✓':i+1}</span><h3>${s.t}</h3>${i<STEPS.length-1?`<label class="suck"><input type="checkbox" data-ck="${i}"${SU.checks[i]?' checked':''}> 했어요</label>`:''}</header><div class="subody">${s.body}${s.figs?figHTML(s.figs,i):''}${s.after||''}${s.tip?`<p class="sutip">${s.tip}</p>`:''}</div></section>`).join('')}</div>`;
   $$('#setup .fg').forEach(drawFig);
   $('#suHost').textContent=location.hostname||'(이 파일을 웹 주소로 열어 주세요)';
