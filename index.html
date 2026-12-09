@@ -759,10 +759,13 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ev=e;pwaBtn()}
 addEventListener('appinstalled',()=>{PWA.ev=null;pwaBtn();toast('설치했어요. 이제 아이콘을 누르면 바로 우리 학교 집계판이 열려요')});
 $('#instBtn').onclick=async()=>{
   if(PWA.ev){const e=PWA.ev;PWA.ev=null;e.prompt();try{const r=await e.userChoice;if(r&&r.outcome!=='accepted')PWA.ev=null}catch{}pwaBtn();return}
-  modal(`<h3>홈 화면에 추가하기</h3><p class="mute">아이폰·아이패드는 사파리에서 아래 순서로 추가해요. 추가한 아이콘을 누르면 바로 우리 학교 집계판이 열려요.</p>
-    <ol class="ios-steps"><li><span>사파리 아래쪽(아이패드는 위쪽)의 공유 버튼 <span class="ic"><svg width="18" height="20" viewBox="0 0 18 22" fill="none" stroke="#007aff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="공유"><path d="M9 13V1.5M5 5.2 9 1.3l4 3.9"/><path d="M6 8.5H3.2a1.2 1.2 0 0 0-1.2 1.2v9.6a1.2 1.2 0 0 0 1.2 1.2h11.6a1.2 1.2 0 0 0 1.2-1.2V9.7a1.2 1.2 0 0 0-1.2-1.2H12"/></svg></span> 을 눌러요</span></li><li><span>목록을 올려서 <b>홈 화면에 추가</b> <span class="ic"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" aria-label="더하기"><rect x="1.5" y="1.5" width="17" height="17" rx="4"/><path d="M10 6v8M6 10h8"/></svg></span> 를 눌러요</span></li><li><span>오른쪽 위 <b>추가</b>를 누르면 끝이에요</span></li></ol>
-    <p class="hint" style="margin-top:12px">사파리가 아닌 다른 앱(카카오톡 등) 안에서 열었다면, 먼저 사파리로 열어 주세요.</p>
-    <div class="savebar"><button type="button" class="btn pri" data-close>알겠어요</button></div>`)};
+  const ua=navigator.userAgent,br=/CriOS/.test(ua)?'cr':/EdgiOS/.test(ua)?'ed':/FxiOS|KAKAOTALK|NAVER|Line\//.test(ua)?'etc':'sf';
+  const SH='<span class="ic"><svg width="18" height="20" viewBox="0 0 18 22" fill="none" stroke="#007aff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="공유"><path d="M9 13V1.5M5 5.2 9 1.3l4 3.9"/><path d="M6 8.5H3.2a1.2 1.2 0 0 0-1.2 1.2v9.6a1.2 1.2 0 0 0 1.2 1.2h11.6a1.2 1.2 0 0 0 1.2-1.2V9.7a1.2 1.2 0 0 0-1.2-1.2H12"/></svg></span>',PL='<span class="ic"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" aria-label="더하기"><rect x="1.5" y="1.5" width="17" height="17" rx="4"/><path d="M10 6v8M6 10h8"/></svg></span>';
+  const first={cr:`크롬 주소창 오른쪽의 공유 버튼 ${SH} 을 눌러요 <small class="mute">(주소창을 아래로 옮겼다면 아래쪽에 있어요)</small>`,ed:`엣지 아래쪽 메뉴 <b>⋯</b> 를 누르고 <b>공유</b> ${SH} 를 눌러요`,sf:`사파리 아래쪽(아이패드는 위쪽)의 공유 버튼 ${SH} 을 눌러요`}[br];
+  modal((br==='etc'?`<h3>홈 화면에 추가하기</h3><p class="mute">지금 열린 앱에서는 홈 화면에 추가할 수 없어요. 이 주소를 <b>크롬</b>이나 <b>사파리</b>로 열고 위쪽의 <b>[📌 홈 화면에 추가]</b>를 다시 눌러 주세요.</p>`
+    :`<h3>홈 화면에 추가하기</h3><p class="mute">아이폰·아이패드는 아래 순서로 추가해요. 추가한 아이콘을 누르면 바로 우리 학교 집계판이 열려요.</p>
+    <ol class="ios-steps"><li><span>${first}</span></li><li><span>목록을 올려서 <b>홈 화면에 추가</b> ${PL} 를 눌러요</span></li><li><span>오른쪽 위 <b>추가</b>를 누르면 끝이에요</span></li></ol>
+    <p class="hint" style="margin-top:12px">'홈 화면에 추가'가 안 보이면 아이폰을 iOS 16.4 이상으로 업데이트해 주세요.</p>`)+`<div class="savebar"><button type="button" class="btn pri" data-close>알겠어요</button></div>`)};
 /* ---------- 명단 대조 ---------- */
 let LINKS={};
 const nz=x=>String(x||'').replace(/\s+/g,'');
