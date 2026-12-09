@@ -1815,18 +1815,20 @@ buildForm();renderAdmin();all();route();
   let started=false;
   $('#gLogin').onclick=async()=>{$('#loginErr').textContent='';const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
     try{await auth.signInWithPopup(pv)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))auth.signInWithRedirect(pv);else if(e&&e.code!=='auth/popup-closed-by-user')$('#loginErr').textContent='로그인하지 못했어요: '+(e.message||e.code)}};
-  const dropUnlock=async()=>{if(uid&&isAdmin){try{await fs.doc('unlock/'+uid).delete()}catch{}}};
+  const dropUnlock=async()=>{try{sessionStorage.removeItem('hope-unl')}catch{}if(uid&&isAdmin){try{await fs.doc('unlock/'+uid).delete()}catch{}}};
   $('#logout').onclick=async()=>{await dropUnlock();await auth.signOut();location.reload()};
   $('#pinOut').onclick=async()=>{await auth.signOut();location.reload()};
   const gate=async()=>{try{const d=await fs.doc('unlock/'+uid).get();const at=d.exists&&d.data().at;
-      if(at&&at.toMillis&&at.toMillis()+UNLOCK_H*3600e3>Date.now()+60e3){try{await fs.doc('assign/main').get();return{k:'admin',until:at.toMillis()+UNLOCK_H*3600e3}}catch{}}return{k:'locked'}}
+      /* 창(앱)을 새로 열면 다시 묻기: 같은 창에서 새로고침할 때만 그대로 열어 줘요 */
+      let same=false;try{same=sessionStorage.getItem('hope-unl')===uid}catch{}
+      if(at&&at.toMillis&&at.toMillis()+UNLOCK_H*3600e3>Date.now()+60e3){if(!same){try{await fs.doc('unlock/'+uid).delete()}catch{}return{k:'locked'}}try{await fs.doc('assign/main').get();return{k:'admin',until:at.toMillis()+UNLOCK_H*3600e3}}catch{}}return{k:'locked'}}
     catch(e){try{await fs.doc('assign/main').get();return{k:'legacy'}}catch{return{k:'teacher'}}}};
   const askPin=()=>new Promise(res=>{$('#appMain').hidden=true;$('.navbar').hidden=true;$('#pinGate').hidden=false;const inp=$('#pinIn'),err=$('#pinErr'),ok=$('#pinOk');let fails=0;inp.value='';setTimeout(()=>inp.focus(),50);
     inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,6);err.textContent='';if(inp.value.length===6)ok.click()};
     inp.onkeydown=e=>{if(e.key==='Enter')ok.click()};
     ok.onclick=async()=>{if(ok.disabled)return;if(!/^\d{6}$/.test(inp.value)){err.textContent='숫자 6자리를 넣어 주세요';return}
       ok.disabled=true;err.textContent='';
-      try{await fs.doc('unlock/'+uid).set({k:await pinKey(cfg.projectId,inp.value),at:firebase.firestore.FieldValue.serverTimestamp()});$('#pinGate').hidden=true;$('#appMain').hidden=false;$('.navbar').hidden=false;res(Date.now()+UNLOCK_H*3600e3);return}
+      try{await fs.doc('unlock/'+uid).set({k:await pinKey(cfg.projectId,inp.value),at:firebase.firestore.FieldValue.serverTimestamp()});try{sessionStorage.setItem('hope-unl',uid)}catch{}$('#pinGate').hidden=true;$('#appMain').hidden=false;$('.navbar').hidden=false;res(Date.now()+UNLOCK_H*3600e3);return}
       catch(e){fails++;inp.value='';if(fails>=5){err.textContent='5번 틀렸어요. 30초 뒤에 다시 해 주세요.';setTimeout(()=>{ok.disabled=false;fails=0;err.textContent=''},30000);return}err.textContent='비밀번호가 맞지 않아요 ('+fails+'/5)';inp.focus()}
       ok.disabled=false}});
   auth.onAuthStateChanged(async u=>{
