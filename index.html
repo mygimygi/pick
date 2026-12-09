@@ -766,7 +766,7 @@ function pwaInit(cfg){
   const link=schoolLink(cfg),base=new URL('./',location.href).href;
   /* 아이폰 '홈 화면에 추가'는 지금 주소를 기억하므로 주소에 학교 정보를 넣어 둬요 */
   try{const want=new URL(link).search;if(location.search!==want)history.replaceState(null,'',want+location.hash)}catch{}
-  const m={id:base+'?app=hope',name:'학년·업무 희망 집계',short_name:'희망 집계',description:'선생님 희망서 접수와 학년·업무 배정',
+  const m={id:base+'?app=hope2',name:'학년·업무 희망 집계',short_name:'희망 집계',description:'선생님 희망서 접수와 학년·업무 배정',
     start_url:link,scope:base,display:'standalone',background_color:'#f2f2f7',theme_color:'#f2f2f7',lang:'ko',
     icons:[{src:base+'icons/hope-192.png',sizes:'192x192',type:'image/png'},{src:base+'icons/hope-512.png',sizes:'512x512',type:'image/png'},{src:base+'icons/hope-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]};
   const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l);
