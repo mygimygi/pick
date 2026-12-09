@@ -256,6 +256,12 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
 .manbig.wide{margin:0 0 18px;width:100%}
 .sechead .manbig.wide{flex-basis:100%;margin:12px 0 4px}
 @media(max-width:600px){.manbig{flex-wrap:wrap}.manbig i{width:100%;text-align:center}.manbig b{font-size:17px}.manbtn{font-size:15px;min-height:38px}}
+.linkbox .qrb{background:#fff;color:var(--blue);border:2px solid var(--blue);display:inline-flex;align-items:center;gap:6px}
+.qrbox{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:16px 0 6px;padding:18px;border-radius:20px;background:var(--fill2)}
+.qrbox .qr{flex:none;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.08);line-height:0}
+.qrbox .qr svg{width:min(300px,70vw);height:auto}
+.qrbox .qi{flex:1;min-width:200px}.qrbox .qi b{display:block;font-size:21px;line-height:1.35}.qrbox .qi span{display:block;color:var(--ink2);font-weight:600;margin-top:2px}
+.qrsteps{margin:12px 0 0;padding:0;list-style:none;counter-reset:q;display:grid;gap:8px}.qrsteps li{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600}.qrsteps li::before{counter-increment:q;content:counter(q);flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
 @media(max-width:600px){.ov{place-items:end center;padding:0}.mo{border-radius:22px 22px 0 0;max-height:92vh}.top{padding-top:16px}.st{min-width:0;flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:.5px solid var(--sep)}.stack td,.stack th{display:flow-root;border:0!important;padding:3px 4px!important;padding-inline-start:6.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink2);font-size:13px}.stack td:empty{display:none}}
@@ -357,7 +363,7 @@ legend em,.sub em{color:var(--red);font-style:normal}.rad.mul label:has(input:ch
   <div class="sechead"><h2>관리자 설정 </h2><a class="manbig wide" href="manual.html" target="_blank" rel="noopener"><svg class="bk" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 5.5C3 4.7 3.7 4 4.5 4H10c1.1 0 2 .9 2 2v14c0-.8-.7-1.5-1.5-1.5h-6c-.8 0-1.5-.7-1.5-1.5V5.5z" fill="currentColor" opacity=".9"/><path d="M21 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-.8.7-1.5 1.5-1.5h6c.8 0 1.5-.7 1.5-1.5V5.5z" fill="currentColor"/></svg><span><b>처음이신가요? 그림으로 보는 사용법</b><small>버튼을 누르면 어떻게 되는지 실제 화면으로 알려 드려요</small></span><i>사용법 열기 →</i></a><p class="mute">현황판과 이 화면은 관리자에게만 보여요. 선생님들은 자기 희망서만 볼 수 있어요.</p></div>
   <p class="sutip warn" id="pinWarn" hidden>🔒 관리자 비밀번호가 아직 설정되지 않았어요. 주소 뒤에 <code>?setup=1</code>을 붙여 설정 안내를 열고, <b>5단계</b>에서 비밀번호를 정한 새 규칙을 [게시]해 주세요.</p>
   <div class="linkbox"><div class="lbt"><span class="lbi" aria-hidden="true">🔗</span><div><h3>우리 학교 접속 주소</h3><p>이 주소를 선생님들께 보내 주세요. 선생님은 이 주소로 들어와 구글 로그인 후 희망서를 써요.</p></div></div>
-    <div class="lbr"><code id="aLink" title="전체 주소"></code><button type="button" class="btn pri" id="aLinkCopy">📋 주소 복사</button></div></div>
+    <div class="lbr"><code id="aLink" title="전체 주소"></code><button type="button" class="btn pri" id="aLinkCopy">📋 주소 복사</button><button type="button" class="btn qrb" id="aLinkQR"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h4v2h-2v2h-2v-4zm-4 4h2v2h2v2h-4v-4zm6 2h2v2h-2v-2zm-2-2h2v2h-2v-2z"/></svg>QR 코드</button></div></div>
   <div class="ag">
     <div class="card">
       <h3>희망서 항목</h3><p class="mute">우리 학교 사정에 맞게 희망서 항목을 켜고 끄거나, 이름과 순서를 바꾸거나, 새 항목을 더할 수 있어요. 숨긴 항목에 이미 적힌 내용은 지워지지 않아요.</p>
@@ -788,6 +794,41 @@ $('#instBtn').onclick=async()=>{
     :`<h3>홈 화면에 추가하기</h3><p class="mute">아이폰·아이패드는 아래 순서로 추가해요. 추가한 아이콘을 누르면 바로 우리 학교 집계판이 열려요.</p>
     <ol class="ios-steps"><li><span>${first}</span></li><li><span>목록을 올려서 <b>홈 화면에 추가</b> ${PL} 를 눌러요</span></li><li><span>오른쪽 위 <b>추가</b>를 누르면 끝이에요</span></li></ol>
     <p class="hint" style="margin-top:12px">'홈 화면에 추가'가 안 보이면 아이폰을 iOS 16.4 이상으로 업데이트해 주세요.</p>`)+`<div class="savebar"><button type="button" class="btn pri" data-close>알겠어요</button></div>`)};
+
+/* ---------- 선생님 접속 QR 코드 (주소는 그대로, 휴대폰 카메라로 바로 열기) ---------- */
+const loadQR=()=>window.QRLib?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='vendor/qrcode.js';t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+function qrMat(text){const q=new QRLib.QRCode(-1,QRLib.EC.M);q.addData(text);q.make();return q}
+function qrSVG(text,size){const q=qrMat(text),n=q.getModuleCount(),Q=4,N=n+Q*2;let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+Q} ${r+Q}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" ${size?`width="${size}" height="${size}"`:''} shape-rendering="crispEdges" role="img" aria-label="우리 학교 접속 QR 코드"><rect width="${N}" height="${N}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+function qrPNG(text,title,sub){const q=qrMat(text),n=q.getModuleCount(),W=1200,pad=90,cell=Math.floor((W-pad*2)/(n+8)),qs=cell*(n+8),H=qs+pad*2+240;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const F='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';x.fillStyle='#111';x.textAlign='center';
+  x.font=`800 58px ${F}`;x.fillText(title,W/2,pad+40);x.font=`600 36px ${F}`;x.fillStyle='#555';x.fillText(sub,W/2,pad+100);
+  const ox=(W-qs)/2,oy=pad+150;x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+(k+4)*cell,oy+(r+4)*cell,cell,cell);
+  x.font=`700 34px ${F}`;x.fillStyle='#007aff';x.fillText('휴대폰 카메라로 비추면 희망서가 열려요',W/2,oy+qs+60);return c}
+$('#aLinkQR').onclick=async()=>{const link=$('#aLink').textContent.trim();if(!link){toast('학교 주소를 아직 불러오지 못했어요');return}
+  try{await loadQR()}catch{toast('QR 코드를 만들지 못했어요. 인터넷 연결을 확인해 주세요');return}
+  const Y=S.year,sch=S.school||'',title=`${Y}학년도 학년·업무 희망서`;
+  modal(`<h3>선생님 접속 QR 코드</h3><p class="mute">선생님이 휴대폰 카메라로 비추면 우리 학교 희망서가 바로 열려요. 회의 화면에 띄우거나, 인쇄해서 교무실에 붙여 두세요.</p>
+    <div class="qrbox"><div class="qr">${qrSVG(link)}</div><div class="qi"><b>${esc(title)}</b><span>${esc(sch)}</span>${S.deadline?`<span>${esc(fmtD(S.deadline))}까지 제출</span>`:''}
+      <ol class="qrsteps"><li>휴대폰 카메라 앱을 켜요</li><li>QR 코드에 비추고, 화면에 뜨는 주소를 눌러요</li><li>구글 계정으로 로그인하고 희망서를 내요</li></ol></div></div>
+    <div class="savebar"><button type="button" class="btn" id="qrPng">QR 이미지 저장</button><button type="button" class="btn" id="qrPrint">안내문 인쇄</button><button type="button" class="btn pri" data-close>닫기</button></div>`);
+  $('#mo').style.maxWidth='760px';
+  $('#qrPng').onclick=()=>{const c=qrPNG(link,title,sch||'선생님 접속 QR 코드');c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`${Y}학년도 희망서 QR 코드.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)},'image/png')};
+  $('#qrPrint').onclick=()=>{const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)} 제출 안내</title><style>
+@page{size:A4;margin:16mm}body{margin:0;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;text-align:center;word-break:keep-all}
+.k{display:inline-block;margin-top:6mm;font-size:13pt;font-weight:800;color:#007aff;border:1.5pt solid #007aff;border-radius:99px;padding:1.5mm 6mm}
+h1{font-size:30pt;margin:6mm 0 2mm;line-height:1.25}.s{font-size:16pt;color:#444;margin:0}.d{display:inline-block;margin-top:4mm;font-size:15pt;font-weight:800;background:#fff3e0;color:#b45309;border-radius:3mm;padding:2mm 6mm}
+.qr{margin:9mm auto 6mm;width:105mm;height:105mm}.qr svg{width:100%;height:100%}
+ol{list-style:none;padding:0;margin:4mm auto 0;width:150mm;text-align:left;counter-reset:q}ol li{display:flex;gap:4mm;align-items:center;font-size:16pt;font-weight:700;margin:3.5mm 0}
+ol li:before{counter-increment:q;content:counter(q);flex:none;width:10mm;height:10mm;border-radius:50%;background:#007aff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.n{margin-top:8mm;font-size:12pt;color:#666}</style></head><body>
+<div class="k">선생님 희망서 제출</div><h1>${esc(title)}</h1><p class="s">${esc(sch)}</p>${S.deadline?`<div class="d">${esc(fmtD(S.deadline))}까지 제출해 주세요</div>`:''}
+<div class="qr">${qrSVG(link)}</div>
+<ol><li>휴대폰 카메라 앱을 켜고 QR 코드에 비춰요</li><li>화면에 뜨는 주소를 눌러요</li><li>구글 계정으로 로그인하고 희망서를 내요</li></ol>
+<p class="n">카카오톡 안에서 열면 로그인이 안 될 수 있어요. 그럴 땐 크롬·사파리로 열어 주세요. 선생님은 자기 희망서만 볼 수 있어요.</p>
+<script>addEventListener('load',function(){setTimeout(function(){print()},400)})<\/script></body></html>`;outFile(`${Y}학년도 희망서 QR 안내문.html`,html)}};
 /* ---------- 명단 대조 ---------- */
 let LINKS={};
 const nz=x=>String(x||'').replace(/\s+/g,'');
